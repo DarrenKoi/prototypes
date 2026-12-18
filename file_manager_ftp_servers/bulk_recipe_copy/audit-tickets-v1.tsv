@@ -1,0 +1,28 @@
+ts	phase	decision	why	evidence	result
+2026-10-17T23:00:39Z	frame	완료 조건을 정함. 01~11은 main 머지+테스트 green+Codex 리뷰 반영+티켓 체크, 12·13은 사무실 회신 전에는 끝낼 수 없어 blocked로 보고	12는 회신 G, 13은 실장비가 있어야 검증 가능	docs/design/spec.md Further Notes	open
+2026-10-17T23:02:25Z	plan	티켓 14개로 확정(04를 스냅샷/전송으로 분할), 막는 관계는 Codex 안, 위치 docs/tickets, 다른 저장소는 후속 작업	사용자 부재, Codex와 합의. 04는 한 컨텍스트에 너무 큼, 05 전송에 mkdir 필요	scratchpad/t-decide-reply.md	decided
+2026-10-17T23:08:56Z	t02	02 머지. Codex SHOULD 1건(테스트 실패 시 서버 스레드 누수) 직접 수정	실패 테스트로 hang 재현 대신 종료 확인	d5f84d8, scratchpad/rev02-reply.md	9 passed, 실패 경로 2초 내 종료
+2026-10-17T23:13:33Z	t01	01 머지. pyproject 충돌 해결, Codex SHOULD 1건(키보드로 장비 선택 불가) 직접 수정	접근성 기본은 줄이지 않음. Playwright로 Space/ArrowDown 선택 확인	6484c05, scratchpad/rev01-reply.md	16 passed, build ok
+2026-10-17T23:14:54Z	decision	명부 key를 v3_df_sem_avail로 변경, 폴백 없음	닿지 않는 장비는 복사 앱에서 쓸모없음. Codex AGREE	e71375c, scratchpad/roster-reply.md	16 passed
+2026-10-17T23:25:08Z	t03	03 머지. Codex SHOULD 3건은 에이전트가, 재리뷰 SHOULD 2건(예산 합산·0 경계)은 직접 수정	탐색 요청이 스레드를 묶지 않게, 501로 미구현 명시	e2a4d1a, scratchpad/rev03-reply.md rev03b-reply.md	32 passed, build ok
+2026-10-17T23:34:22Z	t04	Codex 6건 중 5건 수용, #4(재기동 후 waiting job 실행) 기각	한 번도 시작 안 한 job의 첫 실행은 재실행이 아님. 쌍 저장 BLOCKER는 06/09 이관 방지	scratchpad/rev04-reply.md	open
+2026-10-17T23:38:58Z	t04	04 머지. 재리뷰 SHOULD 1건(심볼릭 링크 루프 경로 노출) 직접 수정, simplify 생략	Codex 리뷰에 과설계 지적 없음. 새 테스트 red→green 확인	72ae0ac, scratchpad/rev04b-reply.md	62 passed, build ok
+2026-10-17T23:43:49Z	t11	11 머지. Codex SHOULD 2건(순서 오판, .idp 일시 부재) 직접 수정	회귀 테스트 red→green 확인	339486f, scratchpad/rev11-reply.md	66 passed
+2026-10-17T23:50:07Z	t05	Codex 3건 수용 + 구현자 판단 8(처리 못한 오류 시 in_progress 방치)을 uncertain+남은 파일 failed로 변경	실행 중 job이 영원히 안 끝나고 티켓 10 뒤 장비를 점유함	scratchpad/rev05-reply.md	open
+2026-10-17T23:55:05Z	t05	05 머지. 재리뷰 SHOULD 2건(재로그인 거부 시 in_progress, 커진 스냅샷 판정) 직접 수정	회귀 테스트 red→green 확인	5105f20, scratchpad/rev05b-reply.md	92 passed, build ok
+2026-10-18T00:10:50Z	t10	10 머지. 리뷰 3건은 에이전트(수집 전용 lock 선택), 재리뷰 1건(이중 실패) 직접 수정. 기존 행 있는 상한 초과는 12로	lock이 가장 단순한 정답, 상한 초과 행 있는 경우는 재기동 뒤에만 생김	b9fa6a2, scratchpad/rev10-reply.md rev10b-reply.md	103 passed, build ok
+2026-10-18T00:11:53Z	decision	Codex 사용량 한도(12:38 해제) 동안 리뷰를 opencode heavy(glm-5.3)로 대체, 해제 뒤 대체분을 Codex로 재리뷰	사용자는 Codex 리뷰를 원함. 3.5시간 멈추는 대신 다른 계열 모델로 이어 가고 나중에 보충	herdr pane w1G:p4 usage limit 메시지	open
+2026-10-18T00:12:23Z	decision	opencode 키 만료로 대체 리뷰어를 새 컨텍스트 Claude 에이전트로 변경, 12:38 뒤 Codex 재리뷰는 그대로	다른 계열 모델이 모두 막힘. 구현 맥락 없는 에이전트로 최소한의 분리 유지	scratchpad/rev08b-err.txt	open
+2026-10-18T00:13:49Z	t08	08 머지. Codex SHOULD 3건은 에이전트가 수정, 재리뷰는 대체 리뷰어(Claude) RESOLVED. 10과 rebase 충돌(JobList) 직접 해결	Codex 한도. 12:38 뒤 Codex 재리뷰 대상	9fd03b8, scratchpad/rev08-reply.md	115 passed
+2026-10-18T00:18:19Z	t06	06 머지. Codex SHOULD 4건 에이전트 수정, rebase 충돌은 별도 에이전트, 재리뷰는 대체 리뷰어 RESOLVED	Codex 한도. 12:38 뒤 Codex 재리뷰 대상. mkdir(floor=)는 VENDORED.md에 후속 기록	c64cd81, scratchpad/rev06-reply.md	132 passed
+2026-10-18T00:22:49Z	t07	07 구현자 판단 1(.idw만 실패, 레시피 파일은 전송)을 스펙대로 되돌리기로 함	스펙은 Codex와 확정한 '그 쌍 전부 failed'. 다른 .idw와 섞인 레시피를 남기지 않기 위함. 원인은 내 브리프 제안	docs/design/spec.md 장비 작업자 절	decided
+2026-10-18T00:29:10Z	t07	07 머지. 대체 리뷰 SHOULD 1+NIT 3 수정, 판단 1은 스펙대로 복원, 재리뷰 RESOLVED	스펙 규칙 유지. 12:38 뒤 Codex 재리뷰 대상	2e28e5f	140 passed, build ok
+2026-10-18T00:43:42Z	t07	Codex 재리뷰(08/06/07 묶음) BLOCKER 1건(쌍 모두 거절 시 .idw 업로드) 직접 수정, 그 외 지적 없음	대체 리뷰어가 놓친 것을 Codex가 잡음. 새 테스트 red→green	a682442, scratchpad/rev-retro-reply.md	141 passed
+2026-10-18T00:52:08Z	t09	09 머지. 대체 리뷰 4건 중 3건 수정, Codex 리뷰 경쟁 3건 수정(그중 하나는 앞선 수정이 만든 버그), Codex 재리뷰 RESOLVED	취소 수락·claim을 조건부 UPDATE 하나로	890f575, scratchpad/rev09c-reply.md rev09d-reply.md	156 passed, build ok
+2026-10-18T01:13:49Z	t12	12 머지. Codex BLOCKER 2(재확인 결과 영속 pair_checks)+SHOULD 4 에이전트 수정, 재리뷰 SHOULD 1(상세 폴링) 직접 수정	추정 대신 기록. Playwright로 끝난 job 상세 폴링 확인	912d5ab, scratchpad/rev12-reply.md rev12b-reply.md	174 passed, build ok
+2026-10-18T01:16:45Z	correction	2행 정정: 사무실 회신 대기 티켓은 분할 뒤 번호로 13·14(분할 전 12·13)	Codex 교차 검토 1번	e11c390, docs/tickets/README.md	corrected
+2026-10-18T01:16:45Z	correction	21행 보충: 09 대체 리뷰에서 처리 안 한 1건은 NIT 'get_job으로 전체 트리를 만들어 success만 읽음'. 동작 문제 아닌 비용 정리라 건너뜀	Codex 교차 검토 7번	backend/jobs.py Scheduler.run, scratchpad 09 대체 리뷰 보고	skipped
+2026-10-18T01:16:45Z	correction	22행 근거 보충: Playwright evaluate로 끝난 job 1의 상세를 연 뒤 7.5초 동안 /api/jobs/1 요청 4회(performance resource entries)	Codex 교차 검토 8번. 저장된 trace는 없음	이 대화의 browser_evaluate 결과 4	verified
+2026-10-18T01:16:45Z	decision	확인 팝업 총 크기에 .idw 크기 포함하도록 수정하기로 함	Codex 교차 검토 3번: 06 요구(총 크기)와 차이, LIST로 크기 확인 가능	docs/tickets/07-idw-option.md Notes	open
+2026-10-18T01:26:34Z	final	확인 팝업 총 크기에 .idw 포함(492b33b) + Codex SHOULD 1(끈 요청도 data/ LIST) 직접 수정, 머지	Codex 교차 검토 3번의 스펙 차이 해소	fa9bb4a, scratchpad/revidw-reply.md	176 passed, build ok
+2026-10-18T01:26:41Z	final	01~12 완료, 13·14는 사무실 회신 대기. Codex 창 닫음	완료 조건 충족	main fa9bb4a	176 passed, build ok, UI e2e 통과

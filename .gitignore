@@ -1,0 +1,7 @@
+.DS_Store
+.remember/
+# archify 검증 영수증: 로컬 절대 경로가 들어 있고 다시 만들 수 있음
+**/diagrams/*.browser-check.json
+**/diagrams/*.delivery.json
+**/diagrams/*.finalize*.json
+**/diagrams/review-*/

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "레시피 FTP 앱: 데이터 흐름",
+    "output": "file_manager_ftp_servers/diagrams/data-flow.html",
+    "quality_profile": "showcase",
+    "locale": "ko"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "skewnono", "type": "external", "label": "SKEWNONO", "sublabel": "랜딩 페이지 링크" },
+    { "id": "browser", "type": "frontend", "label": "브라우저", "sublabel": "Nuxt SPA · MI 엔지니어" },
+    { "id": "flask", "type": "backend", "label": "Flask 요청 스레드", "sublabel": "uWSGI threads=4", "tag": "요청은 ms~수 초" },
+    { "id": "redis", "type": "database", "label": "office Redis", "sublabel": "sem_list 읽기 전용" },
+    { "id": "sqlite", "type": "database", "label": "SQLite (WAL)", "sublabel": "job · file 상태", "tag": "영속 상태의 원본" },
+    { "id": "scheduler", "type": "backend", "label": "스케줄러 스레드", "sublabel": "부팅 때 1개 · FIFO" },
+    { "id": "collector", "type": "backend", "label": "스냅샷 수집", "sublabel": "원본 연결 1개" },
+    { "id": "snapshot", "type": "database", "label": "스냅샷 폴더", "sublabel": "로컬 디스크 · manifest" },
+    { "id": "workers", "type": "backend", "label": "장비 작업자", "sublabel": "장비당 연결 1~N개", "tag": "요청 슬롯 밖" },
+    { "id": "source", "type": "external", "label": "원본 장비 FTP", "sublabel": "Hitachi CD-SEM" },
+    { "id": "targets", "type": "external", "label": "대상 장비 FTP", "sublabel": "여러 대 · 같은 경로" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "사내 클라우드 호스트 · uWSGI processes=1", "wraps": ["flask", "sqlite", "scheduler", "collector", "snapshot", "workers"] }
+  ],
+  "connections": [
+    { "id": "link", "from": "skewnono", "to": "browser", "label": "외부 링크", "variant": "dashed" },
+    { "id": "http", "from": "browser", "to": "flask", "label": "job 생성 · 1초 진행 조회", "variant": "emphasis" },
+    { "id": "roster", "from": "flask", "to": "redis", "label": "장비 목록" },
+    { "id": "browse", "from": "flask", "to": "source", "label": "탐색 LIST", "variant": "dashed" },
+    { "id": "job-rows", "from": "flask", "to": "sqlite", "label": "job 기록 · 집계 조회" },
+    { "id": "queue", "from": "scheduler", "to": "sqlite", "label": "대기 job 읽기" },
+    { "id": "start-collect", "from": "scheduler", "to": "collector", "label": "① 수집 시작" },
+    { "id": "retr", "from": "collector", "to": "source", "label": "RETR" },
+    { "id": "save", "from": "collector", "to": "snapshot", "label": "파일 + SHA-256" },
+    { "id": "start-transfer", "from": "scheduler", "to": "workers", "label": "② 대상마다 띄움" },
+    { "id": "read-snapshot", "from": "snapshot", "to": "workers", "label": "올리기 직전 해시 확인" },
+    { "id": "put", "from": "workers", "to": "targets", "label": "put → 재다운로드 검증", "variant": "emphasis" },
+    { "id": "file-state", "from": "workers", "to": "sqlite", "label": "file 상태 전이" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "요청 경로", "items": ["브라우저는 Flask하고만 통신", "진행 표시는 SQLite 집계를 1초마다 조회", "SSE·WebSocket 없음 (threads=4)"] },
+    { "dot": "emerald", "title": "전송 경로", "items": ["전송은 스케줄러 아래 스레드에서 실행", "원본은 job당 한 번만 읽음", "올린 파일은 전부 다시 받아 SHA-256 대조"] },
+    { "dot": "amber", "title": "저장", "items": ["상태는 file 행에만, 위는 집계", "스냅샷은 검증 끝나면 삭제", "Redis는 장비 명부 읽기에만 사용"] }
+  ]
+}
