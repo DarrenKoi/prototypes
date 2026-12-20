@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "레시피 FTP 앱: 시스템 아키텍처",
+    "output": "file_manager_ftp_servers/diagrams/system-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "ko"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "MI 엔지니어",
+      "sublabel": "브라우저",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "Nuxt SPA",
+      "sublabel": "classic · modern 전환",
+      "tag": "1초 조회",
+      "pos": [
+        40,
+        180
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "security",
+      "label": "사내 게이트웨이",
+      "sublabel": "LASTUSER 쿠키",
+      "pos": [
+        40,
+        320
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "HTTP API",
+      "sublabel": "요청 스레드 4",
+      "tag": "신원 · 경로 검증",
+      "pos": [
+        294,
+        320
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "browse",
+      "type": "backend",
+      "label": "탐색 · 사전 점검",
+      "sublabel": "장비에서 읽기만",
+      "tag": "한도 5초",
+      "pos": [
+        548,
+        180
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "index",
+      "type": "backend",
+      "label": "레시피 색인",
+      "sublabel": "modern 전용 · 읽기 전용",
+      "tag": "힌트",
+      "pos": [
+        294,
+        180
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "job 저장소",
+      "sublabel": "SQLite WAL",
+      "tag": "상태의 원본",
+      "pos": [
+        294,
+        460
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "scheduler",
+      "type": "backend",
+      "label": "스케줄러",
+      "sublabel": "스레드 1 · FIFO",
+      "tag": "예산 32",
+      "pos": [
+        294,
+        600
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "전송 엔진",
+      "sublabel": "수집 → 전송 → 대조",
+      "tag": "쓰기는 여기만",
+      "pos": [
+        802,
+        460
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "snapshot",
+      "type": "database",
+      "label": "스냅샷 폴더",
+      "sublabel": "로컬 디스크 · 임시",
+      "pos": [
+        802,
+        320
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "office Redis",
+      "sublabel": "sem_list · 레시피 목록",
+      "pos": [
+        548,
+        40
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "opensearch",
+      "type": "database",
+      "label": "OpenSearch",
+      "sublabel": "idp_ver · meas_hist",
+      "pos": [
+        294,
+        40
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "source",
+      "type": "external",
+      "label": "원본 장비 FTP",
+      "sublabel": "Hitachi CD-SEM",
+      "pos": [
+        1061,
+        180
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "targets",
+      "type": "external",
+      "label": "대상 장비 FTP",
+      "sublabel": "여러 대 · 같은 경로",
+      "pos": [
+        1061,
+        460
+      ],
+      "size": [
+        134,
+        64
+      ]
+    },
+    {
+      "id": "minio",
+      "type": "cloud",
+      "label": "MinIO",
+      "sublabel": "백업 보관",
+      "tag": "Phase 3",
+      "pos": [
+        1061,
+        600
+      ],
+      "size": [
+        134,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "사내 클라우드 · uWSGI processes=1 (Flask)",
+      "wraps": [
+        "api",
+        "browse",
+        "index",
+        "store",
+        "scheduler",
+        "engine",
+        "snapshot"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "use",
+      "from": "user",
+      "to": "spa",
+      "label": "선택 · 확인",
+      "variant": "emphasis"
+    },
+    {
+      "id": "spa-gateway",
+      "from": "spa",
+      "to": "gateway",
+      "label": "/api",
+      "variant": "emphasis"
+    },
+    {
+      "id": "identity",
+      "from": "gateway",
+      "to": "api",
+      "label": "신원",
+      "variant": "security"
+    },
+    {
+      "id": "api-browse",
+      "from": "api",
+      "to": "browse",
+      "label": "목록 · 점검"
+    },
+    {
+      "id": "api-index",
+      "from": "api",
+      "to": "index",
+      "label": "version 조회"
+    },
+    {
+      "id": "api-store",
+      "from": "api",
+      "to": "store",
+      "label": "job 생성 · 진행",
+      "variant": "emphasis"
+    },
+    {
+      "id": "browse-redis",
+      "from": "browse",
+      "to": "redis",
+      "label": "장비 명부"
+    },
+    {
+      "id": "browse-source",
+      "from": "browse",
+      "to": "source",
+      "label": "LIST"
+    },
+    {
+      "id": "browse-targets",
+      "from": "browse",
+      "to": "targets",
+      "label": "존재 확인"
+    },
+    {
+      "id": "index-redis",
+      "from": "index",
+      "to": "redis",
+      "label": "목록 · 위치"
+    },
+    {
+      "id": "index-opensearch",
+      "from": "index",
+      "to": "opensearch",
+      "label": "장비별 version"
+    },
+    {
+      "id": "scheduler-store",
+      "from": "scheduler",
+      "to": "store",
+      "label": "대기 job"
+    },
+    {
+      "id": "start-job",
+      "from": "scheduler",
+      "to": "engine",
+      "label": "시작",
+      "variant": "emphasis"
+    },
+    {
+      "id": "collect",
+      "from": "engine",
+      "to": "source",
+      "label": "수집 (읽기)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "keep-snapshot",
+      "from": "engine",
+      "to": "snapshot",
+      "label": "바이트"
+    },
+    {
+      "id": "transfer",
+      "from": "engine",
+      "to": "targets",
+      "label": "put · 재다운로드",
+      "variant": "emphasis"
+    },
+    {
+      "id": "file-state",
+      "from": "engine",
+      "to": "store",
+      "label": "file 상태"
+    },
+    {
+      "id": "backup",
+      "from": "engine",
+      "to": "minio",
+      "label": "덮어쓰기 전 백업",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "프로세스 하나",
+      "items": [
+        "요청 스레드 4, 스케줄러 스레드 1, job마다 수집 1과 대상당 작업자 1",
+        "harakiri, max-requests, 야간 재기동이 없음. 재기동은 사람이 고른 때만",
+        "끊긴 file은 다음 기동의 대조가 다시 판정"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "장비에 쓰는 규칙",
+      "items": [
+        "장비에 쓰는 것은 전송 엔진뿐. 요청 스레드는 읽기만",
+        "임시 이름으로 올린 뒤 rename, 원본과 같은 경로에만",
+        "verified는 다시 내려받은 SHA-256이 manifest와 같을 때만"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "색인은 힌트",
+      "items": [
+        "modern 화면이 어느 장비에 어느 version이 있는지 미리 보는 데만 씀",
+        "색인이 끊겨도 classic 흐름으로 복사가 끝까지 됨",
+        "쓰기 전 확인은 언제나 장비에서 다시 읽음"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "아직 가정인 것",
+      "items": [
+        "MinIO 백업은 Phase 3 예정",
+        "색인 직접 읽기와 갱신 주기는 사무실 확인 전(V5a, V5c)",
+        "RNTO 덮어쓰기, MKD, 장비당 세션 수는 OFFICE-VERIFY"
+      ]
+    }
+  ]
+}

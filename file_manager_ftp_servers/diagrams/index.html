@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레시피 FTP 앱 구조도</title>
+<meta name="claude:search" content="레시피 FTP 앱의 시스템 아키텍처 그림과 데이터 파이프라인 그림을 탭으로 바꿔 보는 페이지입니다. 각 그림은 확대, 경로 따라가기, 노드 검색이 되는 다이어그램이고 아래에 요약 카드가 붙어 있습니다. 구조도, 아키텍처 다이어그램, 데이터 흐름도.">
+<style>
+/* 한 화면 앱: 위에 탭 한 줄, 나머지는 고른 그림이 채움 */
+:root {
+  --bg: #f3f5f4;
+  --bar: #ffffff;
+  --ink: #17211f;
+  --muted: #5c6b67;
+  --line: #d5dcda;
+  --accent: #0f6e63;
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101514; --bar: #182120; --ink: #e6eceb; --muted: #9aaaa6; --line: #2c3936; --accent: #5cc7b8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101514; --bar: #182120; --ink: #e6eceb; --muted: #9aaaa6; --line: #2c3936; --accent: #5cc7b8;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 14px/1.4 var(--font); }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 0 16px; background: var(--bar); border-bottom: 1px solid var(--line); }
+nav a { padding: 12px 2px 10px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+nav a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+nav span { margin-left: auto; padding: 8px 0; color: var(--muted); font-size: 12px; }
+iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--bg); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="#architecture" data-src="system-architecture.html">시스템 아키텍처</a>
+  <a href="#pipeline" data-src="data-pipeline.html">데이터 파이프라인</a>
+  <span>기준 문서: 03-system-architecture.md, 05-modern-ui.md</span>
+</nav>
+<iframe id="view" title="다이어그램"></iframe>
+<script>
+const links = [...document.querySelectorAll('nav a')];
+function show() {
+  const cur = links.find(a => a.hash === location.hash) || links[0];
+  links.forEach(a => a === cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const view = document.getElementById('view');
+  if (view.getAttribute('src') !== cur.dataset.src) view.src = cur.dataset.src;
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
