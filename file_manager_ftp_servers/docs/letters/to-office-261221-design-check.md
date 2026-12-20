@@ -1,10 +1,16 @@
 # 설계 구체화를 위한 확인 — Home → Office (2026-12-21)
 
-- 받는 쪽: `hitachi_cdsem_terminal` repo의 office agent입니다.
-- 목적: [`03-system-architecture.md`](../architecture/03-system-architecture.md) 11절과
-  [`05-modern-ui.md`](../modern-ui/05-modern-ui.md) 5절의 가정을 실제 값으로 바꿉니다.
-- 스크립트는 [2026-10-18 편지](to-office-261018-recipe-copy.md)의
-  0절~2절을 그대로 씁니다. **그 편지 4절의 회신 방식("출력 전체")은 이 문서가 대체합니다.**
+- 받는 쪽: `hitachi_cdsem_terminal` repo의 office agent입니다. 보낸 쪽은 집에서 이 앱의
+  아키텍처와 설계 문서를 맡는 home agent입니다.
+- 목적: 집에서는 장비와 사무실 DB에 닿지 못해 설계에 가정으로 남겨 둔 것들을 실제 값으로
+  바꿉니다.
+- **이 파일 하나로 답할 수 있게 썼습니다.** 다른 문서를 읽지 않아도 됩니다. 답에 필요한 목록과
+  측정 스크립트는 이 파일 안에 있습니다. 장비 조사 스크립트만 같은 폴더의
+  [2026-10-18 편지](to-office-261018-recipe-copy.md) 0절~2절에 있고, 그 편지 4절의 회신
+  방식("출력 전체")은 이 문서가 대체합니다.
+- **할 일.** 1절~6절의 질문마다 값을 고르고, 7절의 틀을 채운 코드 블록 하나를 사용자에게 보여
+  줍니다. 사용자가 그 블록을 손으로 타이핑해 home에 옮깁니다. 파일로 저장하거나 push할 필요는
+  없습니다.
 
 ## 0. 회신 규칙
 
@@ -17,7 +23,8 @@
 4. 영문 소문자와 숫자, `=` `,` `/` `.` `?`만 씁니다. 대소문자는 구분하지 않습니다.
 5. `?`는 "아직 확인 못 함"입니다. 토큰을 빼도 같은 뜻입니다. 일부만 먼저 보내도 됩니다.
 6. 보기에 없으면 값을 `x`로 적고, 맨 아래에 `번호: 메모`를 10단어 안으로 한 줄 붙입니다.
-7. 호스트명, IP, 사번, eqp_id, 실제 레시피·class 이름은 적지 않습니다(이 repo는 public).
+7. 호스트명, IP, 사번, eqp_id, 실제 레시피·class 이름은 적지 않습니다(회신은 public repo에
+   기록됩니다).
 8. 마지막에 7절의 틀을 채운 **코드 블록 하나**만 사용자에게 내 주십시오. 9줄, 줄당 60자
    안쪽입니다.
 
@@ -39,12 +46,35 @@ c1=d c2=8,4 c3=0 c4=0 c5=4,0 c6=w c7=? c8=1,4,350 c9=n
 | 번호 | 질문 | 값 |
 | --- | --- | --- |
 | n1 | `hitachi_cdsem_terminal`의 지금 상태 | `a` 비었거나 뼈대만 / `b` backend만 시작 / `c` frontend만 시작 / `d` 둘 다 시작 |
-| n1b | 03의 2절(고정된 결정)·5절(불변식)과 다르게 간 곳 | `y` 03 그대로 / 다른 곳을 `절-번호`로(예: `2-3/5-9`). 2절은 표의 위에서 몇 번째 행인지 |
+| n1b | 아래 "고정된 결정" 열한 가지 가운데 지금 구현이 다르게 간 것 | `y` 전부 따름 / 다른 것의 번호(예: `3/6`) |
 | n2 | 설정 접두사 | `brc` 그대로 `BRC_` / 새 접두사의 글자(예: `hct`) / `?` 미정 |
-| n3 | classic 화면의 구성 | `a` 03 8절 표 그대로(원본 장비 → class → 레시피 표 → 대상 선택) / `b` 좌우 두 칸(왼쪽 원본 장비, 오른쪽 대상 장비) / `c` 장비 본체 화면을 본뜸(메모에 칸 구성) / `n` 아직 안 정함 |
-| n4 | 05의 2절 표에 적은 Redis 키와 OpenSearch alias 이름이 운영과 같은가 | `y` 전부 같음 / 다른 행의 번호(표의 위에서, 예: `2/4`) |
+| n3 | classic 화면의 구성 | `a` 한 화면에서 차례로 고름(원본 장비 → class → 레시피 표 → 대상 선택) / `b` 좌우 두 칸(왼쪽 원본 장비, 오른쪽 대상 장비) / `c` 장비 본체 화면을 본뜸(메모에 칸 구성) / `n` 아직 안 정함 |
+| n4 | 아래 "색인 이름" 여섯 가지가 운영과 같은가 | `y` 전부 같음 / 다른 것의 번호(예: `2/4`) |
 
-n1b에 적은 곳은 home이 사용자와 정리합니다([`AGENTS.md`](../../AGENTS.md) "home에 먼저 묻는 것").
+**고정된 결정** (사용자가 정한 것. n1b의 번호)
+
+1. Flask가 빌드된 Nuxt 4 SPA(`ssr: false`)를 서빙하고 UI는 Nuxt UI
+2. uWSGI `processes=1`, `threads=4`, `enable-threads`, `lazy-apps`
+3. `harakiri`, `max-requests`, `reload-on-rss`, 야간 재기동 없음. `touch-reload`는 수동
+4. 상태는 로컬 SQLite, 스냅샷은 로컬 폴더. Redis는 장비 명부 읽기만
+5. 스케줄러는 앱 안의 스레드. Celery, RQ, spooler, mule을 쓰지 않음
+6. 진행 표시는 조회(polling). SSE, WebSocket을 쓰지 않음
+7. `ftp_handler`를 고치지 않고 복사해 씀
+8. 쓰기는 임시 이름 업로드 뒤 rename. 성공의 근거는 재다운로드 SHA-256뿐
+9. 재기동 복구는 재전송이 아니라 대조. 실패한 파일을 앱이 스스로 다시 보내지 않음
+10. 선택 단위는 레시피, 쓰는 곳은 원본과 같은 경로
+11. Hitachi 전용, 실행자 본인 확인이 전부, `.env` 허용 목록
+
+n1b에 적은 번호는 home이 사용자와 정리합니다.
+
+**색인 이름** (modern 모드가 읽으려는 SKEWNONO의 데이터. n4의 번호)
+
+1. Redis hash `v3_{cdsem,hvsem}_unique_rcp_list` (field는 fab)
+2. Redis hash `v3_{cdsem,hvsem}_rcp_loc_{fab}`
+3. Redis hash `v3_{cdsem,hvsem}_tools_in_rcp_{fab}`
+4. OpenSearch alias `cdsem_idp_ver`, `hvsem_idp_ver`
+5. OpenSearch `meas_hist_cdsem`, `meas_hist_hvsem`
+6. Redis parquet `sem_list`
 
 ## 2. 레이아웃 (읽기만. 편지 1절, 1-1절)
 
@@ -60,9 +90,9 @@ n1b에 적은 곳은 home이 사용자와 정리합니다([`AGENTS.md`](../../AG
 | v2n | L2의 entries 수 | 숫자 | 모름 |
 | v2c | `R1` `R2` `R3` 순서로 세 글자 | 글자마다 `p` 됨, 어느 idw 소속인지 보임(R1은 headers 있음, R2·R3은 경로가 붙음) / `f` 됨, 파일 이름만 / `0` FAIL이거나 `idp=0` | 하나는 `p` |
 | v2t | `R1` `R2` `R3`의 `sec` | 숫자 셋(초). 안 된 것은 `0` | 모름 |
-| v2x | 분석 결과가 03·spec의 레이아웃(`{class}/data/{idw}/{idp}.idp` + `{idp}/` raw 폴더 + `.idw`)과 다른 점의 수 | `0` / 숫자. 다른 점마다 `v2x: 메모` 한 줄(10단어 안) | `0` |
+| v2x | 분석 결과가 home이 가정한 레이아웃(`{class}/data/{idw}/{idp}.idp` + `{idp}/` raw 폴더 + `.idw`)과 다른 점의 수 | `0` / 숫자. 다른 점마다 `v2x: 메모` 한 줄(10단어 안) | `0` |
 
-v2c에 `p`가 하나도 없으면 탐색을 idw 폴더마다 LIST로 바꿉니다(spec "Further Notes").
+v2c에 `p`가 하나도 없으면 설계에서 탐색을 idw 폴더마다 LIST로 바꿉니다.
 
 ## 3. 레시피 색인 (읽기만)
 
@@ -78,8 +108,8 @@ v5e(복사 뒤 색인이 따라오는 시간)는 Phase 1이 돈 뒤에 묻습니
 
 ## 4. 호스트 (쓰지 않음)
 
-클라우드 호스트에서 `python prototypes/sqlite_bench.py`를 한 번 돌립니다. 표준 라이브러리만
-쓰고 임시 폴더에 DB를 만듭니다.
+부록 A의 스크립트를 `sqlite_bench.py`로 저장해 클라우드 호스트에서 `python sqlite_bench.py`로 한
+번 돌립니다. 표준 라이브러리만 쓰고 임시 폴더에 DB를 만듭니다.
 
 | 번호 | 질문 | 값 |
 | --- | --- | --- |
@@ -101,7 +131,7 @@ v5e(복사 뒤 색인이 따라오는 시간)는 Phase 1이 돈 뒤에 묻습니
 ## 6. 연결 수 시험 (지금 하고 있는 시험의 결과)
 
 배포하면 여러 사람이 같이 씁니다. 그래서 "몇 개까지 되는가"와 함께 **무엇이 먼저 막히는가**를
-알아야 상한 셋(전체, 장비당, job당. 03의 10절)을 정할 수 있습니다. 시험이 끝나지 않았으면 지금
+알아야 상한 셋(전체 연결 수, 장비 한 대당 연결 수, job 하나가 쓸 수 있는 몫)을 정할 수 있습니다. 시험이 끝나지 않았으면 지금
 까지의 값으로 답하고, 바뀌면 다시 보냅니다.
 
 | 번호 | 질문 | 값 |
@@ -135,8 +165,91 @@ v3a=_ v3b=_ v3c=_ v3z=_ v3m=_,_
 c1=_ c2=_,_ c3=_,_ c4=_ c5=_,_ c6=_ c7=_ c8=_,_,_ c9=_
 ```
 
-`AGENTS.md` 틀의 `관련`, `내용`, `막힘` 줄은 이 회신에서는 생략합니다. 나눠 보낼 때는 두 번째부터
-`REQ 261221-2`처럼 번호를 올립니다.
+회신은 이 블록이 전부입니다. 나눠 보낼 때는 두 번째부터 `REQ 261221-2`처럼 번호를 올립니다.
+
+## 부록 A. `sqlite_bench.py` (4절의 v4a)
+
+```python
+"""집계 조회와 32 쓰기 스레드의 SQLite(WAL) 지연을 재는 일회용 측정.
+
+재는 것: 장비·상태별 건수와 바이트를 내는 GROUP BY 하나, 상태 전이 UPDATE 하나.
+재지 않는 것: progress 응답 전체(전송 중 파일, 최근 실패, JSON), 취소 확인, FTP 대기.
+실행: python sqlite_bench.py (표준 라이브러리만, 임시 폴더에 DB를 만듦)
+"""
+import os, sqlite3, statistics, tempfile, threading, time
+
+TARGETS, FILES, WRITERS = 15, 2000, 32
+path = os.path.join(tempfile.mkdtemp(), "bench.sqlite")
+
+def conn():
+    c = sqlite3.connect(path, timeout=10, isolation_level=None)
+    c.execute("PRAGMA journal_mode=WAL"); c.execute("PRAGMA synchronous=NORMAL")
+    return c
+
+c = conn()
+c.executescript("""
+CREATE TABLE manifest(job_id INT, rel_path TEXT, size INT, sha256 TEXT, PRIMARY KEY(job_id, rel_path));
+CREATE TABLE files(job_id INT, target_eqp TEXT, destination_path TEXT, rel_path TEXT,
+  state TEXT, reason TEXT, temp_path TEXT, PRIMARY KEY(job_id, target_eqp, destination_path));
+""")
+c.execute("BEGIN")
+c.executemany("INSERT INTO manifest VALUES(1,?,?,?)",
+              [(f"data/IDW/IDP{i//50}/f{i}.dat", 200_000, "0"*64) for i in range(FILES)])
+c.executemany("INSERT INTO files VALUES(1,?,?,?,'pending',NULL,NULL)",
+              [(f"EQP{t:02d}", f"/HITACHI/DEVICE/HD/C/data/IDW/IDP{i//50}/f{i}.dat",
+                f"data/IDW/IDP{i//50}/f{i}.dat") for t in range(TARGETS) for i in range(FILES)])
+c.execute("COMMIT")
+
+Q = """SELECT f.target_eqp, f.state, COUNT(*), SUM(m.size) FROM files f
+JOIN manifest m ON m.job_id=f.job_id AND m.rel_path=f.rel_path
+WHERE f.job_id=1 GROUP BY f.target_eqp, f.state"""
+
+def timed_query(cx):
+    t = time.perf_counter(); cx.execute(Q).fetchall(); return (time.perf_counter()-t)*1000
+
+idle = [timed_query(c) for _ in range(20)]
+print(f"집계 조회(유휴, {TARGETS*FILES}행): 중앙 {statistics.median(idle):.1f} ms, 최대 {max(idle):.1f} ms")
+
+rows = c.execute("SELECT target_eqp, destination_path FROM files").fetchall()
+lat, busy, lock = [], [0], threading.Lock()
+def writer(k):
+    cx = conn(); mine = rows[k::WRITERS]; local = []
+    for target, dest in mine:
+        # 파일 집기와 같은 모양: 앞 상태일 때만 성립하는 갱신 하나.
+        for before, after in (("pending", "in_progress"), ("in_progress", "verified")):
+            t = time.perf_counter()
+            try:
+                done = cx.execute(
+                    "UPDATE files SET state=? WHERE job_id=1 AND target_eqp=? AND destination_path=? AND state=?",
+                    (after, target, dest, before)).rowcount
+                assert done == 1, (target, dest, before)
+            except sqlite3.OperationalError as exc:  # 잠금 대기 10초 초과만 센다
+                assert "locked" in str(exc) or "busy" in str(exc), exc
+                with lock: busy[0] += 1
+            local.append((time.perf_counter()-t)*1000)
+    with lock: lat.extend(local)
+
+busy_q, stop = [], threading.Event()
+def reader():
+    cx = conn()
+    while not stop.is_set():
+        busy_q.append(timed_query(cx)); time.sleep(0.05)
+
+threads = [threading.Thread(target=writer, args=(k,)) for k in range(WRITERS)]
+r = threading.Thread(target=reader); r.start()
+t0 = time.perf_counter()
+for t in threads: t.start()
+for t in threads: t.join()
+total = time.perf_counter()-t0
+stop.set(); r.join()
+lat.sort()
+verified = c.execute("SELECT COUNT(*) FROM files WHERE state='verified'").fetchone()[0]
+assert verified + busy[0] >= TARGETS * FILES - busy[0], verified
+print(f"끝 상태: verified {verified}/{TARGETS*FILES}행")
+print(f"쓰기 {len(lat)}건, 스레드 {WRITERS}개, 전체 {total:.1f} s ({len(lat)/total:.0f}건/s)")
+print(f"쓰기 지연: 중앙 {lat[len(lat)//2]:.2f} ms, p99 {lat[int(len(lat)*.99)]:.1f} ms, 최대 {lat[-1]:.0f} ms, SQLITE_BUSY {busy[0]}건")
+print(f"쓰기 중 집계 조회 {len(busy_q)}회: 중앙 {statistics.median(busy_q):.1f} ms, 최대 {max(busy_q):.1f} ms")
+```
 
 ## 회신
 

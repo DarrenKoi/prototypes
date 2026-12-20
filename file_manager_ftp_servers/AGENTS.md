@@ -72,7 +72,8 @@ REQ <YYMMDD>-<n> | 질문 / 개선 / 프로토타입 / 실측 회신
 home agent는 요청마다 `docs/letters/from-office-<YYMMDD>-<n>.md`에 원문, 답, 바뀐 문서를 적고,
 답이 구조를 바꾸면 같은 커밋에서 `03-system-architecture.md`와 그 변경 기록을 고칩니다.
 home이 office에 실측을 부탁할 때는 `docs/letters/to-office-<YYMMDD>-<주제>.md`로 쓰고, 회신은 그
-파일 끝에 원문과 해석을 붙입니다.
+파일 끝에 원문과 해석을 붙입니다. 편지는 그 파일 하나만 읽어도 답할 수 있게 씁니다. 회신 규칙과
+틀, 답에 필요한 목록과 스크립트를 편지 안에 넣습니다.
 
 **office agent가 스스로 정하는 것.** 파일·함수 이름, 테이블 DDL, JSON 필드 이름, 화면 배치,
 테스트 구성.

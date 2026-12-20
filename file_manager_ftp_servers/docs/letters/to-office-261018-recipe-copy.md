@@ -14,6 +14,9 @@
 - 답이 손으로 옮겨지므로 스크립트가 **짧은 줄만** 찍도록 했습니다. 그 줄들과 글자
   몇 개가 회신의 전부입니다.
 
+> 2026-12-21: 회신 방식(4절)은 [`to-office-261221-design-check.md`](to-office-261221-design-check.md)
+> 0절이 대체합니다. 출력 전체를 보내지 않고 `번호=값` 토큰으로 답합니다.
+
 ## 0. 공통 준비
 
 클라우드 호스트(Linux, 장비 FTP에 직접 닿는 쪽)에서 저장소 루트의 `python`으로
@@ -37,8 +40,8 @@ ROOT = "/HITACHI/DEVICE/HD"
 def client():
     return FtpClient(
         host=HOST,
-        user=os.environ.get("SKEWNONO_TOOL_FTP_USER") or "hitachi",
-        password=os.environ.get("SKEWNONO_TOOL_FTP_PASSWORD") or "hid",
+        user=os.environ["SKEWNONO_TOOL_FTP_USER"],
+        password=os.environ["SKEWNONO_TOOL_FTP_PASSWORD"],
         encoding=os.environ.get("SKEWNONO_TOOL_FTP_ENCODING") or "utf-8",
         timeout=15,
     )
