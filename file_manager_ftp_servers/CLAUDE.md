@@ -21,13 +21,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 | 문서 | 언제 |
 | --- | --- |
-| [`README.md`](README.md) | 요청을 받거나 보낼 때. 주고받는 방법, office agent가 스스로 정하는 것 |
-| [`03-system-architecture.md`](03-system-architecture.md) | 설계에 답하기 전에. 2절 고정된 결정, 5절 불변식, 10절 단계, 11절 `OFFICE-VERIFY`, 12절 사용자가 정할 것 |
+| [`docs/letters/home-office.md`](docs/letters/home-office.md) | 요청을 받거나 보낼 때. 주고받는 방법, office agent가 스스로 정하는 것 |
+| [`docs/architecture/03-system-architecture.md`](docs/architecture/03-system-architecture.md) | 설계에 답하기 전에. 2절 고정된 결정, 5절 불변식, 10절 단계, 11절 `OFFICE-VERIFY`, 12절 사용자가 정할 것 |
 | [`bulk_recipe_copy/docs/design/spec.md`](bulk_recipe_copy/docs/design/spec.md) | 기능의 행동 규칙을 말할 때. 규칙의 원본 |
-| [`01-technical-design.md`](01-technical-design.md) | 장애 처리, 결정의 이유 |
-| [`05-modern-ui.md`](05-modern-ui.md), `prototypes/modern-ui/` | modern 모드, 레시피 색인 |
+| [`docs/architecture/01-technical-design.md`](docs/architecture/01-technical-design.md) | 장애 처리, 결정의 이유 |
+| [`docs/modern-ui/05-modern-ui.md`](docs/modern-ui/05-modern-ui.md), `prototypes/modern-ui/` | modern 모드, 레시피 색인 |
 
 문서끼리 어긋나면 03 → spec → 나머지 순이다. 사무실에서 실측한 사실은 어느 가정보다 앞선다.
+
+## 문서를 두는 곳 (user-confirmed 2026-12-21)
+
+문서는 `docs/<주제>/` 아래에 쓴다. 새 주제는 새 subfolder를 만든다. README는 만들지 않는다.
+
+| 폴더 | 담는 것 |
+| --- | --- |
+| `docs/architecture/` | 구조와 기술 설계, `diagrams/` |
+| `docs/modern-ui/` | modern 모드 화면과 레시피 색인 |
+| `docs/letters/` | office agent에게 보내는 질문지(`to-office-<YYMMDD>-<주제>.md`), office의 요청 기록(`from-office-<YYMMDD>-<n>.md`), 주고받는 규칙 |
+| `docs/codex-review/` | Codex에 보낸 검토 요청의 기록 |
+
+문서 이름 앞의 번호(01, 03, 05)는 다른 문서가 "03의 2절"처럼 부르는 이름이라 그대로 둔다.
 
 ## 제안의 테두리
 
@@ -43,19 +56,27 @@ SSE·WebSocket, 다른 전송 엔진)은 03의 12절에 "사용자가 정할 것
 
 - **office → home은 사용자가 손으로 타이핑한다.** office agent에게 묻는 것은 `번호=값` 토큰으로
   답할 수 있게 쓴다. 규칙과 본보기는
-  [`office/to-office-261221-design-check.md`](office/to-office-261221-design-check.md) 0절.
-- office의 요청(`REQ <YYMMDD>-<n>`)은 `office/from-office-<YYMMDD>-<n>.md`에 원문, 답, 바뀐
+  [`docs/letters/to-office-261221-design-check.md`](docs/letters/to-office-261221-design-check.md) 0절.
+- office의 요청(`REQ <YYMMDD>-<n>`)은 `docs/letters/from-office-<YYMMDD>-<n>.md`에 원문, 답, 바뀐
   문서를 적는다. 답이 구조를 바꾸면 같은 커밋에서 03과 그 "변경 기록" 표를 고친다.
+- **회신이 오면 끝까지 반영한다** (user-confirmed 2026-12-21). 사용자가 타이핑한 토큰을 받아
+  1. 그 질문지 끝의 "회신"에 원문과 해석을 붙이고,
+  2. `OFFICE-VERIFY` 표(03의 11절, 05의 5절)의 상태를 고치고,
+  3. 답이 바꾸는 설계를 같은 커밋에서 고친다: 아키텍처(03), 디자인(05와 `prototypes/modern-ui/`),
+     데이터 파이프라인(`docs/architecture/diagrams/data-pipeline.*`), 그리고 03의 변경 기록.
+
+  회신의 토큰 하나하나가 "어디를 바꿨다" 또는 "가정과 같아 바뀌는 것 없음"으로 정리되면 끝이다.
 - **home → office는 `git push`다.** 이 repo(`DarrenKoi/prototypes`)는 public이고 office는 익명
   pull로 받는다. 문서에는 역할과 가짜 값만 쓴다: 자격 증명, 사내 호스트명·IP, 사번, eqp_id,
   실제 레시피·class 이름은 요청에도 회신 기록에도 넣지 않는다.
 
 ## 헷갈리기 쉬운 것
 
-- `bulk_recipe_copy/`는 지운 옛 repo의 **문서 보관 폴더**다. 코드는 없고, 문서 속 `backend/` 줄
+- `bulk_recipe_copy/`는 지운 옛 repo의 **문서 보관 폴더**다. 그 안의 README와 `docs/`는 옛 repo의
+  것이라 손대지 않는다. 코드는 없고, 문서 속 `backend/` 줄
   인용은 사라진 커밋 `08d74df`를 가리킨다. 사무실 repo의 이름은 `hitachi_cdsem_terminal`이다.
 - 설정 접두사 `BRC_`와 `env.example`은 옛 이름 그대로다. 새 접두사는 정해지지 않았다.
-- `diagrams/`의 `.html`·`.svg`는 archify가 `*.json`에서 만든 산출물이다. 그림은 json을 고쳐 다시
+- `docs/architecture/diagrams/`의 `.html`·`.svg`는 archify가 `*.json`에서 만든 산출물이다. 그림은 json을 고쳐 다시
   만든다.
 
 ## 명령

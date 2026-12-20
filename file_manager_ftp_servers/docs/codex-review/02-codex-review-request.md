@@ -3,7 +3,7 @@
 읽기 전용 검토입니다. 어떤 파일도 고치지 말고, 답은 터미널에 출력만 해 주세요.
 
 > 2026-12-18에 보낸 요청의 기록입니다. 아래의 `~/Codes/bulk_recipe_copy` 경로는 그 뒤 삭제된
-> repo를 가리킵니다. 문서는 [`bulk_recipe_copy/`](bulk_recipe_copy/)에 있고 코드는 없습니다.
+> repo를 가리킵니다. 문서는 [`bulk_recipe_copy/`](../../bulk_recipe_copy/)에 있고 코드는 없습니다.
 
 ## 배경
 

@@ -8,7 +8,7 @@ classic은 **장비 먼저**(장비 → class → 레시피 → 대상), modern�
 이미 가진 색인이 "어느 장비에 어느 version이 있는지"를 알려 주므로, 사용자는 뒤처진 장비를 눈으로
 보고 고릅니다. 두 모드는 같은 사전 점검과 같은 job API로 끝나고 backend는 하나입니다.
 
-프로토타입: [`prototypes/modern-ui/index.html`](prototypes/modern-ui/index.html)을 브라우저로 엽니다.
+프로토타입: [`prototypes/modern-ui/index.html`](../../prototypes/modern-ui/index.html)을 브라우저로 엽니다.
 아래 막대나 `←` `→`로 3안을 바꿉니다(`?variant=A|B|C`). 데이터는 지어낸 것이고 서버를 부르지
 않습니다. 화면 구조를 고르기 위한 버릴 코드이며 그대로 옮겨 쓰는 코드가 아닙니다.
 

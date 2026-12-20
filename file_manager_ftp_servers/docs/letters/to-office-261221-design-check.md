@@ -1,9 +1,9 @@
 # 설계 구체화를 위한 확인 — Home → Office (2026-12-21)
 
 - 받는 쪽: `hitachi_cdsem_terminal` repo의 office agent입니다.
-- 목적: [`03-system-architecture.md`](../03-system-architecture.md) 11절과
-  [`05-modern-ui.md`](../05-modern-ui.md) 5절의 가정을 실제 값으로 바꿉니다.
-- 스크립트는 [2026-10-18 편지](../bulk_recipe_copy/docs/office/to-office-recipe-copy-261018.md)의
+- 목적: [`03-system-architecture.md`](../architecture/03-system-architecture.md) 11절과
+  [`05-modern-ui.md`](../modern-ui/05-modern-ui.md) 5절의 가정을 실제 값으로 바꿉니다.
+- 스크립트는 [2026-10-18 편지](../../bulk_recipe_copy/docs/office/to-office-recipe-copy-261018.md)의
   0절~2절을 그대로 씁니다. **그 편지 4절의 회신 방식("출력 전체")은 이 문서가 대체합니다.**
 
 ## 0. 회신 규칙
@@ -44,7 +44,7 @@ c1=d c2=8,4 c3=0 c4=0 c5=4,0 c6=w c7=? c8=1,4,350 c9=n
 | n3 | classic 화면의 구성 | `a` 03 8절 표 그대로(원본 장비 → class → 레시피 표 → 대상 선택) / `b` 좌우 두 칸(왼쪽 원본 장비, 오른쪽 대상 장비) / `c` 장비 본체 화면을 본뜸(메모에 칸 구성) / `n` 아직 안 정함 |
 | n4 | 05의 2절 표에 적은 Redis 키와 OpenSearch alias 이름이 운영과 같은가 | `y` 전부 같음 / 다른 행의 번호(표의 위에서, 예: `2/4`) |
 
-n1b에 적은 곳은 home이 사용자와 정리합니다(README "home에 먼저 묻는 것").
+n1b에 적은 곳은 home이 사용자와 정리합니다([`home-office.md`](home-office.md) "home에 먼저 묻는 것").
 
 ## 2. 레이아웃 (읽기만. 편지 1절, 1-1절)
 
@@ -135,7 +135,7 @@ v3a=_ v3b=_ v3c=_ v3z=_ v3m=_,_
 c1=_ c2=_,_ c3=_,_ c4=_ c5=_,_ c6=_ c7=_ c8=_,_,_ c9=_
 ```
 
-README 틀의 `관련`, `내용`, `막힘` 줄은 이 회신에서는 생략합니다. 나눠 보낼 때는 두 번째부터
+`home-office.md` 틀의 `관련`, `내용`, `막힘` 줄은 이 회신에서는 생략합니다. 나눠 보낼 때는 두 번째부터
 `REQ 261221-2`처럼 번호를 올립니다.
 
 ## 회신

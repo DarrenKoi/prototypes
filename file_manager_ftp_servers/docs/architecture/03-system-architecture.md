@@ -6,12 +6,12 @@
 
 - **코드는 처음부터 다시 씁니다.** 예전 `bulk_recipe_copy` 코드는 남기지 않았습니다. 이
   문서가 구조, 모듈, 불변식, 구현 순서의 기준입니다.
-- **행동 규칙의 원본은 [`spec.md`](bulk_recipe_copy/docs/design/spec.md)입니다.** 여기에 다시
+- **행동 규칙의 원본은 [`spec.md`](../../bulk_recipe_copy/docs/design/spec.md)입니다.** 여기에 다시
   적지 않습니다. 이 문서는 spec에 없는 것만 적습니다: 전체 구조, 모듈 사이의 약속, spec 뒤에
   바뀐 것(6절), Phase 2 이후.
 - **표시.** `user-confirmed`는 사용자가 정한 것, `OFFICE-VERIFY`는 사무실에서만 알 수 있는
   가정, `제안`은 home agent의 판단이라 사용자나 office agent가 뒤집을 수 있는 것입니다.
-- 누가 무엇을 맡고 어떻게 묻는지는 [`README.md`](README.md)에 있습니다.
+- 누가 무엇을 맡고 어떻게 묻는지는 [`home-office.md`](../letters/home-office.md)에 있습니다.
 
 ## 1. 한눈에
 
@@ -81,7 +81,7 @@ flowchart LR
 - 수집과 장비 작업자의 합은 예산(`BRC_MAX_THREADS`, 기본 32) 안에 있습니다. 판정과 예약은
   스케줄러 한 곳에서 합니다(spec "스케줄러").
 - `harakiri`가 없으므로 걸린 요청은 앱 안의 deadline이 끝냅니다. FTP를 쓰는 모든 호출에
-  시간·크기·항목 수 상한을 둡니다. 설정 키는 [`env.example`](bulk_recipe_copy/env.example)에
+  시간·크기·항목 수 상한을 둡니다. 설정 키는 [`env.example`](../../bulk_recipe_copy/env.example)에
   있습니다.
 - 프로세스가 하나라 요청 하나의 메모리 폭주가 모든 전송을 끊습니다. 새 기능은 요청 하나가
   쥘 수 있는 바이트의 최악값을 계산할 수 있어야 들어옵니다(`ops-261027.md` 2절).
@@ -114,7 +114,7 @@ agent가 정합니다.
 | 장비 연결 | `ftp_handler.core.client.FtpClient` | 메모리 파일 트리. 실제 `put`과 **같은 단계에서** 실패함: STOR 중단, 임시 파일 정리 실패, `DELE` 앞과 뒤, `RNTO` 거부, 응답 유실. 테스트는 대상과 임시 파일의 최종 내용까지 봄 |
 | 저장 위치 | `BRC_VAR_DIR`(번들 밖 로컬 디스크) | `tmp_path` |
 
-seam은 두 곳에서 늘어납니다. modern 모드의 **레시피 색인**(읽기 전용, [`05-modern-ui.md`](05-modern-ui.md) 3절)과
+seam은 두 곳에서 늘어납니다. modern 모드의 **레시피 색인**(읽기 전용, [`05-modern-ui.md`](../modern-ui/05-modern-ui.md) 3절)과
 Phase 3의 백업 보관소(MinIO)입니다. 둘 다 로컬 경로 주입으로 대신할 수 없습니다.
 
 전송 엔진 안에서는 "무슨 일이 났는가 → 어떤 상태로 둘 것인가"의 판정을 FTP 호출과 떨어뜨려
@@ -280,7 +280,7 @@ spec "HTTP API"의 표에 한 줄이 늘었습니다. 전부 JSON이고 `/api` �
   `synchronous=NORMAL`, 연결 대기 10초).
 - 이 수치는 **집계 쿼리와 상태 갱신만** 잰 것입니다. 전송 중 파일, 최근 실패, JSON 직렬화,
   취소 확인은 들어 있지 않고 클라우드는 CPU 1개입니다. V4a에서 같은 스크립트
-  ([`prototypes/sqlite_bench.py`](prototypes/sqlite_bench.py), 표준 라이브러리만 씀)를 돌리고,
+  ([`prototypes/sqlite_bench.py`](../../prototypes/sqlite_bench.py), 표준 라이브러리만 씀)를 돌리고,
   구현 뒤에는 `progress` 응답 전체의 p95·p99를 여러 사람이 볼 때의 조건으로 잽니다.
 
 ## 8. 화면
@@ -301,15 +301,15 @@ Nuxt 4 SPA(`ssr: false`), Nuxt UI, 시각 언어는 SKEWNONO의 `DESIGN.md`와 `
 **classic과 modern.** 화면은 두 모드를 전환합니다(사용자, 2026-12-18). classic은 장비 화면을 닮은
 "장비 먼저" 흐름이고 위 표가 그것입니다. modern은 SKEWNONO의 레시피 색인으로 "어느 장비에 어느
 version이 있는지"를 먼저 보여 주는 "레시피 먼저" 흐름이며 설계와 화면 3안은
-[`05-modern-ui.md`](05-modern-ui.md)에 있습니다. 두 모드는 같은 사전 점검, 같은 job API, 같은 작업
+[`05-modern-ui.md`](../modern-ui/05-modern-ui.md)에 있습니다. 두 모드는 같은 사전 점검, 같은 job API, 같은 작업
 목록과 결과 화면으로 끝납니다.
 
 ## 9. 배포와 설정
 
-- [`wsgi.ini`](bulk_recipe_copy/wsgi.ini)를 그대로 씁니다. 슬롯 사정으로 달라지는 줄(포트
+- [`wsgi.ini`](../../bulk_recipe_copy/wsgi.ini)를 그대로 씁니다. 슬롯 사정으로 달라지는 줄(포트
   등)만 다르게 두고, 그 사본에 `harakiri`, `max-requests`, `reload-on-rss`가 들어가지 않게
   합니다.
-- 설정은 `.env`이고 키는 [`env.example`](bulk_recipe_copy/env.example)에 있습니다. 접두사
+- 설정은 `.env`이고 키는 [`env.example`](../../bulk_recipe_copy/env.example)에 있습니다. 접두사
   `BRC_`와 앱 이름은 12절 5번이 정해지면 바뀔 수 있습니다.
 - `BRC_VAR_DIR`는 번들 밖의 로컬 디스크입니다. SQLite WAL은 네트워크 파일시스템에서 깨집니다.
 - CPU 1개로 시작하고 `OMP_NUM_THREADS=1`을 둡니다(`ops-261027.md` "배포 전 확인").
@@ -323,8 +323,8 @@ version이 있는지"를 먼저 보여 주는 "레시피 먼저" 흐름이며 �
 | 단계 | 내용 | 시작 조건 | 끝난 것으로 보는 기준 |
 | --- | --- | --- | --- |
 | 0. 실측 | V2, V3을 편지의 스크립트로 확인 | 장비 담당자가 유휴 장비 한 대를 허락(쓰기 조사인 V3) | 11절 표의 V2, V3 칸이 채워짐 |
-| 1. 횡전개 | spec 전체 + 6절의 D1~D3. [티켓 01~14](bulk_recipe_copy/docs/tickets/README.md) 순서 | 없음(0과 나란히 진행. V2 답은 레이아웃 모듈과 티켓 13에만 닿음) | 티켓 14의 손 점검표 통과 |
-| M. modern 모드 | [`05-modern-ui.md`](05-modern-ui.md): 레시피 색인 seam, 읽기 API 셋, 화면 | 05의 6절 1·2번, V5a, V5c. classic의 사전 점검과 job 생성이 동작 | 색인이 끊겨도 classic으로 복사가 끝까지 됨 |
+| 1. 횡전개 | spec 전체 + 6절의 D1~D3. [티켓 01~14](../../bulk_recipe_copy/docs/tickets/README.md) 순서 | 없음(0과 나란히 진행. V2 답은 레이아웃 모듈과 티켓 13에만 닿음) | 티켓 14의 손 점검표 통과 |
+| M. modern 모드 | [`05-modern-ui.md`](../modern-ui/05-modern-ui.md): 레시피 색인 seam, 읽기 API 셋, 화면 | 05의 6절 1·2번, V5a, V5c. classic의 사전 점검과 job 생성이 동작 | 색인이 끊겨도 classic으로 복사가 끝까지 됨 |
 | 2. 장비당 다중 세션 | 01의 3절 "변경 A" | 구현과 시험: Phase 1 완료. **운영에서 기본값을 1보다 올리는 것:** V3d, V4b, V4c, 12절 1번 | 두 세션의 거절·중지 경합 테스트 통과, 4세션에서 티켓 14 점검표 재통과 |
 | 3. 덮어쓰기 전 백업 | 01의 7절. home이 설계를 먼저 냄 | 12절 2번 | 설계 때 정함 |
 | 4. 레시피 보기·수정 | 설계 없음. home이 요구를 받아 설계를 먼저 냄 | 12절 3번 | 설계 때 정함 |
@@ -360,7 +360,7 @@ Phase 2가 더하는 것은 장비당 작업자 N개, 레시피별 잠금, 공�
   겹치지 않는데 예산이 없어 기다리는 경우입니다.
 - 예(예산 32, S 4): 대상 8대인 job은 몫 16에서 장비당 2세션, 대상 4대인 job은 4세션, 대상
   20대인 job은 1세션(예약 20)입니다.
-- 숫자는 [질문지](office/to-office-261221-design-check.md) 6절의 회신으로 정합니다. 구현은 Phase
+- 숫자는 [질문지](../letters/to-office-261221-design-check.md) 6절의 회신으로 정합니다. 구현은 Phase
   2이고, Phase 1에서 미리 잡아 둘 모양(위의 넷)은 바뀌지 않습니다.
 
 **Phase 4에 대해 지금 아는 것.** SKEWNONO의 "recipe 열어보기"가 `.idp`를 내려받아 사무실 전용
@@ -371,8 +371,8 @@ Phase 2가 더하는 것은 장비당 작업자 N개, 레시피별 잠금, 공�
 ## 11. OFFICE-VERIFY 목록
 
 회신은 `번호=값` 토큰입니다(예: `v3a=r`). 값의 보기와 회신 틀, 새 repo에 관한 질문(n1~n4)은
-[질문지](office/to-office-261221-design-check.md)에 있고, 스크립트는
-[편지](bulk_recipe_copy/docs/office/to-office-recipe-copy-261018.md)에 있습니다.
+[질문지](../letters/to-office-261221-design-check.md)에 있고, 스크립트는
+[편지](../../bulk_recipe_copy/docs/office/to-office-recipe-copy-261018.md)에 있습니다.
 
 | 번호 | 질문 | 지금의 가정 | 확인 방법 | 상태 |
 | --- | --- | --- | --- | --- |
@@ -389,7 +389,7 @@ Phase 2가 더하는 것은 장비당 작업자 N개, 레시피별 잠금, 공�
 | V4c | 다중 세션에 대한 장비 담당자의 동의 | 없음 | 사용자 | 미확인 |
 | V4d | 전송 중 RSS 추이 | 최악 4 GB, 평소 수십 MB | `memory-report = true`(티켓 14) | 미확인 |
 
-V5a~V5f(레시피 색인)는 [`05-modern-ui.md`](05-modern-ui.md) 5절에 있습니다.
+V5a~V5f(레시피 색인)는 [`05-modern-ui.md`](../modern-ui/05-modern-ui.md) 5절에 있습니다.
 
 ## 12. 사용자가 정할 것
 
@@ -417,7 +417,7 @@ modern 모드에 관한 것은 05의 6절에 따로 있습니다.
 
 ## 13. home이 만들어 줄 수 있는 것
 
-요청은 README의 틀로 보냅니다. 장비 없이 집에서 확인할 수 있는 것들입니다.
+요청은 [`home-office.md`](../letters/home-office.md)의 틀로 보냅니다. 장비 없이 집에서 확인할 수 있는 것들입니다.
 
 - 가짜 장비(장애 주입 포함)와 그것으로 도는 전송 엔진의 참고 구현
 - 스케줄러 판정, 대조 복구처럼 규칙이 얽힌 부분의 실행되는 모형과 테스트 사례
@@ -433,11 +433,12 @@ modern 모드에 관한 것은 05의 6절에 따로 있습니다.
 | 2026-12-18 | classic/modern 전환과 레시피 색인 seam을 반영(4절, 8절, 10절). 상세는 05 | 사용자: modern 모드에서 SKEWNONO DB 활용 |
 | 2026-12-21 | 12절 5번(앱 이름)을 닫음: 사무실 repo는 `hitachi_cdsem_terminal` | 사용자: 사무실에서 새 repo로 시작 |
 | 2026-12-21 | 10절에 "여러 사람이 같이 쓸 때의 연결 수"(상한 셋) 제안을 넣고 V3d 상태를 고침 | 사용자: 사무실에서 연결 수 시험 중, 배포하면 여러 사람이 씀 |
-| 2026-12-21 | 11절의 회신 방식을 `번호=값` 토큰으로 바꾸고 질문지(`office/to-office-261221-design-check.md`)를 냄 | 사용자: 회신을 손으로 타이핑해 옮김 |
+| 2026-12-21 | 폴더 정리: README를 없애고 문서를 `docs/<주제>/`로 옮김(architecture, modern-ui, letters, codex-review). 내용은 그대로 | 사용자: README를 쓰지 않고 docs에 주제별로 |
+| 2026-12-21 | 11절의 회신 방식을 `번호=값` 토큰으로 바꾸고 질문지(`docs/letters/to-office-261221-design-check.md`)를 냄 | 사용자: 회신을 손으로 타이핑해 옮김 |
 
 ## Codex 검토 (2026-12-18)
 
-요청은 [`04-codex-review-request.md`](04-codex-review-request.md)입니다. 정적 검토였고 Codex는
+요청은 [`04-codex-review-request.md`](../codex-review/04-codex-review-request.md)입니다. 정적 검토였고 Codex는
 프로젝트 파일을 고치지 않았습니다.
 
 | 질문 | Codex | 반영 | home의 확인 |

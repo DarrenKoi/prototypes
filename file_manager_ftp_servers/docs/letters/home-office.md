@@ -1,4 +1,4 @@
-# 레시피 FTP 앱: 설계 폴더
+# 레시피 FTP 앱: home과 office의 역할, 주고받는 방법
 
 Hitachi CD-SEM 레시피를 장비 FTP 사이에서 복사(횡전개)하고 검증하는 MI 엔지니어용 web app의
 설계가 있는 곳입니다. 백업, 레시피 보기·수정까지 같은 앱으로 넓힙니다. 코드는 여기에
@@ -21,14 +21,14 @@ Hitachi CD-SEM 레시피를 장비 FTP 사이에서 복사(횡전개)하고 검�
 
 | 문서 | 언제 읽는가 |
 | --- | --- |
-| [`03-system-architecture.md`](03-system-architecture.md) | 구현을 시작하기 전에 전부. 구조, 모듈, 불변식, 단계의 기준입니다 |
-| [`05-modern-ui.md`](05-modern-ui.md)와 [`prototypes/modern-ui/`](prototypes/modern-ui/index.html) | modern 모드 화면이나 레시피 색인을 다룰 때 |
-| [`bulk_recipe_copy/docs/design/spec.md`](bulk_recipe_copy/docs/design/spec.md) | 기능 하나를 구현할 때 그 절. 행동 규칙의 원본입니다 |
-| [`bulk_recipe_copy/docs/tickets/`](bulk_recipe_copy/docs/tickets/README.md) | 작업 순서를 잡을 때 |
-| [`01-technical-design.md`](01-technical-design.md) | 장애 처리(4절)를 구현할 때, 결정의 이유를 알고 싶을 때 |
-| [`bulk_recipe_copy/docs/design/ops-261027.md`](bulk_recipe_copy/docs/design/ops-261027.md) | `wsgi.ini`나 메모리 상한을 건드릴 때 |
-| [`bulk_recipe_copy/docs/office/to-office-recipe-copy-261018.md`](bulk_recipe_copy/docs/office/to-office-recipe-copy-261018.md) | 장비 FTP를 실측할 때. 스크립트가 들어 있습니다 |
-| [`bulk_recipe_copy/docs/datatables/hitachi/`](bulk_recipe_copy/docs/datatables/hitachi/) | `sem_list` 컬럼, FTP root, IDP 파서 출력이 필요할 때 |
+| [`03-system-architecture.md`](../architecture/03-system-architecture.md) | 구현을 시작하기 전에 전부. 구조, 모듈, 불변식, 단계의 기준입니다 |
+| [`05-modern-ui.md`](../modern-ui/05-modern-ui.md)와 [`prototypes/modern-ui/`](../../prototypes/modern-ui/index.html) | modern 모드 화면이나 레시피 색인을 다룰 때 |
+| [`bulk_recipe_copy/docs/design/spec.md`](../../bulk_recipe_copy/docs/design/spec.md) | 기능 하나를 구현할 때 그 절. 행동 규칙의 원본입니다 |
+| [`bulk_recipe_copy/docs/tickets/`](../../bulk_recipe_copy/docs/tickets/README.md) | 작업 순서를 잡을 때 |
+| [`01-technical-design.md`](../architecture/01-technical-design.md) | 장애 처리(4절)를 구현할 때, 결정의 이유를 알고 싶을 때 |
+| [`bulk_recipe_copy/docs/design/ops-261027.md`](../../bulk_recipe_copy/docs/design/ops-261027.md) | `wsgi.ini`나 메모리 상한을 건드릴 때 |
+| [`bulk_recipe_copy/docs/office/to-office-recipe-copy-261018.md`](../../bulk_recipe_copy/docs/office/to-office-recipe-copy-261018.md) | 장비 FTP를 실측할 때. 스크립트가 들어 있습니다 |
+| [`bulk_recipe_copy/docs/datatables/hitachi/`](../../bulk_recipe_copy/docs/datatables/hitachi/) | `sem_list` 컬럼, FTP root, IDP 파서 출력이 필요할 때 |
 
 문서끼리 어긋나면 03 → spec → 나머지 순으로 따릅니다. 사무실에서 실측한 사실은 어느 문서의
 가정보다 앞섭니다.
@@ -39,7 +39,7 @@ Hitachi CD-SEM 레시피를 장비 FTP 사이에서 복사(횡전개)하고 검�
 
 **office → home.** 사용자가 손으로 타이핑해서 옮겨 줍니다(user-confirmed 2026-12-21). 그래서
 요청은 아래 틀로 짧게 쓰고, home이 보낸 질문지에는 `번호=값` 토큰으로만 답합니다(규칙은
-[`office/to-office-261221-design-check.md`](office/to-office-261221-design-check.md) 0절).
+[`office/to-office-261221-design-check.md`](to-office-261221-design-check.md) 0절).
 
 ```text
 REQ <YYMMDD>-<n> | 질문 / 개선 / 프로토타입 / 실측 회신
@@ -48,9 +48,9 @@ REQ <YYMMDD>-<n> | 질문 / 개선 / 프로토타입 / 실측 회신
 막힘: 예(무엇이 멈췄는지) / 아니오
 ```
 
-home agent는 요청마다 `office/from-office-<YYMMDD>-<n>.md`에 원문, 답, 바뀐 문서를 적고,
+home agent는 요청마다 `docs/letters/from-office-<YYMMDD>-<n>.md`에 원문, 답, 바뀐 문서를 적고,
 답이 구조를 바꾸면 같은 커밋에서 `03-system-architecture.md`와 그 변경 기록을 고칩니다.
-home이 office에 실측을 부탁할 때는 `office/to-office-<YYMMDD>-<주제>.md`로 쓰고, 회신은 그
+home이 office에 실측을 부탁할 때는 `docs/letters/to-office-<YYMMDD>-<주제>.md`로 쓰고, 회신은 그
 파일 끝에 원문과 해석을 붙입니다.
 
 **office agent가 스스로 정하는 것.** 파일·함수 이름, 테이블 DDL, JSON 필드 이름, 화면 배치,

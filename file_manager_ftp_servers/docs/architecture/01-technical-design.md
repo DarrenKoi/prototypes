@@ -13,7 +13,7 @@
   2026-12-18에 나온 세 가지(장비당 다중 세션, 실시간 진행 표시, 백업)를 얹은 것입니다. 그
   repo에서 user-confirmed로 표시된 결정은 다시 열지 않았습니다.
 - **그 repo는 2026-12-18에 삭제했습니다(로컬과 GitHub).** 문서는 이 폴더의
-  [`bulk_recipe_copy/`](bulk_recipe_copy/)로 옮겼고(스펙, 티켓, 운영 메모, `wsgi.ini`, 원래의
+  [`bulk_recipe_copy/`](../../bulk_recipe_copy/)로 옮겼고(스펙, 티켓, 운영 메모, `wsgi.ini`, 원래의
   `CLAUDE.md`는 `repo-claude.md`), 코드는 옮기지 않았습니다. 아래에서 `backend/…`,
   `frontend/…`를 행 번호로 인용한 곳은 삭제된 repo의 커밋 `08d74df` 기준이라 더는 열어 볼 수
   없습니다. `ftp_handler/…` 인용은 skewnono_v3_nuxt의 같은 파일로 확인할 수 있습니다(삭제 전
@@ -26,7 +26,7 @@
 
 ## 1. 실행 환경: uWSGI와 Flask
 
-[`bulk_recipe_copy/wsgi.ini`](bulk_recipe_copy/wsgi.ini)의 값입니다. SKEWNONO와 다른 줄이 이 앱의 안정성을 만듭니다.
+[`bulk_recipe_copy/wsgi.ini`](../../bulk_recipe_copy/wsgi.ini)의 값입니다. SKEWNONO와 다른 줄이 이 앱의 안정성을 만듭니다.
 
 | 설정 | SKEWNONO | 이 앱 | 이 앱에서의 의미 |
 | --- | --- | --- | --- |
@@ -322,7 +322,7 @@ Codex의 주장 중 제가 코드를 직접 열어 확인한 것은 4절의 "DEL
 ## 10. 출처
 
 - 직접 읽음(삭제 전 `bulk_recipe_copy` repo, 커밋 `08d74df`. 문서와 `wsgi.ini`는
-  [`bulk_recipe_copy/`](bulk_recipe_copy/)에 남아 있고 코드는 없습니다): `CLAUDE.md`, `docs/design/spec.md`,
+  [`bulk_recipe_copy/`](../../bulk_recipe_copy/)에 남아 있고 코드는 없습니다): `CLAUDE.md`, `docs/design/spec.md`,
   `docs/design/ops-261027.md` 1절, `docs/tickets/README.md`, `wsgi.ini`, `backend/results.py`,
   `backend/transfer.py` 114~165행과 222~237행, `backend/store.py`의 테이블 정의와 연결 설정,
   `ftp_handler/core/client.py` 462~522행, `frontend/app/components/JobList.vue`의 조회 주기.
