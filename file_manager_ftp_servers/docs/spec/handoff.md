@@ -167,7 +167,7 @@ CPU가 아니라 **프로세스 수명**입니다. SKEWNONO worker 1의 스레�
 3. Hitachi FTP: `RNTO`가 기존 파일을 덮는가(아니면 `DELE` 뒤 `RNTO`)? `MKD`가
    되는가? 한 장비에 동시에 열 수 있는 세션 수(같은 장비를 `msr_image`도 1개 씀)?
 
-2·3번은 `docs/office/to-office-recipe-copy-261018.md`로 사무실에
+2·3번은 `docs/letters/to-office-261018-recipe-copy.md`로 사무실에
 요청했습니다. 회신이 오면 이 문서와 `docs/datatables/hitachi/recipe_idp.txt`에
 기록합니다.
 
@@ -197,10 +197,10 @@ CPU가 아니라 **프로세스 수명**입니다. SKEWNONO worker 1의 스레�
 
 ## 검토 기록
 
-- `docs/design/review-r1.md`: Claude(`claude-r1.md`)와 Codex(`codex-r1.md`)의 r1 검토 종합.
+- r1 검토 기록(`review-r1.md`, `claude-r1.md`, `codex-r1.md`)은 2026-12-21에 지웠습니다(git 기록에 있음).
   r1·r2의 구조 결정은 r3에서 대부분 폐기되었으나, 상태 모델·검증·복구 규칙은 거기서
   왔습니다.
-- `docs/design/ops-261027.md`: uWSGI 수동 재기동, 재활용 옵션 없는 메모리 관리,
+- `docs/deployment/ops-261027.md`: uWSGI 수동 재기동, 재활용 옵션 없는 메모리 관리,
   화면을 이 앱에 두는 이유의 재확인(2026-10-27).
 
 ## 추천 스킬

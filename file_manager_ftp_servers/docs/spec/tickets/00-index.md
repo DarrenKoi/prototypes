@@ -1,6 +1,6 @@
 # 티켓: `bulk_recipe_copy` v1
 
-출처는 `../design/spec.md`입니다. 티켓마다 API·화면·테스트까지 관통하는 얇은 조각이며,
+출처는 `../spec.md`입니다. 티켓마다 API·화면·테스트까지 관통하는 얇은 조각이며,
 번호는 막는 쪽이 앞에 오는 순서입니다. 2026-10-18 Codex와 함께 쪼갰습니다.
 
 | # | 제목 | 막는 티켓 |
@@ -23,5 +23,5 @@
 다른 저장소의 일(이 티켓들로 끝나지 않음):
 
 - ~~`put` 덮어쓰기 모드와 `mkdir`을 upstream `flask_modules`와 SKEWNONO의 vendored 사본에도
-  넣고 검증합니다.~~ 2026-10-29 완료(`flask_modules` `1ea1b6f`, `ftp_handler/VENDORED.md`).
+  넣고 검증합니다.~~ 2026-10-29 완료(`flask_modules` `1ea1b6f`, `docs/architecture/old-repo-carryover.md` 3절).
 - SKEWNONO 상단 메뉴에 "레시피 복사" 외부 링크를 넣습니다.

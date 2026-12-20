@@ -12,4 +12,4 @@
 - [ ] 덮어쓰기, class 폴더 생성, 재기동 복구를 각각 한 번
 - [ ] `BRC_VAR_DIR`를 번들 밖 영구 폴더(로컬 디스크)로 지정
 - [ ] 슬롯의 `wsgi.ini` 사본에 `harakiri`·`max-requests`가 없는지 확인
-- [ ] `memory-report = true`로 전송 중 RSS 관찰, 결과를 `docs/design/ops-261027.md` 2절에 기록
+- [ ] `memory-report = true`로 전송 중 RSS 관찰, 결과를 `docs/deployment/ops-261027.md` 2절에 기록

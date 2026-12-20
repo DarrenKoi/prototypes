@@ -2,6 +2,9 @@
 
 읽기 전용 검토입니다. 어떤 파일도 고치지 말고, 답은 터미널에 출력만 해 주세요.
 
+> 2026-12-18에 보낸 요청의 기록입니다. 아래의 경로는 그 뒤 옮겨졌습니다. `README.md`는
+> `AGENTS.md`로, `bulk_recipe_copy/docs/design/`은 `docs/spec/`와 `docs/deployment/`로 갔습니다.
+
 ## 배경
 
 frontend·backend는 이제 사무실의 office agent가 **코드 없이 처음부터** 구현합니다. home

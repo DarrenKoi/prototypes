@@ -2,7 +2,7 @@
 
 **What to build:** 실제 Hitachi 장비에서 class 하나의 레시피 표를 목록 명령 한 번으로 만듭니다.
 
-**Blocked by:** 03, 사무실 회신 G(`docs/office/to-office-recipe-copy-261018.md` 1-1절)
+**Blocked by:** 03, 사무실 회신 G(`docs/letters/to-office-261018-recipe-copy.md` 1-1절)
 
 **Status:** blocked (사무실 회신 대기)
 
