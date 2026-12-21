@@ -43,10 +43,11 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
 | 보유 장비 | Redis hash `v3_{cdsem,hvsem}_tools_in_rcp_{fab}` | `full_name` → `[eqp_id, ...]`. 위치 hash와 어긋날 수 있음 | 문서에 없음 |
 | **version 색인** | OpenSearch alias `cdsem_idp_ver`, `hvsem_idp_ver` | 문서 하나가 `(fab_name, full_name, version, modified)`. `eqp_id`(보유 장비들), `unknown_eqp_id`(확인 못 함), `not_found_eqp_id`, `creator`, `created_tool` | **1시간마다**(회신 `v5a`, 2026-12-21) |
 | 측정 이력 | OpenSearch `meas_hist_cdsem`, `meas_hist_hvsem` | `eqp_id, class_name, full_name, idw_name, idp_name, timestamp` | 약 15분 |
-| 장비 명부 | Redis parquet `sem_list` | `eqp_id, eqp_ip, fab_name, eqp_model_cd, available` | 이미 쓰는 것 |
+| 장비 명부 | Redis parquet `sem_list`(운영의 키 이름은 다름) | `eqp_id, eqp_ip, fab_name, eqp_model_cd`. 사용 가능 여부는 없음 | 이미 쓰는 것 |
 
 위 여섯 가운데 앞의 다섯은 이름이 운영과 같습니다(회신 `n4=6`, 2026-12-21). 장비 명부만 운영과
-다르고 무엇이 다른지는 묻고 있습니다(03의 11절 V6).
+다른데, 키 이름만 다르고 "사용 가능 여부"가 없습니다(회신 `m1=k` `m2=5`, 03의 11절 V6). 그래서
+화면은 장비를 미리 Off로 표시하지 못합니다. 닿지 않는 장비는 탐색과 사전 점검에서 드러납니다.
 
 - version은 색인의 정수 필드이고 클수록 새것입니다. 장비의 version은 그 `eqp_id`가 들어 있는 문서
   중 가장 높은 것입니다. 이 숫자는 색인이 매기는 것이 아니라 장비가 준 값 그대로입니다(회신
@@ -81,7 +82,7 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
   레시피를 담으면 화면이 `(원본 장비, class)`별로 묶어 `POST /api/preflight`와 `POST /api/jobs`를
   묶음마다 부릅니다. 03의 "job의 쌍"이 이미 쌍 단위라 backend는 그대로입니다. 대상 장비가 겹치는
   job들은 스케줄러가 차례로 돌립니다.
-- 원본 장비의 기본값은 "최신 version을 가진 장비 중 만든 장비(`created_tool`), 그것이 꺼져 있으면
+- 원본 장비의 기본값은 "최신 version을 가진 장비 중 만든 장비(`created_tool`), 그 장비에 닿지 않으면
   최신을 가진 다른 장비"이고 사용자가 바꿀 수 있습니다(`제안`). version이 같은 장비끼리도 내용이
   다를 수 있으므로 원본을 바꾸면 복사되는 내용이 달라질 수 있고, 확인 서랍이 원본 장비를 job마다
   적습니다.
@@ -140,4 +141,5 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
 | 날짜 | 바뀐 것 | 계기 |
 | --- | --- | --- |
 | 2026-12-18 | 첫 판 | 사용자: classic/modern 전환, SKEWNONO DB 활용 |
+| 2026-12-21 | 회신 `REQ 261221-2` 반영. 장비 명부에 사용 가능 여부가 없어 Off 표시를 뺌(2절, 3절, 프로토타입) | office 회신 `m1=k` `m2=5` |
 | 2026-12-21 | 회신 `REQ 261221-1` 반영. 1절 6번(version이 같아도 내용이 같지 않음), 2절의 신선도와 이름 확인, 4절 C안의 약한 곳, 5절에 상태 칸. 프로토타입은 version이 같은 장비도 고를 수 있게 고침 | office 회신 `v5a=1,?,?` `v5b=c,n` `n4=6` `n3=c` |

@@ -122,7 +122,7 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 const FABS = ['FAB-A', 'FAB-B'];
 const TOOLS = [];
 FABS.forEach((fab, f) => { for (let i = 1; i <= (f ? 8 : 12); i++)
-  TOOLS.push({ id: `${f ? 'B' : 'A'}CD${String(i).padStart(2, '0')}`, fab, model: i % 3 ? 'CG6300' : 'CG7300', on: rnd() > 0.12 }); });
+  TOOLS.push({ id: `${f ? 'B' : 'A'}CD${String(i).padStart(2, '0')}`, fab, model: i % 3 ? 'CG6300' : 'CG7300', on: (rnd(), true) }); });   // 명부에 사용 가능 여부가 없다(회신 m2=5). Off 표시를 쓰지 않음
 const CLASSES = ['DRAM_1A', 'DRAM_1B', 'NAND_V8'], LAYERS = ['ACT', 'GATE', 'BLC', 'SNC', 'M1', 'VIA'], KINDS = ['STD', 'MON', 'ENG'];
 const WHEN = ['오늘 08:40', '오늘 07:15', '어제 17:20', '어제 14:05', '어제 09:30', '12-16 16:10', '12-16 11:45', '12-15 15:00', '12-15 10:20', '12-12 13:30', '12-11 09:00', '12-10 16:40'];
 const RECIPES = WHEN.map((modified, n) => {
@@ -217,7 +217,7 @@ function viewC() {
   return `<section class="card C">
     <div class="row"><h2>최근 바뀐 레시피</h2>
       <button class="chip" aria-pressed="${S.hideDone}" onclick="act(() => S.hideDone = !S.hideDone)">다 퍼진 것 숨기기</button>
-      <button class="btn" style="margin-left:auto" onclick="act(() => RECIPES.forEach(r => behind(r).forEach(t => t.on && toggle(r, t, true))))">남은 것 전부 담기 (Off 장비 제외)</button></div>
+      <button class="btn" style="margin-left:auto" onclick="act(() => RECIPES.forEach(r => behind(r).forEach(t => t.on && toggle(r, t, true))))">남은 것 전부 담기</button></div>
     <div class="note" style="margin-top:10px"><span class="mono">${NOT_INDEXED}</span> 같은 방금 만든 레시피는 색인에 아직 없습니다(1시간마다 갱신).
       <button class="btn" onclick="toast('classic 흐름으로: 원본 장비 → class → 레시피 목록(장비에서 바로 읽음)')">원본 장비에서 직접 찾기</button></div>
     ${items.map(r => { const d = r.modified.split(' ')[0], b = behind(r), old = b.filter(t => stateOf(r, t) === 'old').length,
