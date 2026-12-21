@@ -4,7 +4,8 @@
 
 ## 0. 한 줄
 
-classic은 **장비 먼저**(장비 → class → 레시피 → 대상), modern은 **레시피 먼저**입니다. SKEWNONO가
+classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대상 대화상자. 사무실 구현의
+구성이며 03의 8절), modern은 **레시피 먼저**입니다. SKEWNONO가
 이미 가진 색인이 "어느 장비에 어느 version이 있는지"를 알려 주므로, 사용자는 뒤처진 장비를 눈으로
 보고 고릅니다. 두 모드는 같은 사전 점검과 같은 job API로 끝나고 backend는 하나입니다.
 
@@ -26,6 +27,10 @@ classic은 **장비 먼저**(장비 → class → 레시피 → 대상), modern�
    장비에 실제로 있는 바이트입니다. 사전 점검이 원본 `.idp`의 수정 시각을 함께 보여 줍니다(`제안`).
 5. 이 앱이 방금 검증한 복사는 색인보다 최신입니다. 장비별 표시는 색인 위에 이 앱의 job 결과
    (`verified`)를 덧씌웁니다(`제안`).
+6. **version이 같다는 것은 내용이 같다는 뜻이 아닙니다**(회신 `v5b=c,n`, 2026-12-21). version은
+   장비가 준 값 그대로이고, 두 장비의 숫자가 같아도 파일이 다를 수 있습니다. 화면은 version이 같은
+   장비를 "끝난 것"으로 잠그지 않고 대상으로 고를 수 있게 둡니다. 다만 "나머지에 보내기" 같은
+   한 번에 담기에는 넣지 않습니다. 내용이 같다고 말할 수 있는 것은 이 앱이 검증한 복사뿐입니다.
 
 ## 2. 쓸 수 있는 데이터
 
@@ -36,12 +41,16 @@ classic은 **장비 먼저**(장비 → class → 레시피 → 대상), modern�
 | 레시피 목록 | Redis hash `v3_{cdsem,hvsem}_unique_rcp_list`, field는 fab | `full_name` = `class_name/recipe_name`의 목록. mock은 fab당 5만 개 | 하루 한 번 |
 | 위치 | Redis hash `v3_{cdsem,hvsem}_rcp_loc_{fab}` | `full_name` → `[idw_name, idp_name]` | 문서에 없음 |
 | 보유 장비 | Redis hash `v3_{cdsem,hvsem}_tools_in_rcp_{fab}` | `full_name` → `[eqp_id, ...]`. 위치 hash와 어긋날 수 있음 | 문서에 없음 |
-| **version 색인** | OpenSearch alias `cdsem_idp_ver`, `hvsem_idp_ver` | 문서 하나가 `(fab_name, full_name, version, modified)`. `eqp_id`(보유 장비들), `unknown_eqp_id`(확인 못 함), `not_found_eqp_id`, `creator`, `created_tool` | **문서에 없음(V5a)** |
+| **version 색인** | OpenSearch alias `cdsem_idp_ver`, `hvsem_idp_ver` | 문서 하나가 `(fab_name, full_name, version, modified)`. `eqp_id`(보유 장비들), `unknown_eqp_id`(확인 못 함), `not_found_eqp_id`, `creator`, `created_tool` | **1시간마다**(회신 `v5a`, 2026-12-21) |
 | 측정 이력 | OpenSearch `meas_hist_cdsem`, `meas_hist_hvsem` | `eqp_id, class_name, full_name, idw_name, idp_name, timestamp` | 약 15분 |
 | 장비 명부 | Redis parquet `sem_list` | `eqp_id, eqp_ip, fab_name, eqp_model_cd, available` | 이미 쓰는 것 |
 
+위 여섯 가운데 앞의 다섯은 이름이 운영과 같습니다(회신 `n4=6`, 2026-12-21). 장비 명부만 운영과
+다르고 무엇이 다른지는 묻고 있습니다(03의 11절 V6).
+
 - version은 색인의 정수 필드이고 클수록 새것입니다. 장비의 version은 그 `eqp_id`가 들어 있는 문서
-  중 가장 높은 것입니다. 무엇이 이 숫자를 올리는지는 repo에 없습니다(V5b).
+  중 가장 높은 것입니다. 이 숫자는 색인이 매기는 것이 아니라 장비가 준 값 그대로입니다(회신
+  `v5b`). 그래서 장비 사이에서 내용이 같은지를 가리는 데 쓰지 못합니다(1절 6번).
 - SKEWNONO의 횡전개 화면은 `GET /{slug}/recipe-search/lateral`이 이 색인으로 만든 응답을 씁니다
   (`backend/ebeam/lateral_recipe/`, 운영 adapter의 본보기는 `providers/office_example.py`). 레시피
   하나, fab 하나 단위이고 장비 행마다 `recipe_version`, `recipe_ready`, `recipe_unverified`가 옵니다.
@@ -73,7 +82,9 @@ classic은 **장비 먼저**(장비 → class → 레시피 → 대상), modern�
   묶음마다 부릅니다. 03의 "job의 쌍"이 이미 쌍 단위라 backend는 그대로입니다. 대상 장비가 겹치는
   job들은 스케줄러가 차례로 돌립니다.
 - 원본 장비의 기본값은 "최신 version을 가진 장비 중 만든 장비(`created_tool`), 그것이 꺼져 있으면
-  최신을 가진 다른 장비"이고 사용자가 바꿀 수 있습니다(`제안`).
+  최신을 가진 다른 장비"이고 사용자가 바꿀 수 있습니다(`제안`). version이 같은 장비끼리도 내용이
+  다를 수 있으므로 원본을 바꾸면 복사되는 내용이 달라질 수 있고, 확인 서랍이 원본 장비를 job마다
+  적습니다.
 - **메모리.** 목록이 fab당 수만 개입니다. 이름 찾기는 서버에서 하고 결과 개수에 상한을 두며, 목록
   캐시는 fab 단위로 하나만 둡니다(SKEWNONO는 15분). 요청 하나와 캐시 전체의 최악 바이트를 03의
   3절 규칙대로 계산합니다(V5d).
@@ -96,7 +107,7 @@ classic은 **장비 먼저**(장비 → class → 레시피 → 대상), modern�
 | --- | --- | --- | --- |
 | A. 레시피 한 장 | 이름으로 찾은 레시피 하나 | version별 줄에서 "v4인 6대를 전부"처럼 고르기. SKEWNONO 횡전개 화면과 같은 머릿속 그림 | 레시피 여러 개를 한 번에 보기 어려움 |
 | B. 매트릭스 | 레시피 여러 개 × 장비 전부 | 빈 칸과 옛 version을 한눈에. 장비 한 대를 통째로 맞추기(열 선택) | 장비가 30대를 넘으면 옆으로 길어짐. 처음 보는 사람에게 빽빽함 |
-| C. 오늘 할 일 | 최근 바뀐 레시피의 목록 | 매일 20~30개를 내보내는 일. 줄마다 "나머지 N대에 보내기" 한 번 | 색인이 늦으면 오늘 것이 비어 있음(V5a에 달림) |
+| C. 오늘 할 일 | 최근 바뀐 레시피의 목록 | 매일 20~30개를 내보내는 일. 줄마다 "나머지 N대에 보내기" 한 번 | 만든 지 1시간이 안 된 것은 비어 있을 수 있음(`idp_ver`가 1시간마다 갱신). 그때는 classic으로 |
 
 **권하는 조합(`제안`).** 첫 화면은 C, 줄을 누르면 A가 열리는 구성입니다. 매일 하는 일은 "새로 생긴
 레시피를 퍼뜨리기"이고 C가 그 일을 한 번의 클릭으로 줄입니다. 장비를 골라 빼야 할 때 A의 version
@@ -108,14 +119,14 @@ classic은 **장비 먼저**(장비 → class → 레시피 → 대상), modern�
 
 ## 5. 사무실에서 확인할 것
 
-| 번호 | 질문 | 왜 필요한가 |
-| --- | --- | --- |
-| V5a | `idp_ver`와 `rcp_loc`·`tools_in_rcp`가 얼마나 자주, 얼마나 늦게 갱신되는가 | C안의 "오늘"이 비는지, 색인 기준 시각을 어떻게 적을지 |
-| V5b | version 숫자를 무엇이 올리는가. 두 장비의 version이 같으면 파일 내용도 같은가 | "최신과 같음"을 복사 대상에서 빼도 되는지 |
-| V5c | 이 앱의 클라우드 슬롯에서 OpenSearch와 그 Redis 키에 닿는가 | 직접 읽기의 전제 |
-| V5d | fab별 목록 크기와 `fleet` 응답 하나의 크기 | 메모리 상한 계산 |
-| V5e | 이 앱이 복사한 뒤 색인이 그 장비를 보유로 바꾸는 데 걸리는 시간 | 덧씌우기(1절 5번)를 얼마나 오래 유지할지 |
-| V5f | `unknown_eqp_id`(확인 불가)의 실제 비율 | "확인 불가" 장비를 화면에서 어떻게 다룰지 |
+| 번호 | 질문 | 왜 필요한가 | 상태 |
+| --- | --- | --- | --- |
+| V5a | `idp_ver`와 `rcp_loc`·`tools_in_rcp`가 얼마나 자주, 얼마나 늦게 갱신되는가 | C안의 "오늘"이 비는지, 색인 기준 시각을 어떻게 적을지 | 일부(회신 2026-12-21): `idp_ver`는 1시간. `rcp_loc`와 `tools_in_rcp`는 미확인 |
+| V5b | version 숫자를 무엇이 올리는가. 두 장비의 version이 같으면 파일 내용도 같은가 | "최신과 같음"을 복사 대상에서 빼도 되는지 | 확인(회신 2026-12-21): 장비가 준 값 그대로이고, 같아도 내용이 같다고 볼 수 없음. 빼지 않음(1절 6번) |
+| V5c | 이 앱의 클라우드 슬롯에서 OpenSearch와 그 Redis 키에 닿는가 | 직접 읽기의 전제 | 미확인 |
+| V5d | fab별 목록 크기와 `fleet` 응답 하나의 크기 | 메모리 상한 계산 | 미확인 |
+| V5e | 이 앱이 복사한 뒤 색인이 그 장비를 보유로 바꾸는 데 걸리는 시간 | 덧씌우기(1절 5번)를 얼마나 오래 유지할지 | Phase 1 뒤에 물음. 길어도 `idp_ver`의 1시간 주기를 따를 것으로 봄 |
+| V5f | `unknown_eqp_id`(확인 불가)의 실제 비율 | "확인 불가" 장비를 화면에서 어떻게 다룰지 | 미확인 |
 
 ## 6. 사용자가 정할 것
 
@@ -129,3 +140,4 @@ classic은 **장비 먼저**(장비 → class → 레시피 → 대상), modern�
 | 날짜 | 바뀐 것 | 계기 |
 | --- | --- | --- |
 | 2026-12-18 | 첫 판 | 사용자: classic/modern 전환, SKEWNONO DB 활용 |
+| 2026-12-21 | 회신 `REQ 261221-1` 반영. 1절 6번(version이 같아도 내용이 같지 않음), 2절의 신선도와 이름 확인, 4절 C안의 약한 곳, 5절에 상태 칸. 프로토타입은 version이 같은 장비도 고를 수 있게 고침 | office 회신 `v5a=1,?,?` `v5b=c,n` `n4=6` `n3=c` |

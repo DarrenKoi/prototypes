@@ -107,7 +107,7 @@
       <button aria-pressed="true">modern</button>
     </div>
     <div class="row" id="fabs" aria-label="fab 거르기"></div>
-    <div class="stale">장비별 version은 <b>색인 기준(오늘 06:00)</b>입니다. 실행 전에 장비에서 다시 읽습니다.</div>
+    <div class="stale">장비별 version은 <b>색인 기준(오늘 09:00, 1시간마다 갱신)</b>입니다. version이 같아도 내용이 같다는 뜻은 아닙니다. 실행 전에 장비에서 다시 읽습니다.</div>
   </header>
   <main id="app"></main>
 </div>
@@ -135,7 +135,7 @@ const RECIPES = WHEN.map((modified, n) => {
       : r < 0.97 ? null : '?'; });
   return { full: `${cls}/${idp}`, cls, idw: idp.split('_')[0] + '_SET', idp, latest, modified, creator, by: pick(['kim', 'lee', 'park']), fabs, has };
 });
-const NOT_INDEXED = 'DRAM_1A/GATE_CD_ENG_999';   // 오늘 만든 레시피: 색인에 아직 없음
+const NOT_INDEXED = 'DRAM_1A/GATE_CD_ENG_999';   // 방금 만든 레시피: 색인에 아직 없음(색인은 1시간마다 갱신)
 
 // ---------- 상태 ----------
 const VARIANTS = { A: '레시피 한 장', B: '매트릭스', C: '오늘 할 일' };
@@ -147,7 +147,8 @@ const stateOf = (r, t) => { const v = r.has[t.id]; return v === r.latest ? 'late
 const behind = r => toolsOf(r).filter(t => stateOf(r, t) !== 'latest');
 const sourceOf = r => S.source[r.full] || r.creator;
 const key = (r, t) => `${r.full}|${t.id}`;
-const toggle = (r, t, on) => { if (stateOf(r, t) === 'latest') return; const k = key(r, t);
+// version이 같아도 내용이 같다고 볼 수 없다(회신 v5b). 한 번에 담기는 건너뛰고, 하나씩 고르면(force) 담긴다.
+const toggle = (r, t, on, force) => { if (t.id === sourceOf(r) || (stateOf(r, t) === 'latest' && !force)) return; const k = key(r, t);
   (on ?? !S.pairs.has(k)) ? S.pairs.set(k, { r, t }) : S.pairs.delete(k); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const label = (r, t) => ({ latest: `v${r.latest}`, old: `v${r.has[t.id]}`, miss: '미보유', unk: '확인 불가' }[stateOf(r, t)]);
@@ -166,21 +167,21 @@ function viewA() {
   const lane = (title, list, cls = '') => !list.length ? '' : `<div class="lane ${cls}">
       <div class="row"><h3>${title}</h3><span class="muted">${list.length}대</span></div>
       ${cls ? '' : `<button class="chip" onclick="act(() => pickMany(S.cur, '${list.map(t => t.id).join(',')}'))">전부 선택</button>`}
-      ${list.map(t => `<label class="tool ${t.on ? '' : 'off'}">${cls ? '' : `<input type="checkbox" ${S.pairs.has(key(r, t)) ? 'checked' : ''} onchange="act(() => toggle(R(S.cur), TOOLS.find(t => t.id === '${t.id}')))">`}
+      ${list.map(t => `<label class="tool ${t.on ? '' : 'off'}">${t.id === sourceOf(r) ? '' : `<input type="checkbox" ${S.pairs.has(key(r, t)) ? 'checked' : ''} onchange="act(() => toggle(R(S.cur), TOOLS.find(t => t.id === '${t.id}'), undefined, true))">`}
         <span class="mono">${t.id}</span><span class="muted">${t.model}${t.on ? '' : ' · Off'}</span>${t.id === sourceOf(r) ? '<span class="src">원본</span>' : ''}</label>`).join('')}</div>`;
   return `<div class="A">
     <section class="card"><label><span class="muted">레시피 이름 (공백이나 _로 나눠 모두 포함)</span>
       <input type="search" id="q" style="width:100%" value="${esc(S.q)}" placeholder="예: gate eng" oninput="S.q = this.value; render(); const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length)"></label>
       <div class="results">${hits.map(h => `<button aria-current="${h.full === S.cur}" onclick="act(() => S.cur = '${h.full}')">
         <span class="mono">${esc(h.full)}</span>${meter(h)}</button>`).join('')}
-        ${!hits.length ? `<p class="muted">색인에 없습니다. 오늘 만든 레시피는 색인에 아직 없을 수 있습니다.</p>
+        ${!hits.length ? `<p class="muted">색인에 없습니다. 만든 지 1시간이 안 된 레시피는 색인에 아직 없을 수 있습니다.</p>
           <button class="btn" onclick="toast('classic 흐름으로: 원본 장비 → class → 레시피 목록(장비에서 바로 읽음)')">원본 장비에서 직접 찾기</button>` : ''}</div>
     </section>
     <section class="card">
       <div class="row"><h2 class="mono">${esc(r.full)}</h2><span class="pill ok">최신 v${r.latest}</span></div>
       <div class="muted">idw <span class="mono">${r.idw}</span> · idp <span class="mono">${r.idp}</span> · ${r.modified}에 <span class="mono">${r.creator}</span>에서 만듦 (${r.by})</div>
       <div class="lanes">
-        ${lane(`v${r.latest} 최신`, all.filter(t => stateOf(r, t) === 'latest'), 'latest')}
+        ${lane(`v${r.latest} · version 같음(내용은 모름)`, all.filter(t => stateOf(r, t) === 'latest'), 'latest')}
         ${versions.filter(v => v !== r.latest).map(v => lane(`v${v}`, all.filter(t => r.has[t.id] === v))).join('')}
         ${lane('미보유', all.filter(t => stateOf(r, t) === 'miss'))}
         ${lane('확인 불가', all.filter(t => stateOf(r, t) === 'unk'))}
@@ -194,12 +195,12 @@ function viewB() {
   const cell = (r, t) => { if (!r.fabs.includes(t.fab)) return '<td></td>';
     const st = stateOf(r, t), v = r.has[t.id];
     return `<td class="${st} ${S.pairs.has(key(r, t)) ? 'sel' : ''} ${t.id === sourceOf(r) ? 'src' : ''}">
-      <button title="${t.id} · ${label(r, t)}" aria-label="${esc(r.full)} ${t.id} ${label(r, t)}" onclick="act(() => toggle(R('${r.full}'), TOOLS.find(t => t.id === '${t.id}')))">${st === 'miss' ? '·' : st === 'unk' ? '?' : v}</button></td>`; };
+      <button title="${t.id} · ${label(r, t)}" aria-label="${esc(r.full)} ${t.id} ${label(r, t)}" onclick="act(() => toggle(R('${r.full}'), TOOLS.find(t => t.id === '${t.id}'), undefined, true))">${st === 'miss' ? '·' : st === 'unk' ? '?' : v}</button></td>`; };
   return `<section class="card B">
     <div class="row" style="margin-bottom:12px"><h2>레시피 × 장비</h2>
       <select aria-label="레시피 추가" onchange="act(() => { if (this.value) S.set.push(this.value) })"><option value="">+ 레시피 추가</option>
         ${RECIPES.filter(r => !S.set.includes(r.full)).map(r => `<option>${esc(r.full)}</option>`).join('')}</select>
-      <span class="muted">숫자는 version · <span class="pill ok">최신</span> <span class="pill warn">옛 version</span> <span class="pill none">미보유</span> <span class="pill bad">확인 불가</span> · ● 원본 · 칸을 눌러 대상으로</span></div>
+      <span class="muted">숫자는 version · <span class="pill ok">version 같음</span> <span class="pill warn">옛 version</span> <span class="pill none">미보유</span> <span class="pill bad">확인 불가</span> · ● 원본 · 칸을 눌러 대상으로</span></div>
     <div class="scroll"><table>
       <thead><tr><th class="name"></th>${FABS.filter(f => S.fabs.has(f)).map(f => `<th class="fab" colspan="${tools.filter(t => t.fab === f).length}">${f}</th>`).join('')}<th></th></tr>
       <tr><th class="name muted">장비 이름을 누르면 그 장비에서 뒤처진 것을 전부 선택</th>${tools.map(t => `<th><button onclick="act(() => S.set.map(R).forEach(r => r.fabs.includes('${t.fab}') && toggle(r, TOOLS.find(t => t.id === '${t.id}'), true)))">${t.id}</button></th>`).join('')}<th></th></tr></thead>
@@ -217,7 +218,7 @@ function viewC() {
     <div class="row"><h2>최근 바뀐 레시피</h2>
       <button class="chip" aria-pressed="${S.hideDone}" onclick="act(() => S.hideDone = !S.hideDone)">다 퍼진 것 숨기기</button>
       <button class="btn" style="margin-left:auto" onclick="act(() => RECIPES.forEach(r => behind(r).forEach(t => t.on && toggle(r, t, true))))">남은 것 전부 담기 (Off 장비 제외)</button></div>
-    <div class="note" style="margin-top:10px"><span class="mono">${NOT_INDEXED}</span> 같은 오늘 만든 레시피는 색인에 아직 없습니다.
+    <div class="note" style="margin-top:10px"><span class="mono">${NOT_INDEXED}</span> 같은 방금 만든 레시피는 색인에 아직 없습니다(1시간마다 갱신).
       <button class="btn" onclick="toast('classic 흐름으로: 원본 장비 → class → 레시피 목록(장비에서 바로 읽음)')">원본 장비에서 직접 찾기</button></div>
     ${items.map(r => { const d = r.modified.split(' ')[0], b = behind(r), old = b.filter(t => stateOf(r, t) === 'old').length,
         miss = b.filter(t => stateOf(r, t) === 'miss').length, unk = b.length - old - miss, picked = b.filter(t => S.pairs.has(key(r, t))).length;
@@ -225,7 +226,7 @@ function viewC() {
       return `${head}<div class="item ${b.length ? '' : 'done'}">
         <div><div class="mono">${esc(r.full)} <span class="pill ok">v${r.latest}</span></div>
           <div class="muted">${r.modified} · <span class="mono">${r.creator}</span> · ${r.by} · ${r.fabs.join(', ')}</div></div>
-        <div>${meter(r)}<div class="muted">${b.length ? `옛 version ${old} · 미보유 ${miss}${unk ? ` · 확인 불가 ${unk}` : ''}` : '모든 장비가 최신'}</div></div>
+        <div>${meter(r)}<div class="muted">${b.length ? `옛 version ${old} · 미보유 ${miss}${unk ? ` · 확인 불가 ${unk}` : ''}` : '모든 장비가 같은 version (내용은 장비에서 확인)'}</div></div>
         <button class="btn ${picked ? '' : 'primary'}" ${b.length ? '' : 'disabled'} onclick="act(() => behind(R('${r.full}')).forEach(t => toggle(R('${r.full}'), t, ${!picked})))">${picked ? `담음 ${picked}대 (빼기)` : `나머지 ${b.length}대에 보내기`}</button>
         ${b.length ? `<details><summary class="muted">장비 고르기</summary><div class="row">${b.map(t => `<label class="tool ${t.on ? '' : 'off'}">
           <input type="checkbox" ${S.pairs.has(key(r, t)) ? 'checked' : ''} onchange="act(() => toggle(R('${r.full}'), TOOLS.find(t => t.id === '${t.id}')))"><span class="mono">${t.id}</span>${pill(r, t)}</label>`).join('')}</div></details>` : ''}
@@ -249,7 +250,8 @@ function drawer() {
   const live = S.drawer === 'live';
   const verdict = (r, t, i) => {        // 사전 점검이 색인과 다른 답을 내는 경우를 흉내 냄
     const st = stateOf(r, t);
-    if (live && i % 7 === 3) return ['pill ok', '장비에는 이미 최신. 건너뜀'];
+    if (live && i % 7 === 3) return ['pill warn', '장비에 이미 있음. 덮어쓸까요?'];
+    if (st === 'latest') return ['pill warn', `덮어쓰기 v${r.latest} → v${r.latest} (version 같음, 내용 모름)`];
     if (live && i % 9 === 5) return ['pill warn', 'class 폴더 없음. 만들까요?'];
     return st === 'old' ? ['pill warn', `덮어쓰기 v${r.has[t.id]} → v${r.latest}`] : st === 'miss' ? ['pill none', '새로 복사'] : ['pill bad', live ? '장비에 닿지 않음' : '색인이 모름'];
   };
