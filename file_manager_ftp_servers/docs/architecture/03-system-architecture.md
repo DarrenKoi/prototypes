@@ -60,8 +60,8 @@ flowchart LR
 
 | 결정 | 지금 구현 | 정리 |
 | --- | --- | --- |
-| uWSGI `processes=1` | `processes=2`, `threads=4`. 이유는 회신에 없음 | 기준으로 되돌림 |
-| `harakiri`, `max-requests` 없음 | 둘 다 들어 있음. 이유는 회신에 없음 | 기준으로 되돌림 |
+| uWSGI `processes=1` | 회신 때는 `processes=2`, `threads=4` | 닫힘: `processes=1`, `threads=4`로 되돌림(사용자, 2026-12-21) |
+| `harakiri`, `max-requests` 없음 | 회신 때는 둘 다 들어 있었음 | 닫힘: 둘 다 뺌(사용자, 2026-12-21) |
 | 선택 단위, 같은 경로 | 레시피가 아닌 단위로도 고르고 대상 경로도 사용자가 정함. 장비의 file manager 흐름에 맞추려고 일부러 | 선택 단위는 사무실 구현대로 확정(user-confirmed 2026-12-21, 위 표를 고침). 대상 경로는 원본과 같은 경로 그대로(사용자, 2026-12-21: 횡전개는 똑같이 복사해 덮어씀). 경로를 정하는 쓰기는 열지 않음 |
 | 본인 확인, `.env` 허용 목록 | 읽기 전용 점검까지만 있고 허용 목록은 아직 없음 | 결정은 그대로. job 생성을 열기 전에 넣음 |
 
@@ -537,7 +537,8 @@ modern 모드에 관한 것은 05의 6절에 따로 있습니다.
    달려 있습니다.
 10. **사무실 구현이 2절의 결정 넷과 다른 것(회신 2026-12-21, 원문과 해석은
     [후속 질문지](../letters/to-office-261221-followup.md) 끝).**
-    - **uWSGI `processes=2`와 `harakiri`·`max-requests`.** 이유는 회신에 없습니다. home은
+    - ~~**uWSGI `processes=2`와 `harakiri`·`max-requests`.**~~ 닫혔습니다(사용자, 2026-12-21): `processes=1`,
+      `threads=4`로 되돌렸고 `harakiri`와 `max-requests`를 뺐습니다. 아래는 그 전의 기록입니다. home은
       [`wsgi.ini`](../deployment/wsgi.ini)대로 되돌리라고 답했습니다. worker가 둘이면 한쪽의 기동
       대조가 다른 쪽이 보내고 있는 파일을 끊긴 것으로 읽어 같은 파일을 두 번 쓰고, `harakiri`와
       `max-requests`는 전송 중인 worker를 죽입니다(`ops-261027.md` 1절). 사용자가 정할 일은 슬롯이
@@ -583,6 +584,7 @@ modern 모드에 관한 것은 05의 6절에 따로 있습니다.
 | 2026-12-21 | 폴더 정리: README를 없애고 문서를 `docs/<주제>/`로 옮김(architecture, modern-ui, letters, codex-review). 내용은 그대로 | 사용자: README를 쓰지 않고 docs에 주제별로 |
 | 2026-12-21 | 11절의 회신 방식을 `번호=값` 토큰으로 바꾸고 질문지(`docs/letters/to-office-261221-design-check.md`)를 냄 | 사용자: 회신을 손으로 타이핑해 옮김 |
 | 2026-12-21 | 회신 `REQ 261221-1` 반영. 2절에 "구현이 결정 넷과 다름"을 알림, 8절에 classic 네 칸, 10절에 회신으로 본 숫자와 장비당 작업자 2 제안, 11절의 V2a·V2b·V2c·V3d·V4b 상태와 V6 추가, 12절 1번 제안과 10번 추가. 데이터 파이프라인 그림은 그대로 | office 회신(사용자가 타이핑). 해석은 질문지 끝 |
+| 2026-12-21 | uWSGI 설정이 기준으로 돌아옴. 2절의 정리 표와 12절 10번의 첫 항목을 닫음 | 사용자: `processes=1`, `threads=4`로 했고 `harakiri`와 `max-requests`를 뺌 |
 | 2026-12-21 | 회신 `REQ 261221-3` 반영. D6에 날짜 형식 `YYMMDD` 확정, 백업 구현은 복사 방식으로 시작하라는 제안 | office 회신 `x6=y,?,?` `x8=?,a`. 해석은 `to-office-261221-external-copy.md` 끝 |
 | 2026-12-21 | 덮어쓰기 전 백업을 Phase 1로 당김(D6): 대상 장비에 `{idp}_{날짜}`로 남김. 5절의 쌍과 불변식 14, 10절의 Phase 3 줄, 12절 2번, 1절의 MinIO 줄 | 사용자: 횡전개 전에 장비 화면에서 직접 하던 백업을 자동화, 보통 IDP 이름에 날짜를 붙임 |
 | 2026-12-21 | 점검표 [`06-external-copy-checklist.md`](06-external-copy-checklist.md)를 냄. 03의 규칙은 바뀌지 않고 11절에 가는 길만 넣음 | 사용자: 설계 때 점검할 것을 정리하고 web app에서 복사해도 문제없게 |

@@ -126,7 +126,8 @@ d11: read only copy checks. no executor allowlist yet
 
 ### home의 답 (office agent가 할 일)
 
-1. **uWSGI 설정을 기준으로 되돌려 주십시오(d2, d3).** 결정 2와 3은 바뀌지 않았습니다. 기준은
+1. **uWSGI 설정을 기준으로 되돌려 주십시오(d2, d3).** 끝났습니다(사용자, 2026-12-21: `processes=1`,
+   `threads=4`, `harakiri`와 `max-requests`를 뺌). 아래는 이유의 기록입니다. 결정 2와 3은 바뀌지 않았습니다. 기준은
    `processes = 1`, `threads = 4`, `enable-threads = true`, `lazy-apps = true`이고 `harakiri`,
    `max-requests`, `reload-on-rss`를 두지 않습니다. 이 앱은 전송이 웹 worker 안의 스레드에서 돌기
    때문입니다.
