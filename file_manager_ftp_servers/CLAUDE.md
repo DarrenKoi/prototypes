@@ -15,6 +15,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 버그나 이슈를 받으면 원인, 고칠 방향, 지켜야 할 불변식을 문서로 답한다. 패치는 office
   agent의 일이다. 그 repo(`hitachi_cdsem_terminal`)는 집에서 보이지 않는다.
+- **큰 그림만 맡는다** (user-confirmed 2026-12-22): 아키텍처, 데이터 파이프라인, UI/UX 디자인, 놓치면
+  안 되는 것. 세세한 시험과 구체적인 실행 방안은 office agent가 정한다. 시험 조건이나 튜닝 값을
+  캐묻는 질문지를 쓰지 않는다. 묻는 것은 답에 따라 설계가 갈리는 것뿐이다.
 - 확인하지 못한 사무실 사실은 `OFFICE-VERIFY`로 표시하고 질문지로 묻는다.
 - 설계에 답하기 전에 03의 2절(고정된 결정), 5절(불변식), 10절(단계), 11절(`OFFICE-VERIFY`),
   12절(사용자가 정할 것)을 읽는다.
