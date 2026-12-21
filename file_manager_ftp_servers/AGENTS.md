@@ -20,9 +20,14 @@
 
 ## 읽는 순서 (office agent)
 
+표의 경로는 이 폴더(`file_manager_ftp_servers/`)를 기준으로 합니다. 사무실 PC에서 이 폴더는
+`hitachi_cdsem_terminal` 밖의 다른 위치에 있고, 그 경로는 사용자가 알려 줍니다
+(user-confirmed 2026-12-21).
+
 | 문서 | 언제 읽는가 |
 | --- | --- |
 | [`docs/architecture/03-system-architecture.md`](docs/architecture/03-system-architecture.md) | 구현을 시작하기 전에 전부. 구조, 모듈, 불변식, 단계의 기준입니다 |
+| [`docs/architecture/diagrams/`](docs/architecture/diagrams/) | 데이터 파이프라인과 흐름을 그림으로 볼 때. `data-pipeline.svg`(바이트와 상태가 가는 길), `data-flow.svg`(단계별 흐름), `file-recovery.svg`(파일 상태와 복구), `system-architecture.svg`(전체). 같은 이름의 `.html`은 pull한 뒤 로컬에서 엽니다 |
 | [`docs/modern-ui/05-modern-ui.md`](docs/modern-ui/05-modern-ui.md)와 [`prototypes/modern-ui/`](prototypes/modern-ui/index.html) | modern 모드 화면이나 레시피 색인을 다룰 때 |
 | [`docs/spec/spec.md`](docs/spec/spec.md) | 기능 하나를 구현할 때 그 절. 행동 규칙의 원본입니다 |
 | [`docs/spec/tickets/`](docs/spec/tickets/00-index.md) | 작업 순서를 잡을 때 |
