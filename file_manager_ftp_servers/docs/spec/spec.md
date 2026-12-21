@@ -127,6 +127,11 @@ MI 엔지니어는 매일 20~30개의 Hitachi CD-SEM 레시피를 새로 만들�
 
 ### 레시피의 정의 (확정, 레이아웃은 가정)
 
+> 2026-12-21: 선택 단위가 넓어졌습니다(user-confirmed). 레시피 말고도 class 통째, idw 통째, 폴더,
+> 파일을 고를 수 있습니다. 규칙은 `docs/architecture/03-system-architecture.md` 6절 D5이고, 이
+> 문서에서 "레시피"와 "(대상, 레시피) 쌍"이라고 쓴 자리는 "선택 항목"과 "(대상, 선택 항목)
+> 쌍"으로 읽습니다. 대상 경로가 원본 경로와 같다는 것은 바뀌지 않았습니다.
+
 ```text
 /HITACHI/DEVICE/HD/{class_name}/data/{idw}/
     ├── {idp}.idp     ← 항상 포함
