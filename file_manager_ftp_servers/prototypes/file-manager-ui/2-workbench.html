@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  PROTOTYPE (버릴 코드). 시안 2 "작업대": 원본 → 대상 → 레시피 → 확인을 위에서 아래로 한 장에 둡니다. 팝업이 없습니다.
+  질문: "매일 레시피 20~30개를 여러 대로 보내는 일을 화면 하나에서, 정할 것만 정하고 끝낼 수 있는가?"
+  실행: 이 파일을 브라우저로 엽니다. 규칙과 비교는 docs/modern-ui/07-file-manager-ui.md
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 2 작업대 · 레시피 파일 관리</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .step { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 14px 16px; align-items: start; }
+  .step-t { display: flex; align-items: center; gap: 10px; min-height: 36px; } .no { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--sk-r-sidebar); background: var(--sk-ink); color: var(--sk-ink-fg); font: 600 12px var(--font-mono); }
+  .off .no { background: var(--sk-chip-bg); color: var(--sk-chip-text); }
+  .fields { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; } .fields label { display: inline-flex; align-items: center; gap: 8px; }
+  .again { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; padding-top: 10px; margin-top: 12px; border-top: 1px solid var(--sk-border-soft); }
+  .bench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
+  .side { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow: auto; display: grid; gap: 16px; align-content: start; }
+  .rt td { padding: 7px 10px; white-space: nowrap; vertical-align: middle; } .rt th { padding: 6px 10px; } .rt tr.on > td { background: var(--sk-brand-soft); }
+  .rt .nm { display: flex; align-items: center; gap: 4px; } .rt .nm .link { font-size: 13px; margin: 0; }
+  .dots { display: inline-flex; gap: 2px; vertical-align: middle; margin-right: 10px; } .dots i { width: 7px; height: 15px; background: var(--sk-chip-bg); border: 1px solid var(--sk-border); }
+  .dots .d-diff, .dots .d-unc { background: var(--sk-warn); border-color: var(--sk-warn); } .dots .d-same { background: var(--sk-ink-subtle); border-color: var(--sk-ink-subtle); } .dots .d-ok { background: var(--sk-ok); border-color: var(--sk-ok); } .dots .d-down { background: var(--sk-bad); border-color: var(--sk-bad); }
+  .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 6px 14px; max-height: 190px; overflow: auto; padding: 4px 4px 8px 32px; } .files label { display: flex; gap: 6px; align-items: center; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .go { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 14px -16px -16px; padding: 12px 16px; border-top: 1px solid var(--sk-border); background: var(--sk-surface); border-radius: 0 0 var(--sk-r-card) var(--sk-r-card); }
+  .go .sk-btn { flex: 1; justify-content: center; } .go .sk-btn:not(.sk-btn--primary) { flex: none; }
+  @media (max-width: 1100px) { .bench, .step { grid-template-columns: minmax(0, 1fr); } .side { position: static; max-height: none; } .rt-w { overflow-x: auto; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="core.js"></script>
+<script>
+S.q = ''; S.days = 'all'; S.open = null;
+const DAYS = { today: ['오늘', '12-22'], d3: ['3일', '12-20'], d7: ['7일', '12-16'], all: ['전부', ''] };
+const rows = () => RECIPES.filter(r => r.cls === S.cls && r.mtime >= DAYS[S.days][1] && r.idp.toLowerCase().includes(S.q.toLowerCase())).sort((a, b) => b.mtime.localeCompare(a.mtime)).map(r => ({ ...r, name: r.idp, kind: 'recipe', r }));
+Object.assign(ACT, {
+  cls(v) { S.cls = v; S.sel.clear(); S.open = null; read(); }, q(v) { S.q = v; }, days(k) { S.days = k; }, open(p) { S.open = S.open === p ? null : p; },
+  row(p) { toggle(rows().find(r => r.p === p)); read(450); }, file(p, f) { toggle(filesOf(recipe(p)).find(x => x.p === f)); read(300); },
+  all() { const l = rows(), on = !l.every(r => S.sel.has(r.p)); l.forEach(r => toggle(r, on)); read(450); }, clear() { S.sel.clear(); S.retry = null; }
+});
+const recent = () => { const seen = new Set(); return jobs.filter(j => j.by === '나').filter(j => { const k = j.targets.map(t => t.id).sort().join(); return !seen.has(k) && seen.add(k); }).slice(0, 3); };
+const SHORT = { none: '없음', diff: '다름', same: '같음', ok: '검증됨', unc: '불명확', down: '닿지 않음' };
+function fleet(r) {
+  if (!S.targets.size) return '';
+  if (S.reading) return '<span class="sk-meta">읽는 중</span>';
+  const st = [...S.targets].map(t => [t, cellOf(t, r)[0]]), n = Map.groupBy(st, x => x[1]);
+  return `<span class="dots">${st.map(([t, s]) => `<i class="d-${s}" title="${t} ${SHORT[s]}"></i>`).join('')}</span><span class="sk-value">${Object.keys(SHORT).filter(k => n.has(k)).map(k => `${SHORT[k]} ${n.get(k).length}`).join(' · ')}</span>`;
+}
+function recipes() {
+  const l = rows(), all = l.length && l.every(r => S.sel.has(r.p)), any = l.some(r => S.sel.has(r.p));
+  return `<div class="rt-w"><table class="sk-table rt"><thead><tr><th style="width:32px"><input type="checkbox" data-do="all" ${all ? 'checked' : ''} ${any && !all ? 'data-mixed' : ''} aria-label="보이는 레시피 전부 고르기"></th><th>레시피</th><th>idw</th><th>수정</th><th style="text-align:right">파일</th><th>${S.targets.size ? '대상 장비의 지금 상태' : '대상을 고르면 지금 상태가 보입니다'}</th></tr></thead><tbody>
+    ${l.map(r => { const part = [...S.sel.keys()].filter(k => k.startsWith(r.p + '/')).length, on = S.sel.has(r.p);
+      return `<tr class="${on || part ? 'on' : ''}" data-k="${r.p}"><td><input type="checkbox" data-do="row|${r.p}" ${on ? 'checked' : ''} ${part ? 'data-mixed' : ''} aria-label="${r.name} 고르기"></td>
+        <td><span class="nm"><button type="button" class="link mono" aria-expanded="${S.open === r.p}" data-do="open|${r.p}" title="파일 단위로 고르기">${icon(S.open === r.p ? 'chevron-down' : 'chevron-right')}${r.name}</button>${part ? `<span class="sk-meta">파일 ${part}개</span>` : ''}</span></td>
+        <td class="mono">${r.idw}</td><td class="mono">${r.mtime}</td><td class="num">${r.files}</td><td>${fleet(r)}</td></tr>
+        ${S.open === r.p ? `<tr data-k="f${r.p}"><td colspan="6"><div class="files">${filesOf(r).map(f => `<label class="mono"><input type="checkbox" data-do="file|${r.p}|${f.p}" ${on || S.sel.has(f.p) ? 'checked' : ''} ${on ? 'disabled' : ''}>${f.name}</label>`).join('')}</div></td></tr>` : ''}`; }).join('')}</tbody></table></div>
+    ${l.length ? '' : empty('조건에 맞는 레시피가 없습니다.', '수정 기간을 넓히거나 이름 거르기를 지워 보십시오.')}`;
+}
+draw = () => {
+  const P = plan(), ready = S.sel.size && S.targets.size, live = visibleJobs().filter(j => unfinished(j) || needsMe(j));
+  paint(document.getElementById('app'), shell(2, metaBar(viewPill('files', '보내기') + viewPill('jobs', `작업 <span class="mono">${visibleJobs().length}</span>`), '<span>쓰기 전에 언제나 장비에서 다시 읽습니다</span>')
+    + (S.view === 'jobs' ? `<section class="dashboard-surface">${jobList(visibleJobs())}</section>` : `
+    <section class="dashboard-surface step"><div class="step-t"><span class="no">1</span><h2 class="sk-title">원본</h2></div>
+      <div class="fields"><label><span class="sk-label">장비</span>${srcSelect()}</label><label><span class="sk-label">class</span><select class="sk-input mono" data-in="cls">${CLASSES.map(c => `<option ${c === S.cls ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div></section>
+    <section class="dashboard-surface step ${S.targets.size ? '' : 'off'}"><div class="step-t"><span class="no">2</span><h2 class="sk-title">대상 ${S.targets.size ? `${S.targets.size}대` : ''}</h2></div>
+      <div>${toolPicker()}<div class="again"><span class="sk-label">지난 작업과 같은 대상</span>${recent().map(j => `<button type="button" class="link" data-do="setTargets|${j.targets.map(t => t.id).join(',')}"><span class="mono">#${j.id}</span> ${j.targets.length}대</button>`).join('')}${S.targets.size ? '<button type="button" class="link" data-do="setTargets|">전체 해제</button>' : ''}</div></div></section>
+    <div class="bench">
+      <section class="dashboard-surface"><div class="card-h"><span class="no">3</span><h2 class="sk-title">레시피</h2>
+        <div class="chips">${Object.entries(DAYS).map(([k, [t]]) => `<button type="button" class="sk-chip" aria-pressed="${S.days === k}" data-do="days|${k}">${t}</button>`).join('')}</div>
+        <span class="end"><input class="sk-input" type="search" style="width:180px;padding:6px 12px" placeholder="이름 거르기" aria-label="이름 거르기" data-in="q" value="${esc(S.q)}"></span></div>${recipes()}</section>
+      <div class="side"><section class="dashboard-surface ${ready ? '' : 'off'}"><div class="card-h" style="margin-bottom:${ready ? 12 : 0}px"><span class="no">4</span><h2 class="sk-title">${S.retry ? `확인 · #${S.retry}에서 실패한 대상` : '확인'}</h2></div>
+        ${ready ? `${askPanel(P)}<div class="go">${btn('비우기', 'clear')}${startBtn(P)}</div>` : empty(!S.targets.size ? '대상 장비를 고르십시오.' : '보낼 레시피를 고르십시오.', '고르는 대로 장비를 읽어 정할 것만 여기에 보여 줍니다.')}</section>
+      ${live.length ? `<section class="dashboard-surface">${jobList(live)}</section>` : ''}</div></div>`)));
+};
+afterRetry = () => { S.view = 'files'; scrollTo({ top: 0 }); };
+render();
+</script>
+</body>
+</html>

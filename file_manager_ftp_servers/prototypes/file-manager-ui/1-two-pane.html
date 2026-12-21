@@ -1,0 +1,96 @@
+<!doctype html>
+<!--
+  PROTOTYPE (버릴 코드). 시안 1 "두 창": 왼쪽은 원본, 오른쪽은 대상 여러 대. 같은 경로를 한 표에서 나란히 봅니다.
+  질문: "경로를 따라 들어가며 어디가 다른지 보고 고르는 것이 가장 빠른가?"
+  실행: 이 파일을 브라우저로 엽니다. 규칙과 비교는 docs/modern-ui/07-file-manager-ui.md
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 1 두 창 · 레시피 파일 관리</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; }
+  .crumbs { display: flex; align-items: center; flex-wrap: wrap; } .crumbs .link { margin: 0; font-size: 13px; } .crumbs .ic { width: 13px; color: var(--sk-ink-muted); } .crumbs .link[aria-current] { font-weight: 600; }
+  .path .chips { margin-left: auto; align-items: center; } .path .sk-input { width: 190px; padding: 6px 12px; font-size: 13px; }
+  .duo { padding: 0; overflow: hidden; } .scroll { outline: 0; overflow: auto; max-height: 58vh; min-height: 300px; }
+  .duo table { border-collapse: separate; border-spacing: 0; width: 100%; }
+  .duo th { position: sticky; background: var(--sk-surface); z-index: 1; } .duo thead tr:first-child th { top: 0; height: 58px; border-bottom: 0; } .duo thead tr:last-child th { top: 58px; }
+  .duo .side { font-size: 14px; color: var(--sk-ink); font-weight: 500; } .side > div { display: flex; align-items: center; gap: 10px; }
+  .duo td { padding: 5px 12px; white-space: nowrap; } .duo td.t, .duo th.t { text-align: center; padding: 5px 6px; } .duo th.t { font-family: var(--font-mono); font-size: 12px; color: var(--sk-ink); }
+  .duo .cut { border-left: 1px solid var(--sk-border); padding-left: 14px; } .duo .fill { width: 99%; }
+  .duo tr.on td { background: var(--sk-brand-soft); } .duo tr.cur td { background: var(--sk-chip-bg); } .duo tr.on.cur td { background: var(--sk-brand-soft); } .duo tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--sk-ink); }
+  .name { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; margin: 0 -6px; } .name .ic { color: var(--sk-ink-muted); }
+  .foot { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--sk-border); background: var(--sk-surface); } .foot .end { margin-left: auto; display: flex; gap: 8px; }
+  .keys { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--sk-ink-muted); } kbd { font: 500 11px var(--font-mono); color: var(--sk-ink); border: 1px solid var(--sk-border); border-radius: var(--sk-r-sidebar); padding: 1px 6px; background: var(--sk-muted-surface); }
+  .pickbox { padding: 14px 16px; border-bottom: 1px solid var(--sk-border); background: var(--sk-muted-surface); }
+  dialog { width: min(680px, calc(100vw - 32px)); max-height: 86vh; border: 1px solid var(--sk-border); border-radius: var(--sk-r-card); padding: 0; background: var(--sk-surface); color: var(--sk-ink); } dialog::backdrop { background: var(--sk-field); opacity: .45; }
+  .dlg { padding: 20px; display: grid; gap: 14px; } .dlg-f { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--sk-border); background: var(--sk-surface); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlg-t"><div id="dlg-in"></div></dialog>
+<script src="core.js"></script>
+<script>
+S.targets = new Set(['ACD01', 'ACD04', 'ACD05', 'ACD11', 'BCD06', 'BCD07']); S.f = 'all'; S.q = ''; S.cur = 0; S.pick = false;
+const dlg = document.getElementById('dlg');
+const FILTER = { all: ['전부', () => true], none: ['대상에 없음', r => some(r, 'none')], diff: ['크기 다름', r => some(r, 'diff')], today: ['오늘 바뀜', r => r.mtime.startsWith(TODAY)] };
+const some = (r, s) => [...S.targets].some(t => cellOf(t, r)[0] === s);
+const rows = () => listing(S.path).filter(r => FILTER[S.f][1](r) && r.name.toLowerCase().includes(S.q.toLowerCase()));
+const open = p => { S.path = p; S.cur = 0; S.q = ''; read(); toTable(); };
+const toTable = () => document.getElementById('list')?.focus({ preventScroll: true });   // 마우스로 누른 뒤에도 Space와 Enter가 표에 먹도록
+Object.assign(ACT, {
+  go(p) { open(p); }, q(v) { S.q = v; S.cur = 0; }, f(k) { S.f = k; S.cur = 0; }, pick() { S.pick = !S.pick; },
+  row(p) { S.cur = rows().findIndex(r => r.p === p); toggle(rows()[S.cur]); toTable(); },
+  all() { const l = rows(), on = !l.every(r => S.sel.has(r.p) || covered(r.p)); l.forEach(r => toggle(r, on)); },
+  clear() { S.sel.clear(); }, ask() { if (S.sel.size && S.targets.size) { read(500); dlg.showModal(); } }, no() { dlg.close(); S.retry = null; },
+  start() { const keep = new Set(S.targets); if (start()) { S.targets = keep; dlg.close(); } }   // 대상을 그대로 두어 표가 '검증됨'으로 바뀌는 것을 본다
+});
+const src0 = ACT.src; ACT.src = v => { src0(v); S.path = 'DRAM_1A'; };
+afterRetry = () => dlg.showModal();
+
+function crumbs() {
+  const seg = S.path ? S.path.split('/') : [];
+  return `<nav class="crumbs" aria-label="경로"><button type="button" class="link mono" data-do="go|" ${seg.length ? '' : 'aria-current="page"'}>HD</button>${seg.map((s, i) => `${icon('chevron-right')}<button type="button" class="link mono" data-do="go|${seg.slice(0, i + 1).join('/')}" ${i === seg.length - 1 ? 'aria-current="page"' : ''}>${s}</button>`).join('')}</nav>`;
+}
+function table() {
+  const l = rows(), ts = [...S.targets], all = l.length && l.every(r => S.sel.has(r.p) || covered(r.p)), any = l.some(r => S.sel.has(r.p) || covered(r.p));
+  return `<table class="sk-table"><thead>
+    <tr><th class="side" colspan="5"><div><span class="sk-label">원본</span>${srcSelect()}</div></th>
+      <th class="side cut" colspan="${ts.length + 1}"><div><span class="sk-label">대상</span><b>${ts.length}대</b>${btn(S.pick ? '접기' : '대상 고르기', 'pick')}${!ts.length ? '<span class="sk-meta">대상을 고르면 같은 경로를 나란히 읽어 비교합니다.</span>' : S.reading ? spin('장비에서 읽는 중입니다.') : ''}</div></th></tr>
+    <tr><th><input type="checkbox" data-do="all" ${all ? 'checked' : ''} ${any && !all ? 'data-mixed' : ''} aria-label="보이는 것 전부 고르기"></th><th>이름</th><th style="text-align:right">파일</th><th style="text-align:right">크기</th><th>수정</th>
+      ${ts.map((t, i) => `<th class="t ${i ? '' : 'cut'}">${t}</th>`).join('')}<th class="fill ${ts.length ? '' : 'cut'}"></th></tr></thead>
+    <tbody>${l.map((r, i) => { const c = covered(r.p), on = S.sel.has(r.p) || c, leaf = r.kind === 'file';
+      return `<tr class="${on ? 'on' : ''} ${i === S.cur ? 'cur' : ''}" data-k="${r.p}"><td><input type="checkbox" data-do="row|${r.p}" ${on ? 'checked' : ''} ${c ? 'disabled title="위 폴더를 통째로 골랐습니다"' : ''} aria-label="${r.name} 고르기"></td>
+        <td>${leaf ? `<span class="name mono">${icon('file')}${r.name} <span class="sk-meta">${r.note}</span></span>` : `<button type="button" class="link name mono" data-do="go|${r.p}">${icon(r.kind === 'recipe' ? 'layers' : 'folder')}${r.name}</button>`}</td>
+        <td class="num">${fmtN(r.files)}</td><td class="num">${fmtB(r.bytes)}</td><td class="mono">${r.mtime}</td>
+        ${ts.map((t, i) => `<td class="t ${i ? '' : 'cut'}">${S.reading ? '<span class="cell">·</span>' : cell(t, r)}</td>`).join('')}<td class="fill ${ts.length ? '' : 'cut'}"></td></tr>`; }).join('')}</tbody></table>
+    ${l.length ? '' : empty('조건에 맞는 항목이 없습니다.', '거르기를 풀거나 위 경로로 올라가 보십시오.')}`;
+}
+draw = () => {
+  const P = plan(), live = visibleJobs().filter(j => unfinished(j) || needsMe(j)), files = sum([...S.sel.values()], r => r.files);
+  paint(document.getElementById('app'), shell(1, metaBar(viewPill('files', '두 창') + viewPill('jobs', `작업 <span class="mono">${visibleJobs().length}</span>`), `<span>version이 아니라 장비의 지금 목록을 비교합니다</span>${btn('다시 읽기', 'go|' + S.path, { ic: 'rotate-ccw' })}`)
+    + (S.view === 'jobs' ? `<section class="dashboard-surface">${jobList(visibleJobs())}</section>` : `
+    <section class="dashboard-surface path">${crumbs()}<div class="chips">${Object.entries(FILTER).map(([k, [l]]) => `<button type="button" class="sk-chip" aria-pressed="${S.f === k}" data-do="f|${k}">${l}</button>`).join('')}<input id="q" class="sk-input" type="search" placeholder="이름 거르기" aria-label="이름 거르기" data-in="q" value="${esc(S.q)}"></div></section>
+    <section class="dashboard-surface duo">${S.pick ? `<div class="pickbox">${toolPicker()}</div>` : ''}<div class="scroll" id="list" tabindex="-1">${table()}</div>
+      <div class="foot">${S.sel.size ? `<span class="sk-body"><b>${S.sel.size}</b>개 항목, 파일 <b class="mono">${fmtN(files)}</b>개를 골랐습니다.</span><button type="button" class="link" data-do="clear">비우기</button>`
+        : `<span class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd> 이동</span><span><kbd>Space</kbd> 고르기</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Backspace</kbd> 위로</span><span><kbd>/</kbd> 거르기</span><span><kbd>C</kbd> 복사</span></span>`}
+        <span class="end">${btn(S.sel.size && S.targets.size ? `${S.targets.size}대에 복사` : '복사할 항목을 고르십시오', 'ask', { cls: 'sk-btn--primary', dis: !S.sel.size || !S.targets.size })}</span></div></section>
+    ${live.length ? `<section class="dashboard-surface">${jobList(live)}</section>` : ''}`)));
+  paint(document.getElementById('dlg-in'), `<div class="dlg"><h2 class="sk-heading" id="dlg-t">${S.retry ? `#${S.retry}에서 실패한 대상에 다시 보내기` : '복사하기 전에 확인합니다'}</h2>${askPanel(P)}</div><div class="dlg-f">${btn('닫기', 'no')}${startBtn(P)}</div>`);
+};
+addEventListener('keydown', e => {
+  if (dlg.open || S.view !== 'files' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches('input[type=search]')) { if (e.key === 'Escape') { S.q = ''; e.target.value = ''; e.target.blur(); render(); } return; }
+  if (e.target.matches('select, textarea')) return;
+  const l = rows(), r = l[S.cur], K = { ArrowDown: () => S.cur = Math.min(l.length - 1, S.cur + 1), ArrowUp: () => S.cur = Math.max(0, S.cur - 1), ' ': () => r && toggle(r),
+    Enter: () => r && r.kind !== 'file' && open(r.p), Backspace: () => S.path && open(S.path.split('/').slice(0, -1).join('/')), '/': () => document.getElementById('q').focus(), c: () => ACT.ask() }[{ KeyC: 'c', Slash: '/', Space: ' ' }[e.code] || e.key];   // 한글 입력 상태에서도 듣도록 글자는 e.code로 봄
+  if (!K || (e.target.closest('button, a, input') && [' ', 'Enter'].includes(e.key))) return;
+  e.preventDefault(); K(); render(); document.querySelector('tr.cur')?.scrollIntoView({ block: 'nearest' });
+});
+render();
+</script>
+</body>
+</html>

@@ -131,7 +131,8 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
 
 ## 6. 사용자가 정할 것
 
-1. 화면: C + A 조합으로 갈지, 다른 안이나 섞은 안으로 갈지.
+1. 화면: C + A 조합으로 갈지, 다른 안이나 섞은 안으로 갈지. 색인 없이 장비의 지금 목록으로 일하는 앱 전체의
+   시안 3개는 [`07-file-manager-ui.md`](07-file-manager-ui.md)에 따로 있습니다(2026-12-22).
 2. 색인을 직접 읽을지, SKEWNONO의 API를 부를지(3절).
 3. HV-SEM도 다룰지. 색인은 CD-SEM과 따로 있고 spec은 Hitachi CD-SEM을 전제로 썼습니다.
 4. classic과 modern이 같은 작업 목록·결과 화면을 쓰는지(권함), 모드마다 따로인지.

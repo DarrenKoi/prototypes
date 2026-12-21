@@ -58,9 +58,10 @@ SSE·WebSocket, 다른 전송 엔진)은 03의 12절에 "사용자가 정할 것
 
 ## 명령
 
-빌드, lint, 테스트는 없다. 실행되는 것은 둘이다.
+빌드, lint, 테스트는 없다. 실행되는 것은 셋이다.
 
 ```bash
 python prototypes/sqlite_bench.py        # 표준 라이브러리만. SQLite 집계·쓰기 지연 측정
 open prototypes/modern-ui/index.html     # modern 모드 화면 시안, 파일 하나
+open prototypes/file-manager-ui/1-two-pane.html   # 앱 전체 화면 시안 셋(1, 2, 3). 위 막대로 오감
 ```

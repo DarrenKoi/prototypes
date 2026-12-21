@@ -31,7 +31,7 @@ office agent는 이 파일을 읽지 않습니다. office agent의 입구는
 | --- | --- |
 | `docs/architecture/` | 구조와 기술 설계, `diagrams/`, 옛 repo에서 가져온 것 |
 | `docs/spec/` | 행동 규칙(spec), 그 출처인 handoff, 티켓 |
-| `docs/modern-ui/` | modern 모드 화면과 레시피 색인 |
+| `docs/modern-ui/` | 앱 화면 시안, modern 모드와 레시피 색인 |
 | `docs/deployment/` | 운영 메모, `wsgi.ini`, `env.example` |
 | `docs/datatables/` | 사무실 DB·장비에 대해 확인한 사실 |
 | `docs/letters/` | office agent의 입구(`office-start-here.md`), office agent에게 보내는 질문지(`to-office-<YYMMDD>-<주제>.md`), office의 요청 기록(`from-office-<YYMMDD>-<n>.md`) |

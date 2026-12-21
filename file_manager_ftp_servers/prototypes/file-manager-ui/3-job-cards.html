@@ -1,0 +1,87 @@
+<!doctype html>
+<!--
+  PROTOTYPE (버릴 코드). 시안 3 "작업 카드": 작업 하나가 카드 하나입니다. 이름을 붙여 넣어 만들고, 그 카드가 진행과 결과까지 갑니다.
+  질문: "여러 사람이 여러 작업을 돌릴 때, 지금 무엇이 돌고 내가 볼 것이 무엇인지가 먼저 보이는 편이 나은가?"
+  실행: 이 파일을 브라우저로 엽니다. 규칙과 비교는 docs/modern-ui/07-file-manager-ui.md
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 3 작업 카드 · 레시피 파일 관리</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .fleet { display: grid; gap: 8px; } .fleet-r { display: grid; grid-template-columns: 52px repeat(12, minmax(0, 1fr)); gap: 6px; align-items: center; }
+  .ft { display: grid; text-align: left; padding: 6px 9px; border: 1px solid var(--sk-border-soft); border-radius: var(--sk-r-chip); background: var(--sk-muted-surface); font-size: 12px; line-height: 1.45; overflow: hidden; white-space: nowrap; }
+  .ft b { font: 600 12px/1.45 var(--font-mono); } .ft.busy-t { background: var(--sk-surface); border-color: var(--sk-ink); } .ft.free span { color: var(--sk-ink-muted); } .ft:hover { background: var(--sk-chip-bg); }
+  .ft[aria-pressed=true] { background: var(--sk-brand); border-color: var(--sk-brand); color: var(--sk-brand-fg); } .ft[aria-pressed=true] span { color: inherit; }
+  .new { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; } .new > div + div { border-left: 1px solid var(--sk-border-soft); padding-left: 32px; } .new .picker { grid-template-columns: 1fr; } .new .pick-row { grid-template-columns: 118px 1fr; padding: 2px 0; }
+  .col { display: grid; gap: 12px; align-content: start; } .fields { display: flex; gap: 10px 16px; flex-wrap: wrap; } .fields label { display: inline-flex; align-items: center; gap: 8px; }
+  textarea.sk-input { width: 100%; min-height: 112px; resize: vertical; font: 13px/1.7 var(--font-mono); display: block; }
+  .found { display: grid; } .found > div { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; font-size: 12px; border-top: 1px solid var(--sk-border-soft); } .found > div:first-child { border-top: 0; } .found .mono { overflow: hidden; text-overflow: ellipsis; }
+  .found .ok .ic { color: var(--sk-ok); } .found .no .ic { color: var(--sk-bad); } .found .many .ic { color: var(--sk-warn); } .found select { padding: 3px 8px; font-size: 12px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+  .step3 { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--sk-border); } .go { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .feed { display: grid; gap: 10px; } .feed > h2 { display: flex; gap: 8px; align-items: baseline; margin-top: 8px; font-size: 16px; } .same { display: flex; padding-top: 8px; }
+  @media (max-width: 1023px) { .new { grid-template-columns: 1fr; gap: 20px; } .new > div + div { border: 0; padding: 0; } .fleet-r { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="core.js"></script>
+<script>
+S.compose = false; S.check = false; S.paste = ''; S.choice = {}; S.only = null;
+const inCls = () => RECIPES.filter(r => r.cls === S.cls).map(r => ({ ...r, name: r.idp, kind: 'recipe', r }));
+const names = () => [...new Set(S.paste.split(/[\n,;\t]+/).map(s => s.trim().replace(/\.idp$/i, '')).filter(Boolean))];
+const match = n => inCls().filter(r => [r.idp, `${r.idw}/${r.idp}`].some(x => x.toLowerCase() === n.toLowerCase()));
+function resolve() {                                               // 붙여 넣은 이름 → 원본 장비의 목록과 대조. 하나로 정해진 것만 담는다
+  if (S.retry) return; S.sel.clear(); S.check = false;
+  names().forEach(n => { const m = match(n), r = m.length === 1 ? m[0] : m.find(x => x.p === S.choice[n]); if (r) S.sel.set(r.p, r); });
+}
+const reset = () => { S.paste = ''; S.choice = {}; S.check = false; S.retry = null; S.sel.clear(); };
+Object.assign(ACT, {
+  compose() { S.compose = !S.compose; if (!S.compose) { reset(); S.targets.clear(); } },
+  cls(v) { S.cls = v; S.retry = null; resolve(); read(); }, paste(v) { S.paste = v; S.retry = null; resolve(); },
+  add(kind) { const today = inCls().filter(r => r.mtime.startsWith(TODAY)).map(r => r.idp);
+    S.paste = [...names(), ...(kind === 'today' ? today : [...today.slice(1, 3), inCls().find(r => match(r.idp).length > 1).idp, 'GATE_CD_ENG_XXX'])].join('\n'); S.retry = null; resolve(); document.activeElement.blur(); },
+  choose(v) { const [n, p] = v.split('|'); S.choice[n] = p; resolve(); },
+  check() { S.check = true; read(); }, only(t) { S.only = S.only === t ? null : t; },
+  same(id) { reset(); const j = jobs.find(x => x.id == id); S.src = j.src; S.cls = j.cls; S.targets = new Set(j.targets.map(t => t.id)); S.compose = true; scrollTo({ top: 0 }); },
+  start() { if (start()) { reset(); S.compose = false; } }
+});
+const src0 = ACT.src; ACT.src = v => { src0(v); resolve(); };
+afterRetry = () => { S.paste = ''; S.compose = S.check = true; scrollTo({ top: 0 }); };
+
+function occupant(t) {
+  const j = jobs.filter(j => unfinished(j) && toolsIn(j).includes(t)).sort((a, b) => a.id - b.id)[0]; if (!j) return ['free', '작업 없음'];
+  if (j.src === t) return ['busy-t', `#${j.id} 원본`]; const x = j.targets.find(x => x.id === t);
+  return x.st === 'done' ? ['free', `#${j.id} 끝남`] : ['busy-t', `#${j.id} ${j.phase === 'queued' ? '대기' : { wait: '차례', backup: '백업', send: '전송' }[x.st]}`];
+}
+const fleet = () => `<section class="dashboard-surface fleet"><div class="card-h" style="margin:0"><h2 class="sk-title">장비</h2><span class="sk-meta">이 앱의 작업이 잡고 있는 장비입니다. 누르면 그 장비의 작업만 봅니다. 장비가 측정 중인지는 나오지 않습니다.</span></div>
+  ${['FAB-A', 'FAB-B'].map(f => `<div class="fleet-r"><span class="sk-label">${f}</span>${TOOLS.filter(t => t.fab === f).map(t => { const [c, l] = occupant(t.id); return `<button type="button" class="ft ${c}" aria-pressed="${S.only === t.id}" data-do="only|${t.id}"><b>${t.id}</b><span>${l}</span></button>`; }).join('')}</div>`).join('')}</section>`;
+function found() {
+  if (S.retry) return `<div class="found">${[...S.sel.values()].map(u => `<div class="ok">${icon('check')}<span class="mono">${u.name}</span><span class="sk-meta">#${S.retry}에서 실패</span></div>`).join('')}</div>`;
+  return names().length ? `<div class="found">${names().map(n => { const m = match(n);
+    if (!m.length) return `<div class="no">${icon('circle-x')}<span class="mono">${esc(n)}</span><span>${S.src}의 이 class에 없습니다</span></div>`;
+    if (m.length === 1) return `<div class="ok">${icon('check')}<span class="mono">${m[0].idp}</span><span class="mono">${m[0].idw} · ${m[0].mtime}</span></div>`;
+    return `<div class="${S.choice[n] ? 'ok' : 'many'}">${icon(S.choice[n] ? 'check' : 'circle-help')}<span class="mono">${m[0].idp}</span><select class="sk-input mono" data-in="choose" aria-label="${m[0].idp}의 idw 고르기"><option value="${esc(n)}|">idw ${m.length}곳에 있음. 고르기</option>${m.map(r => `<option value="${esc(n)}|${r.p}" ${S.choice[n] === r.p ? 'selected' : ''}>${r.idw} · ${r.mtime}</option>`).join('')}</select></div>`; }).join('')}</div>` : '';
+}
+function composer() {
+  if (!S.compose) return '';
+  const P = plan(), mine = jobs.filter(j => j.by === '나').slice(0, 3), can = S.sel.size && S.targets.size, today = inCls().filter(r => r.mtime.startsWith(TODAY)).length;
+  return `<section class="dashboard-surface"><div class="card-h"><h2 class="sk-heading">${S.retry ? `#${S.retry}에서 실패한 대상에 다시 보내기` : '새 복사'}</h2><span class="end">${btn('닫기', 'compose')}</span></div>
+    <div class="new"><div class="col"><div class="fields"><label><span class="sk-label">원본 장비</span>${srcSelect()}</label><label><span class="sk-label">class</span><select class="sk-input mono" data-in="cls">${CLASSES.map(c => `<option ${c === S.cls ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+        ${S.retry ? '' : `<textarea class="sk-input" id="paste" data-in="paste" aria-label="레시피 이름" placeholder="레시피 이름을 한 줄에 하나씩 붙여 넣습니다">${esc(S.paste)}</textarea>
+        <div class="quick"><button type="button" class="link" data-do="add|today">${icon('clock')}오늘 바뀐 ${today}개 넣기</button><button type="button" class="link" data-do="add|demo">${icon('clipboard-paste')}예시 붙여 넣기</button></div>`}${found()}</div>
+      <div class="col"><div class="quick"><span class="sk-label">지난 작업과 같은 대상</span>${mine.map(j => `<button type="button" class="link" data-do="setTargets|${j.targets.map(t => t.id).join(',')}"><span class="mono">#${j.id}</span> ${j.targets.length}대</button>`).join('')}</div>${toolPicker()}</div></div>
+    ${S.check && can ? `<div class="step3">${askPanel(P)}<div class="go">${startBtn(P)}</div></div>` : `<div class="go">${btn(!S.sel.size ? '레시피 이름을 넣으십시오' : !S.targets.size ? '대상 장비를 고르십시오' : `레시피 ${S.sel.size}개, 대상 ${S.targets.size}대 확인`, 'check', { cls: 'sk-btn--primary', dis: !can })}</div>`}</section>`;
+}
+draw = () => {
+  const l = visibleJobs().filter(j => !S.only || toolsIn(j).includes(S.only)), G = [['내가 볼 것', l.filter(needsMe)], ['진행 중', l.filter(j => ['collect', 'send'].includes(j.phase))], ['기다리는 중', l.filter(j => j.phase === 'queued').reverse()], ['끝난 작업', l.filter(j => j.phase === 'done' && !needsMe(j))]];
+  paint(document.getElementById('app'), shell(3, metaBar('', `<span>볼 것 <b class="mono">${visibleJobs().filter(needsMe).length}</b></span><span>진행 <b class="mono">${jobs.filter(unfinished).length}</b></span>${btn('새 복사', 'compose', { cls: 'sk-btn--primary', dis: S.compose })}`)
+    + composer() + fleet() + `<div class="feed">${G.filter(([, x]) => x.length).map(([t, x]) => `<h2 class="sk-heading" data-k="${t}">${t} <span class="sk-meta mono">${x.length}</span></h2>${x.map(j => `<section class="dashboard-surface" data-k="s${j.id}">${jobCard(j)}${j.phase === 'done' && j.by === '나' && !needsMe(j) ? `<div class="same"><button type="button" class="link" data-do="same|${j.id}">${icon('arrow-right')}같은 대상에 다른 레시피 보내기</button></div>` : ''}</section>`).join('')}`).join('') || `<section class="dashboard-surface">${empty(S.only ? '이 장비를 쓰는 작업이 없습니다.' : '작업이 없습니다.')}</section>`}</div>`));
+};
+render();
+</script>
+</body>
+</html>
