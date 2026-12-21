@@ -28,6 +28,7 @@
 | --- | --- |
 | [`docs/architecture/03-system-architecture.md`](../architecture/03-system-architecture.md) | 구현을 시작하기 전에 전부. 구조, 모듈, 불변식, 단계의 기준입니다 |
 | [`docs/architecture/diagrams/`](../architecture/diagrams/) | 데이터 파이프라인과 흐름을 그림으로 볼 때. `data-pipeline.svg`(바이트와 상태가 가는 길), `data-flow.svg`(단계별 흐름), `file-recovery.svg`(파일 상태와 복구), `system-architecture.svg`(전체). 같은 이름의 `.html`은 브라우저로 엽니다 |
+| [`docs/architecture/06-external-copy-checklist.md`](../architecture/06-external-copy-checklist.md) | 장비에 쓰는 기능을 열기 전에. 닫혀야 할 관문(1절)과 위험마다 무엇이 막는지의 표입니다 |
 | [`docs/modern-ui/05-modern-ui.md`](../modern-ui/05-modern-ui.md)와 [`prototypes/modern-ui/index.html`](../../prototypes/modern-ui/index.html) | modern 모드 화면이나 레시피 색인을 다룰 때. 시안은 브라우저로 엽니다 |
 | [`docs/spec/spec.md`](../spec/spec.md) | 기능 하나를 구현할 때 그 절. 행동 규칙의 원본입니다 |
 | [`docs/spec/tickets/`](../spec/tickets/00-index.md) | 작업 순서를 잡을 때 |
