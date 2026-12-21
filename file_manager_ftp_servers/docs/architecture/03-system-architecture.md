@@ -11,7 +11,8 @@
   바뀐 것(6절), Phase 2 이후.
 - **표시.** `user-confirmed`는 사용자가 정한 것, `OFFICE-VERIFY`는 사무실에서만 알 수 있는
   가정, `제안`은 home agent의 판단이라 사용자나 office agent가 뒤집을 수 있는 것입니다.
-- 누가 무엇을 맡고 어떻게 묻는지는 [`AGENTS.md`](../../AGENTS.md)에 있습니다.
+- 이 폴더를 어떻게 읽고 home에 어떻게 묻는지는
+  [`docs/letters/office-start-here.md`](../letters/office-start-here.md)에 있습니다.
 
 ## 1. 한눈에
 
@@ -417,7 +418,7 @@ modern 모드에 관한 것은 05의 6절에 따로 있습니다.
 
 ## 13. home이 만들어 줄 수 있는 것
 
-요청은 [`AGENTS.md`](../../AGENTS.md)의 틀로 보냅니다. 장비 없이 집에서 확인할 수 있는 것들입니다.
+요청은 [`office-start-here.md`](../letters/office-start-here.md) 4절의 틀로 보냅니다. 장비 없이 집에서 확인할 수 있는 것들입니다.
 
 - 가짜 장비(장애 주입 포함)와 그것으로 도는 전송 엔진의 참고 구현
 - 스케줄러 판정, 대조 복구처럼 규칙이 얽힌 부분의 실행되는 모형과 테스트 사례
@@ -436,6 +437,7 @@ modern 모드에 관한 것은 05의 6절에 따로 있습니다.
 | 2026-12-21 | 폴더 정리 2: 옛 문서 폴더 `bulk_recipe_copy/`를 없앰. spec·handoff·티켓은 `docs/spec/`, 운영 메모·`wsgi.ini`·`env.example`은 `docs/deployment/`, datatables는 `docs/datatables/`, 지운 파일에서 남길 것은 `old-repo-carryover.md`. 역할과 주고받는 방법은 `AGENTS.md`로 | 사용자: 필요한 내용만 docs로, `home-office.md`는 `AGENTS.md`로 |
 | 2026-12-21 | 폴더 정리: README를 없애고 문서를 `docs/<주제>/`로 옮김(architecture, modern-ui, letters, codex-review). 내용은 그대로 | 사용자: README를 쓰지 않고 docs에 주제별로 |
 | 2026-12-21 | 11절의 회신 방식을 `번호=값` 토큰으로 바꾸고 질문지(`docs/letters/to-office-261221-design-check.md`)를 냄 | 사용자: 회신을 손으로 타이핑해 옮김 |
+| 2026-12-21 | office agent의 입구를 `docs/letters/office-start-here.md`로 분리. 읽는 순서, 스스로 정하는 것, 먼저 묻는 것, `REQ` 틀이 그리로 가고 `AGENTS.md`는 home agent의 규칙만 남김. 설계 내용은 그대로 | 사용자: office agent가 `AGENTS.md`를 읽으면 자기 지침으로 오해할 수 있음 |
 
 ## Codex 검토 (2026-12-18)
 

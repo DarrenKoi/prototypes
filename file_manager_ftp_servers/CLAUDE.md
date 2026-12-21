@@ -2,8 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-역할, 읽는 순서, 문서를 두는 곳, home과 office가 주고받는 방법은 두 agent가 함께 쓰는
-`AGENTS.md`에 있다. 아래는 home agent에게만 해당하는 것이다.
+역할, 문서를 두는 곳, home과 office가 주고받는 방법은 `AGENTS.md`에 있다. office agent는
+`AGENTS.md`와 이 파일을 읽지 않고 `docs/letters/office-start-here.md`에서 시작한다. office의
+요청을 받으면 그 파일의 3절(스스로 정하는 것, 먼저 묻는 것)과 4절(`REQ` 틀)을 읽는다.
 
 @AGENTS.md
 
