@@ -1,5 +1,5 @@
 /*
-  PROTOTYPE (버릴 코드). 시안 1~3이 함께 쓰는 지어낸 장비, 흉내 낸 전송 엔진, 공용 조각입니다.
+  PROTOTYPE (버릴 코드). 1-two-pane.html이 쓰는 지어낸 장비, 흉내 낸 전송 엔진, 공용 조각입니다.
   서버와 장비를 부르지 않습니다. 장비·class·레시피 이름은 모두 지어낸 것입니다.
   화면에 그대로 옮길 규칙은 docs/modern-ui/07-file-manager-ui.md에 있습니다.
 */
@@ -306,8 +306,7 @@ function jobCard(j) {
 }
 const jobList = l => l.length ? l.map(j => jobCard(j)).join('') : empty('작업이 없습니다.');
 const visibleJobs = () => jobs.filter(j => !j.closed);
-const PAGES = [['1-two-pane.html', '두 창'], ['2-workbench.html', '작업대'], ['3-job-cards.html', '작업 카드']];
-const shell = (n, body) => `<div class="proto">시안 <nav>${PAGES.map(([h, t], i) => `<a href="${h}" ${i + 1 === n ? 'aria-current="page"' : ''}>${i + 1} ${t}</a>`).join('')}</nav><span>지어낸 데이터이며 장비에 닿지 않습니다</span></div>
+const shell = (n, body) => `<div class="proto">시안 <span>지어낸 데이터이며 장비에 닿지 않습니다</span></div>
   <header class="top"><a class="brand" href="#" title="SKEWNONO로 돌아가기"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".8" y=".8" width="30.4" height="30.4" rx="4.5" class="l0"/><line x1="9" y1="24" x2="18" y2="8" class="l1"/><line x1="16" y1="24" x2="25" y2="8" class="l2"/></svg>SKEWNONO</a>
     <span class="top-r"><button type="button" class="sk-btn ghost" data-do="theme" aria-label="밝은 화면과 어두운 화면 바꾸기">${icon('moon', 'only-light')}${icon('sun', 'only-dark')}</button><span class="sk-btn ghost"><span class="avatar">MI</span>계정</span></span></header>
   <main class="sk-page ${n < 3 ? 'wide' : ''}">${body}</main>`;

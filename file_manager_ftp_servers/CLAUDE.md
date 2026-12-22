@@ -40,7 +40,7 @@ SSE·WebSocket, 다른 전송 엔진)은 03의 12절에 "사용자가 정할 것
 - **회신이 오면 끝까지 반영한다** (user-confirmed 2026-12-21). 사용자가 타이핑한 토큰을 받아
   1. 그 질문지 끝의 "회신"에 원문과 해석을 붙이고,
   2. `OFFICE-VERIFY` 표(03의 11절, 05의 5절)의 상태를 고치고,
-  3. 답이 바꾸는 설계를 같은 커밋에서 고친다: 아키텍처(03), 디자인(05와 `prototypes/modern-ui/`),
+  3. 답이 바꾸는 설계를 같은 커밋에서 고친다: 아키텍처(03), 디자인(07과 `prototypes/file-manager-ui/`),
      데이터 파이프라인(`docs/architecture/diagrams/data-pipeline.*`), 그리고 03의 변경 기록.
 
   회신의 토큰 하나하나가 "어디를 바꿨다" 또는 "가정과 같아 바뀌는 것 없음"으로 정리되면 끝이다.
@@ -58,10 +58,9 @@ SSE·WebSocket, 다른 전송 엔진)은 03의 12절에 "사용자가 정할 것
 
 ## 명령
 
-빌드, lint, 테스트는 없다. 실행되는 것은 셋이다.
+빌드, lint, 테스트는 없다. 실행되는 것은 둘이다.
 
 ```bash
 python prototypes/sqlite_bench.py        # 표준 라이브러리만. SQLite 집계·쓰기 지연 측정
-open prototypes/modern-ui/index.html     # modern 모드 화면 시안, 파일 하나
-open prototypes/file-manager-ui/1-two-pane.html   # 앱 전체 화면 시안 셋(1, 2, 3). 위 막대로 오감
+open prototypes/file-manager-ui/1-two-pane.html   # 앱 화면 시안. 고르지 않은 시안은 prototypes/archive/
 ```

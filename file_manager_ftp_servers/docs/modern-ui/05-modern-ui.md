@@ -9,7 +9,10 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
 이미 가진 색인이 "어느 장비에 어느 version이 있는지"를 알려 주므로, 사용자는 뒤처진 장비를 눈으로
 보고 고릅니다. 두 모드는 같은 사전 점검과 같은 job API로 끝나고 backend는 하나입니다.
 
-프로토타입: [`prototypes/modern-ui/index.html`](../../prototypes/modern-ui/index.html)을 브라우저로 엽니다.
+> 2026-12-22: 앱 화면은 [`07-file-manager-ui.md`](07-file-manager-ui.md)의 "두 창"으로 정했습니다(사용자). 이 문서의
+> 시안은 보관 폴더로 옮겼습니다. version 색인을 화면에 쓸지는 정해지지 않은 그대로입니다.
+
+프로토타입: [`prototypes/archive/modern-ui/index.html`](../../prototypes/archive/modern-ui/index.html)을 브라우저로 엽니다.
 아래 막대나 `←` `→`로 3안을 바꿉니다(`?variant=A|B|C`). 데이터는 지어낸 것이고 서버를 부르지
 않습니다. 화면 구조를 고르기 위한 버릴 코드이며 그대로 옮겨 쓰는 코드가 아닙니다.
 
@@ -131,8 +134,8 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
 
 ## 6. 사용자가 정할 것
 
-1. 화면: C + A 조합으로 갈지, 다른 안이나 섞은 안으로 갈지. 색인 없이 장비의 지금 목록으로 일하는 앱 전체의
-   시안 3개는 [`07-file-manager-ui.md`](07-file-manager-ui.md)에 따로 있습니다(2026-12-22).
+1. version 색인을 "두 창" 화면에 더할지, 더한다면 어디에 넣을지. 이 문서의 3안을 별도
+   화면으로 만들지 않고 "두 창" 안에서 쓰는 쪽을 권합니다(`제안`, 2026-12-22).
 2. 색인을 직접 읽을지, SKEWNONO의 API를 부를지(3절).
 3. HV-SEM도 다룰지. 색인은 CD-SEM과 따로 있고 spec은 Hitachi CD-SEM을 전제로 썼습니다.
 4. classic과 modern이 같은 작업 목록·결과 화면을 쓰는지(권함), 모드마다 따로인지.

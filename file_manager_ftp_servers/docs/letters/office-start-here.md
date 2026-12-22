@@ -29,8 +29,8 @@
 | [`docs/architecture/03-system-architecture.md`](../architecture/03-system-architecture.md) | 구현을 시작하기 전에 전부. 구조, 모듈, 불변식, 단계의 기준입니다 |
 | [`docs/architecture/diagrams/`](../architecture/diagrams/) | 데이터 파이프라인과 흐름을 그림으로 볼 때. `data-pipeline.svg`(바이트와 상태가 가는 길), `data-flow.svg`(단계별 흐름), `file-recovery.svg`(파일 상태와 복구), `system-architecture.svg`(전체). 같은 이름의 `.html`은 브라우저로 엽니다 |
 | [`docs/architecture/06-external-copy-checklist.md`](../architecture/06-external-copy-checklist.md) | 장비에 쓰는 기능을 열기 전에. 닫혀야 할 관문(1절)과 위험마다 무엇이 막는지의 표입니다 |
-| [`docs/modern-ui/05-modern-ui.md`](../modern-ui/05-modern-ui.md)와 [`prototypes/modern-ui/index.html`](../../prototypes/modern-ui/index.html) | modern 모드 화면이나 레시피 색인을 다룰 때. 시안은 브라우저로 엽니다 |
-| [`docs/modern-ui/07-file-manager-ui.md`](../modern-ui/07-file-manager-ui.md)와 [`prototypes/file-manager-ui/`](../../prototypes/file-manager-ui/) | 앱 전체의 화면을 만들 때. 사용자가 시안 1(`1-two-pane.html`)로 정했고 세부는 확인하는 중입니다. 시안 2와 3은 참고로만 남긴 것이라 구현하지 않습니다. 브라우저로 엽니다 |
+| [`docs/modern-ui/05-modern-ui.md`](../modern-ui/05-modern-ui.md) | 레시피 색인(어느 장비에 어느 version이 있는지)을 다룰 때. 이 문서의 화면 시안은 보관한 것이라 구현하지 않습니다 |
+| [`docs/modern-ui/07-file-manager-ui.md`](../modern-ui/07-file-manager-ui.md)와 [`prototypes/file-manager-ui/1-two-pane.html`](../../prototypes/file-manager-ui/1-two-pane.html) | 앱 전체의 화면을 만들 때. 사용자가 정한 화면이고 세부는 확인하는 중입니다. 브라우저로 엽니다. `prototypes/archive/`는 고르지 않은 시안이라 읽지 않아도 됩니다 |
 | [`docs/spec/spec.md`](../spec/spec.md) | 기능 하나를 구현할 때 그 절. 행동 규칙의 원본입니다 |
 | [`docs/spec/tickets/`](../spec/tickets/00-index.md) | 작업 순서를 잡을 때 |
 | [`docs/architecture/01-technical-design.md`](../architecture/01-technical-design.md) | 장애 처리(4절)를 구현할 때, 결정의 이유를 알고 싶을 때 |
