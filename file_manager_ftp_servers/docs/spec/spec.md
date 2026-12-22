@@ -131,6 +131,9 @@ MI 엔지니어는 매일 20~30개의 Hitachi CD-SEM 레시피를 새로 만들�
 > 파일을 고를 수 있습니다. 규칙은 `docs/architecture/03-system-architecture.md` 6절 D5이고, 이
 > 문서에서 "레시피"와 "(대상, 레시피) 쌍"이라고 쓴 자리는 "선택 항목"과 "(대상, 선택 항목)
 > 쌍"으로 읽습니다. 대상 경로가 원본 경로와 같다는 것은 바뀌지 않았습니다.
+>
+> 2026-12-22: 화면은 idw만, idp만, recipe 묶음(class, idw, idp)으로 고르게 합니다(user-confirmed). 이 문서의
+> "`.idw` 옵션(기본 끔)"과 "idw 포함 여부"는 03의 D5로 대체됩니다. 묶음이면 함께 가고 idp만이면 가지 않습니다.
 
 ```text
 /HITACHI/DEVICE/HD/{class_name}/data/{idw}/

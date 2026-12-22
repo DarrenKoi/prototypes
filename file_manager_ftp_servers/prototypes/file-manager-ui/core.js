@@ -28,20 +28,26 @@ const ICONS = {
   "info": "<g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4m0-4h.01'/></g>",
   "monitor": "<g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'><rect width='20' height='14' x='2' y='3' rx='2'/><path d='M8 21h8m-4-4v4'/></g>",
   "clock": "<g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'><circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/></g>",
-  "circle-help": "<g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'><circle cx='12' cy='12' r='10'/><path d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01'/></g>"
+  "circle-help": "<g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'><circle cx='12' cy='12' r='10'/><path d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01'/></g>",
+  "bookmark": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z'/>",
+  "bookmark-plus": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M12 7v6m3-3H9m8-7a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z'/>",
+  "trash-2": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/>",
+  "unplug": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m19 5l3-3M2 22l3-3m1.3 1.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6l-2.3 2.3a2.4 2.4 0 0 0 0 3.4Zm1.2-6.8L10 11m.5 5.5L13 14m-1-8l6 6l2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z'/>"
 };
 const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 // ---------- 지어낸 데이터 ----------
 const YMD = '261222', TODAY = '12-22';
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; };
-const TOOLS = [['FAB-A', 'ACD', 12], ['FAB-B', 'BCD', 8]].flatMap(([fab, pre, n]) =>
+const TOOLS = [['FAB-A', 'ACD', 12], ['FAB-B', 'BCD', 8], ['FAB-C', 'CCD', 6]].flatMap(([fab, pre, n]) =>
   Array.from({ length: n }, (_, i) => ({ id: pre + String(i + 1).padStart(2, '0'), fab, model: (i + 1) % 4 ? 'CG6300' : 'CG7300' })));
+const FABS = [...new Set(TOOLS.map(t => t.fab))];
 const tool = id => TOOLS.find(t => t.id === id);
 const DOWN = new Set(['BCD07']);                                   // 닿지 않는 장비. 명부로는 알 수 없고 읽어 봐야 드러난다
 const NO_CLASS = { ACD11: ['DRAM_1A', 'NAND_V8'], BCD05: ['DRAM_1A', 'DRAM_1B'] };
-const CLASSES = ['DRAM_1A', 'DRAM_1B', 'NAND_V8'];
-const LAYERS = { DRAM_1A: ['GATE', 'ACT', 'BLC', 'M1'], DRAM_1B: ['GATE', 'SNC', 'M1'], NAND_V8: ['CHN', 'SLT', 'M1'] };
+const NO_IDW = new Set(['ACD05|DRAM_1A/M1_SET', 'BCD06|DRAM_1A/GATE_SET', 'BCD06|DRAM_1A/M1_SET', 'CCD02|DRAM_1A/GATE_SET']);   // 대상에 .idw가 없는 경우
+const CLASSES = ['DRAM_1A', 'DRAM_1B', 'NAND_V8', 'DRAM_1C', 'NAND_V9', 'LOGIC_A', 'MONITOR'];
+const LAYERS = { DRAM_1A: ['GATE', 'ACT', 'BLC', 'M1'], DRAM_1B: ['GATE', 'SNC', 'M1'], NAND_V8: ['CHN', 'SLT', 'M1'], DRAM_1C: ['GATE', 'ACT', 'SNC', 'M1', 'M2'], NAND_V9: ['CHN', 'SLT', 'STC'], LOGIC_A: ['FIN', 'GATE', 'M0', 'M1'], MONITOR: ['REF', 'PITCH'] };
 const WHEN = ['12-22 07:52', '12-22 07:31', '12-22 07:05', '12-22 06:48', '12-22 06:20', '12-21 17:40', '12-21 15:12', '12-21 13:55', '12-21 10:08',
   '12-20 16:30', '12-19 14:21', '12-18 11:02', '12-17 09:45', '12-15 15:33', '12-12 10:10', '12-09 13:27', '12-04 16:48', '11-28 09:12'];
 const RECIPES = CLASSES.flatMap(cls => {
@@ -49,7 +55,7 @@ const RECIPES = CLASSES.flatMap(cls => {
     const layer = LAYERS[cls][i % LAYERS[cls].length], idw = `${layer}_SET`, idp = `${layer}_CD_${['ENG', 'STD', 'MON'][hash(cls + i) % 3]}_${100 + (hash(cls + 'n' + i) % 90) * 10 + i % 10}`;
     return { cls, idw, idp, mtime };
   });
-  list.push({ cls, idw: 'M1_SET', idp: list[0].idp, mtime: '12-11 09:20' });   // 같은 idp가 다른 idw에도 있는 경우
+  list.push({ cls, idw: `${LAYERS[cls].at(-1)}_SET`, idp: list[0].idp, mtime: '12-11 09:20' });   // 같은 idp가 다른 idw에도 있는 경우
   return list.map(r => { const files = 44 + hash(r.cls + r.idw + r.idp) % 96; return { ...r, p: `${r.cls}/${r.idw}/${r.idp}`, files, bytes: files * (21000 + hash(r.idp) % 24000) }; });
 });
 const recipe = p => RECIPES.find(r => r.p === p);
@@ -74,19 +80,21 @@ function listing(p) {
   if (seg.length === 2) return RECIPES.filter(r => r.p.startsWith(p + '/')).map(r => ({ ...r, name: r.idp, kind: 'recipe', r })).sort((a, b) => b.mtime.localeCompare(a.mtime));
   return filesOf(recipe(p));
 }
+const hasFolder = u => u.kind === 'recipe' || u.kind === 'idp';          // .idp와 raw 폴더를 함께 가진 항목
 const unitName = u => u.kind === 'file' ? `${u.r.idp}/${u.name}` : u.name;
 
 // ---------- 대상의 상태 (장비에서 읽었다고 치는 값) ----------
 const LIVE = new Map();                                            // 이 앱이 보낸 결과. '장비|경로' → ok | diff | unc
 const noClass = (t, cls) => (NO_CLASS[t] || []).includes(cls) && !LIVE.has(`${t}|${cls}`);
+const noIdw = (t, k) => NO_IDW.has(`${t}|${k}`);
 function stateOf(t, row) {                                         // none 없음, diff 크기 다름, same 크기 같음, ok 이 앱이 검증함
   const r = row.r || row, own = LIVE.get(`${t}|${row.p}`) || (row.kind === 'file' && LIVE.get(`${t}|${r.p}`));
   if (own) return own;
-  if (noClass(t, r.cls)) return 'none';
+  if ((NO_CLASS[t] || []).includes(r.cls) || noIdw(t, `${r.cls}/${r.idw}`)) return 'none';
   const h = hash(t + r.p) % 10, base = r.mtime.startsWith(TODAY) ? (h < 8 ? 'none' : 'diff') : h < 3 ? 'none' : h < 7 ? 'diff' : 'same';
   return row.kind === 'file' && base === 'diff' ? (hash(t + row.p) % 3 ? 'same' : 'diff') : base;
 }
-const STATE = { none: '없음', diff: '크기 다름', same: '크기 같음', ok: '검증됨', unc: '불명확', down: '닿지 않음' };
+const STATE = { none: '없음', diff: '크기 다름', same: '크기 같음', ok: '검증됨', unc: '불명확', down: '연결 안 됨' };
 function cellOf(t, row) {
   if (DOWN.has(t)) return ['down', STATE.down];
   if (row.kind === 'class') return noClass(t, row.p) ? ['none', '폴더 없음'] : ['same', '폴더 있음'];
@@ -169,7 +177,7 @@ function tick(draw = true) {
       if (j.cancel) { t.failed += t.total - t.ok - t.failed - t.unc; t.why = '취소'; return finish(j, t); }
       t.ok = Math.min(t.total - t.failed - t.unc, t.ok + Math.ceil(t.total / (j.slow || 11 + hash(t.id) % 5)));
       if (j.demo && t.ok > t.total / 2 && !t.bad.length) {         // 시안에서 늘 보이도록 둘째 대상은 실패, 넷째 대상은 불명확
-        const u = t.xs[0].u, f = u.kind === 'recipe' ? filesOf(u.r) : [u];
+        const u = t.xs[0].u, f = hasFolder(u) ? filesOf(u.r) : [u];
         if (i === 1) { t.failed = Math.min(2, f.length); t.bad = f.slice(-t.failed).map(x => ({ u, name: x.name, why: '해시 불일치', k: 'bad' })); }
         if (i === 3) { t.unc = 1; t.bad = [{ u, name: f[0].name, why: '이름을 바꾼 뒤 응답이 오지 않음', k: 'unc' }]; }
         t.ok = Math.min(t.ok, t.total - t.failed - t.unc);
@@ -231,41 +239,51 @@ const tag = (k, text) => `<span class="sk-status st-${k}">${text}</span>`;
 const spin = text => `<span class="busy">${icon('loader-circle', 'spin')}${text}</span>`;
 const empty = (title, text = '') => `<div class="empty"><p class="sk-body">${title}</p>${text ? `<p class="sk-meta">${text}</p>` : ''}</div>`;
 const cell = (t, row) => { const [s, l] = cellOf(t, row); return `<span class="cell c-${s}">${l}</span>`; };
-const srcSelect = () => `<select class="sk-input mono" data-in="src" aria-label="원본 장비">${['FAB-A', 'FAB-B'].map(f => `<optgroup label="${f}">${TOOLS.filter(t => t.fab === f).map(t => `<option value="${t.id}" ${t.id === S.src ? 'selected' : ''}>${t.id} · ${t.model}</option>`).join('')}</optgroup>`).join('')}</select>`;
+const srcSelect = () => `<select class="sk-input mono" data-in="src" aria-label="원본 장비">${FABS.map(f => `<optgroup label="${f}">${TOOLS.filter(t => t.fab === f).map(t => `<option value="${t.id}" ${t.id === S.src ? 'selected' : ''}>${t.id} · ${t.model}</option>`).join('')}</optgroup>`).join('')}</select>`;
 function toolPicker() {                                            // fab → 모델 묶음 → 장비. 원본은 고를 수 없다
-  return `<div class="picker">${['FAB-A', 'FAB-B'].map(fab => { const inFab = TOOLS.filter(t => t.fab === fab && t.id !== S.src);
+  return `<div class="picker">${FABS.map(fab => { const inFab = TOOLS.filter(t => t.fab === fab && t.id !== S.src);
     return `<div class="pick-fab"><span class="sk-label">${fab}</span>${['CG6300', 'CG7300'].map(m => { const l = inFab.filter(t => t.model === m), n = l.filter(t => S.targets.has(t.id)).length;
       return `<div class="pick-row"><button type="button" class="link mono" data-do="targets|${l.map(t => t.id).join(',')}">${m} <span class="sk-meta">${n}/${l.length} ${n === l.length ? '해제' : '전부'}</span></button>
         <div class="chips">${l.map(t => `<button type="button" class="sk-chip mono" aria-pressed="${S.targets.has(t.id)}" data-do="target|${t.id}">${t.id}</button>`).join('')}</div></div>`; }).join('')}</div>`; }).join('')}</div>`;
+}
+// 덮어쓰기 상자: 켜진 채로 시작하고, 덮지 않을 장비만 끈다
+function overBox(l, title, why) {
+  if (!l.length) return '';
+  const by = [...Map.groupBy(l, o => o.u.p)], on = l.filter(o => o.on).length, fold = by.length > 4;
+  return `<section class="q warn"><header>${icon('triangle-alert')}<h3 class="sk-title">${title} ${on}건${l.length > on ? ` <span class="sk-meta">(뺀 것 ${l.length - on}건)</span>` : ''}</h3></header>
+    <p class="sk-meta">${why}쓰기 전에 대상 장비에 <span class="mono">이름_${YMD}</span>로 백업하고, 백업이 확인된 뒤에만 덮어씁니다. 덮지 않을 장비는 체크를 끕니다.</p>
+    ${fold ? `<details class="q-over"><summary>${icon('chevron-right')}<span class="sk-value">${by.length}개를 하나씩 보기</span></summary><div class="q-in">` : ''}${by.map(([p, l]) => `<details class="q-over"><summary>${icon('chevron-right')}<span class="mono sk-value">${unitName(l[0].u)}</span><span class="sk-meta">이미 있는 ${l.length}대 중 ${l.filter(o => o.on).length}대에 덮어씀</span></summary>
+      <div class="q-tools"><button type="button" class="link" data-do="overAll|${p}">${l.some(o => !o.on) ? '모두 켜기' : '모두 끄기'}</button>${l.map(o => `<label class="mono"><input type="checkbox" data-do="over|${o.t}|${p}" ${o.on ? 'checked' : ''}> ${o.t}</label>`).join('')}</div></details>`).join('')}${fold ? '</div></details>' : ''}</section>`;
 }
 // 사전 점검: 그대로 가도 되는 것은 한 줄로 줄이고, 정해야 할 것만 묻는다
 function askPanel(P = plan()) {
   if (S.reading) return `<div class="empty">${spin('대상 장비에서 읽는 중입니다.')}</div>`;
   const fresh = P.pairs.filter(x => !x.over).length, partial = P.units.some(u => u.kind === 'file');
-  const overBy = [...Map.groupBy(P.over, o => o.u.p)], ids = l => l.map(t => `<span class="mono">${t}</span>`).join(', ');
+  const ids = l => l.map(t => `<span class="mono">${t}</span>`).join(', ');
   return `<div class="ask">
     <div class="tally"><div><b>${P.tools}</b><span>대상 장비</span></div><div><b>${P.units.length}</b><span>선택 항목</span></div><div><b>${fmtN(P.files)}</b><span>보낼 파일</span></div><div><b>${fmtB(P.bytes)}</b><span>총 크기</span></div></div>
     ${P.missing.length ? `<section class="q"><header>${icon('circle-help')}<h3 class="sk-title">class 폴더가 없는 장비 ${P.missing.length}대. 만들까요?</h3>${P.ask > 1 ? `<button type="button" class="link" data-do="mkAll|${P.missing.join(',')}">모두 만들기</button>` : ''}</header>
       ${P.missing.map(t => `<div class="q-row"><span class="mono sk-value">${t}</span><label><input type="radio" name="mk-${t}" data-do="mk|${t}|1" ${S.mk[t] === true ? 'checked' : ''}> 만들고 보내기</label><label><input type="radio" name="mk-${t}" data-do="mk|${t}|0" ${S.mk[t] === false ? 'checked' : ''}> 이번에는 빼기</label></div>`).join('')}</section>` : ''}
-    ${P.over.length ? `<section class="q warn"><header>${icon('triangle-alert')}<h3 class="sk-title">덮어쓰기 ${P.backups}건${P.over.length > P.backups ? ` <span class="sk-meta">(뺀 것 ${P.over.length - P.backups}건)</span>` : ''}</h3></header>
-      <p class="sk-meta">쓰기 전에 대상 장비에 <span class="mono">이름_${YMD}</span>로 백업하고, 백업이 확인된 뒤에만 덮어씁니다. 덮지 않을 장비는 체크를 끕니다.</p>
-      ${overBy.length > 4 ? `<details class="q-over"><summary>${icon('chevron-right')}<span class="sk-value">레시피 ${overBy.length}개를 하나씩 보기</span></summary><div class="q-in">` : ''}${overBy.map(([p, l]) => `<details class="q-over"><summary>${icon('chevron-right')}<span class="mono sk-value">${unitName(l[0].u)}</span><span class="sk-meta">${l.filter(o => o.on).length}/${l.length}대 덮어쓰기</span></summary>
-        <div class="q-tools"><button type="button" class="link" data-do="overAll|${p}">${l.some(o => !o.on) ? '모두 켜기' : '모두 끄기'}</button>${l.map(o => `<label class="mono"><input type="checkbox" data-do="over|${o.t}|${p}" ${o.on ? 'checked' : ''}> ${o.t}</label>`).join('')}</div></details>`).join('')}${overBy.length > 4 ? '</div></details>' : ''}</section>` : ''}
+    ${overBox(P.over.filter(o => o.u.kind !== 'idw'), '덮어쓰기', '')}
+    ${overBox(P.over.filter(o => o.u.kind === 'idw'), '공유 idw 덮어쓰기', '그 장비에서 같은 idw를 쓰는 다른 레시피에도 적용됩니다. ')}
     <ul class="notes">
       ${fresh ? `<li>${icon('check')}<span>새로 만드는 것 ${fresh}건은 물을 것이 없습니다.</span></li>` : ''}
-      ${P.down.length ? `<li class="bad">${icon('circle-x')}<span>${ids(P.down)}에 닿지 않아 이번 작업에서 뺐습니다.</span></li>` : ''}
-      ${P.otherFab.length ? `<li>${icon('info')}<span>다른 fab에 같은 이름의 class가 있습니다: ${ids(P.otherFab)}. 같은 공정인지 확인하십시오.</span></li>` : ''}
+      ${P.down.length ? `<li class="bad">${icon('circle-x')}<span>${ids(P.down)}에 연결하지 못해 이번 작업에서 뺐습니다.</span></li>` : ''}
+      ${P.noCls?.length ? `<li class="bad">${icon('circle-x')}<span>${ids(P.noCls)}에는 class 폴더가 없어 idw만, idp만 보내는 것은 뺐습니다. recipe 묶음으로 고르면 폴더부터 만들 수 있습니다.</span></li>` : ''}
+      ${P.noIdw?.length ? `<li class="bad">${icon('triangle-alert')}<span>짝이 되는 idw가 대상에 없습니다: ${[...Map.groupBy(P.noIdw, x => x.idw)].map(([w, l]) => `<span class="mono">${w}</span>(${ids([...new Set(l.map(x => x.t))])})`).join(', ')}. idp만 보내면 그 장비에서 쓰지 못할 수 있습니다.</span></li>` : ''}
+      ${P.otherFab.length ? `<li>${icon('info')}<span>다른 팹에 같은 이름의 class가 있습니다: ${ids(P.otherFab)}. 같은 공정인지 확인하십시오.</span></li>` : ''}
       ${P.model.length ? `<li>${icon('info')}<span>원본(<span class="mono">${srcTool().model}</span>)과 모델이 다릅니다: ${ids(P.model)}</span></li>` : ''}
       ${partial ? `<li>${icon('info')}<span>레시피의 일부만 보냅니다. 결과에는 "선택한 파일"로 적습니다.</span></li>` : ''}
     </ul>
-    <label class="opt"><input type="checkbox" data-do="idw" ${S.idw ? 'checked' : ''}> <span><span class="mono">.idw</span>도 함께 보내기 <span class="sk-meta">같은 idw를 쓰는 다른 레시피도 영향을 받습니다.</span></span></label>
+    ${P.byCol ? '' : `<label class="opt"><input type="checkbox" data-do="idw" ${S.idw ? 'checked' : ''}> <span><span class="mono">.idw</span>도 함께 보내기 <span class="sk-meta">같은 idw를 쓰는 다른 레시피도 영향을 받습니다.</span></span></label>`}
   </div>`;
 }
 const startLabel = P => S.reading ? '읽는 중' : P.ask ? `정할 것 ${P.ask}개가 남았습니다` : !P.pairs.length ? '보낼 것이 없습니다' : `${P.tools}대에 복사 시작`;
 const startBtn = P => btn(startLabel(P), 'start', { cls: 'sk-btn--primary', dis: !P.ready });
 
 const bar = (o, total) => `<div class="bar" role="img" aria-label="검증 ${o.ok}, 실패 ${o.failed}, 불명확 ${o.unc}, 전체 ${total}"><i class="b-ok" style="width:${o.ok / total * 100}%"></i><i class="b-bad" style="width:${o.failed / total * 100}%"></i><i class="b-unc" style="width:${o.unc / total * 100}%"></i></div>`;
-const unitText = j => { const n = j.units.filter(u => u.kind === 'recipe').length, f = j.units.length - n; return [n && `레시피 ${n}개`, f && `선택한 파일 ${f}개`].filter(Boolean).join(', '); };
+const KIND = { recipe: '레시피', idw: 'idw', idp: 'idp', file: '선택한 파일' };
+const unitText = l => Object.entries(KIND).map(([k, n]) => [n, l.filter(u => u.kind === k && !u.via).length]).filter(x => x[1]).map(([n, c]) => `${n} ${c}개`).join(', ');   // via: 묶음에 딸려 가는 .idw
 const TS = { wait: '차례를 기다림', backup: '백업 중', send: '전송·대조 중' };
 const isOpen = j => S.openJobs.get(j.id) ?? (needsMe(j) || (j.by === '나' && unfinished(j)));   // 내가 돌리는 것과 내가 볼 것만 펼쳐 둔다
 function jobCard(j) {
@@ -274,14 +292,14 @@ function jobCard(j) {
   const backups = sum(j.targets, t => ['send', 'done'].includes(t.st) && t.why !== '취소' ? t.xs.filter(x => x.over).length : 0);
   return `<article class="job" data-k="job${j.id}">
     <header><button type="button" class="link job-t" aria-expanded="${open}" data-do="openJob|${j.id}">${icon(open ? 'chevron-down' : 'chevron-right')}<span class="mono">#${j.id}</span></button>
-      ${tag(k, label)}<span class="sk-value"><span class="mono">${j.src}</span> ${icon('arrow-right')} ${j.targets.length}대</span><span class="sk-value mono">${j.cls}</span><span class="sk-value">${unitText(j)}</span>
+      ${tag(k, label)}<span class="sk-value"><span class="mono">${j.src}</span> ${icon('arrow-right')} ${j.targets.length}대</span><span class="sk-value mono">${j.cls}</span><span class="sk-value">${unitText(j.units)}</span>
       <span class="sk-meta">${j.at} · ${j.by}${j.retry ? ` · #${j.retry}에서 다시 보냄` : ''}</span>
       <span class="job-a">${needsMe(j) ? btn('실패한 대상만 다시', `retry|${j.id}`, { ic: 'rotate-ccw' }) : ''}${mine && unfinished(j) ? btn('취소', `cancel|${j.id}`, { dis: j.cancel, title: '지금 올리는 파일까지만 끝내고 멈춥니다' }) : ''}${mine && !unfinished(j) ? btn('닫기', `close|${j.id}`) : ''}</span></header>
     ${j.phase === 'collect' ? `<p class="sk-meta">원본에서 ${fmtN(j.got)}/${fmtN(j.unique)}개를 받았습니다. 다 받은 뒤 대상에 쓰기 시작합니다.</p>` : j.phase === 'queued' ? `<p class="sk-meta">${bl.length ? `앞선 작업(${bl.map(b => `#${b.id}`).join(', ')})이 같은 장비를 쓰고 있어 기다립니다.` : '곧 시작합니다.'}</p>`
       : `${bar(T, total)}<p class="job-n"><span>처리 <b class="mono">${Math.floor(handled / total * 100)}%</b></span><span>검증 <b class="mono">${fmtN(T.ok)}</b></span>${T.failed ? `<span>실패 <b class="mono">${fmtN(T.failed)}</b></span>` : ''}${T.unc ? `<span>불명확 <b class="mono">${T.unc}</b></span>` : ''}<span class="sk-meta">전체 <span class="mono">${fmtN(total)}</span>개${backups ? ` · 백업 ${backups}건` : ''}</span></p>`}
     ${open && ['send', 'done'].includes(j.phase) ? `<div class="job-b">
       ${rest.map(t => t.st === 'done' ? `<div class="t-bad"><div class="t-row"><span class="mono sk-value">${t.id}</span>${t.unc ? tag('warn', '불명확') : t.why ? tag('idle', t.why) : tag('bad', '일부 실패')}<span class="sk-meta">검증 ${fmtN(t.ok)}/${fmtN(t.total)}${t.unc ? ' · 앱이 결과를 모릅니다. 장비에서 직접 확인하십시오.' : ''}</span></div>
-          ${t.bad.map(b => `<div class="t-file"><span class="mono">${unitName(b.u)}${b.u.kind === 'file' ? '' : '/' + b.name}</span><span>${b.why}</span></div>`).join('')}</div>`
+          ${t.bad.map(b => `<div class="t-file"><span class="mono">${unitName(b.u)}${hasFolder(b.u) ? '/' + b.name : ''}</span><span>${b.why}</span></div>`).join('')}</div>`
         : `<div class="t-row"><span class="mono sk-value">${t.id}</span><span class="t-st ${t.st}">${TS[t.st]}</span>${bar(t, t.total)}<span class="mono sk-value">${fmtN(t.ok + t.failed + t.unc)}/${fmtN(t.total)}</span></div>`).join('')}
       ${clean.length ? `<div class="t-clean">${icon('circle-check')}<span>전부 검증됨 ${clean.length}대</span><span class="mono">${clean.map(t => t.id).join(' ')}</span></div>` : ''}</div>` : ''}
   </article>`;
@@ -314,6 +332,6 @@ const paint = (el, html) => { const n = el.cloneNode(false); n.innerHTML = html;
 let draw = () => {};                                               // 시안마다 정한다
 function render() { draw(); }
 addEventListener('click', e => { const b = e.target.closest?.('[data-do]'); if (!b || b.disabled) return; const [f, ...a] = b.dataset.do.split('|'); ACT[f](...a); render(); });
-const onIn = e => { const f = e.target.dataset?.in; if (f) { ACT[f](e.target.value); render(); } };
+const onIn = e => { const f = e.target.dataset?.in; if (f) { ACT[f](e.target.value, e.target.dataset.id); render(); } };
 addEventListener('input', onIn);
 setInterval(tick, 500);

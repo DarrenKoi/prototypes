@@ -41,7 +41,7 @@ Object.assign(ACT, {
   all() { const l = rows(), on = !l.every(r => S.sel.has(r.p)); l.forEach(r => toggle(r, on)); read(450); }, clear() { S.sel.clear(); S.retry = null; }
 });
 const recent = () => { const seen = new Set(); return jobs.filter(j => j.by === '나').filter(j => { const k = j.targets.map(t => t.id).sort().join(); return !seen.has(k) && seen.add(k); }).slice(0, 3); };
-const SHORT = { none: '없음', diff: '다름', same: '같음', ok: '검증됨', unc: '불명확', down: '닿지 않음' };
+const SHORT = { none: '없음', diff: '다름', same: '같음', ok: '검증됨', unc: '불명확', down: '연결 안 됨' };
 function fleet(r) {
   if (!S.targets.size) return '';
   if (S.reading) return '<span class="sk-meta">읽는 중</span>';

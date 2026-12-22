@@ -58,7 +58,7 @@ function occupant(t) {
   return x.st === 'done' ? ['free', `#${j.id} 끝남`] : ['busy-t', `#${j.id} ${j.phase === 'queued' ? '대기' : { wait: '차례', backup: '백업', send: '전송' }[x.st]}`];
 }
 const fleet = () => `<section class="dashboard-surface fleet"><div class="card-h" style="margin:0"><h2 class="sk-title">장비</h2><span class="sk-meta">이 앱의 작업이 잡고 있는 장비입니다. 누르면 그 장비의 작업만 봅니다. 장비가 측정 중인지는 나오지 않습니다.</span></div>
-  ${['FAB-A', 'FAB-B'].map(f => `<div class="fleet-r"><span class="sk-label">${f}</span>${TOOLS.filter(t => t.fab === f).map(t => { const [c, l] = occupant(t.id); return `<button type="button" class="ft ${c}" aria-pressed="${S.only === t.id}" data-do="only|${t.id}"><b>${t.id}</b><span>${l}</span></button>`; }).join('')}</div>`).join('')}</section>`;
+  ${FABS.map(f => `<div class="fleet-r"><span class="sk-label">${f}</span>${TOOLS.filter(t => t.fab === f).map(t => { const [c, l] = occupant(t.id); return `<button type="button" class="ft ${c}" aria-pressed="${S.only === t.id}" data-do="only|${t.id}"><b>${t.id}</b><span>${l}</span></button>`; }).join('')}</div>`).join('')}</section>`;
 function found() {
   if (S.retry) return `<div class="found">${[...S.sel.values()].map(u => `<div class="ok">${icon('check')}<span class="mono">${u.name}</span><span class="sk-meta">#${S.retry}에서 실패</span></div>`).join('')}</div>`;
   return names().length ? `<div class="found">${names().map(n => { const m = match(n);
