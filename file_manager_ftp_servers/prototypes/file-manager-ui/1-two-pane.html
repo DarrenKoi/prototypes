@@ -157,7 +157,7 @@ const nameOk = () => S.naming?.trim() && !S.presets.some(p => p.name === S.namin
 
 // ---------- 인폼: 짧은 대화와 고정한 글. 1초가 아니라 몇 초마다 묻는 조회로 충분하다 ----------
 const informs = [
-  { id: 1, by: '엔지니어 B', at: '12-21 17:20', text: 'ACD18은 이번 주까지 GATE 조건을 따로 잡고 있습니다. 덮지 말아 주십시오.', ref: { k: 'tool', v: 'ACD18' }, pin: true },
+  { id: 1, by: '엔지니어 B', at: '12-11 17:20', text: 'ACD18은 이번 달 말까지 GATE 조건을 따로 잡고 있습니다. 덮지 말아 주십시오.', ref: { k: 'tool', v: 'ACD18' }, pin: true },
   { id: 2, by: '엔지니어 C', at: '12-22 07:10', text: 'FAB-C 16대는 오늘 오후에 순서대로 PM입니다. 연결이 안 되면 내일 다시 보내면 됩니다.', ref: null, pin: true },
   { id: 3, by: '나', at: '12-22 07:58', text: 'GATE_CD 레시피 두 개를 ACD03에서 튜닝했습니다. 오전에 횡전개하겠습니다.', ref: { k: 'tool', v: 'ACD03' } },
   { id: 4, by: '엔지니어 B', at: '12-22 08:02', text: '확인했습니다. FAB-B도 같이 보내 주시면 됩니다.', ref: null }];
@@ -167,6 +167,7 @@ const now = () => `${TODAY} 15:${String(50 + informs.length).padStart(2, '0')}`;
 const say = (by, text, ref) => informs.push({ id: informs.at(-1).id + 1, by, at: now(), text, ref });
 const REF = { tool: '장비', recipe: 'recipe', job: '작업' };
 const refText = r => `<b>${REF[r.k]}</b><span class="mono">${r.k === 'job' ? '#' : ''}${esc(r.v)}</span>`;
+const WEEK_AGO = '12-15', recent = () => informs.filter(m => m.at >= WEEK_AGO);   // 대화는 1주일만 보인다. 고정한 글은 풀 때까지 왼쪽에 남는다
 const pinsOn = t => informs.filter(m => m.pin && m.ref?.k === 'tool' && m.ref.v === t);
 setTimeout(() => { say('엔지니어 C', 'BLC 쪽도 오늘 바뀐 것 있으면 같이 부탁드립니다.', null); render(); }, 12000);   // 시안: 다른 사람의 글이 도착하는 모습
 
@@ -260,8 +261,8 @@ function informPane() {
   const pins = informs.filter(m => m.pin), sel = [...S.sel.values()][0];
   const msg = (m, pin) => `<div class="msg ${pin ? 'pin' : ''}" data-k="${pin ? 'p' : 'm'}${m.id}"><header><b>${m.by}</b><span class="sk-meta">${m.at}</span><button type="button" class="link" data-do="pin|${m.id}">${icon(m.pin ? 'pin-off' : 'pin')}${m.pin ? '고정 풀기' : '고정'}</button>${m.by === '나' && !pin ? `<button type="button" class="link" data-do="unsay|${m.id}">${icon('trash-2')}지우기</button>` : ''}</header><p>${esc(m.text)}</p>${m.ref ? `<div>${m.ref.k === 'job' ? `<button type="button" class="sk-chip" data-do="gojob|${m.ref.v}">${refText(m.ref)}</button>` : `<span class="pill ref">${refText(m.ref)}</span>`}</div>` : ''}</div>`;
   return `<div class="talk"><section class="dashboard-surface pane" aria-label="고정한 인폼"><header><h2 class="sk-heading">고정한 인폼</h2><span class="sk-meta">장비를 붙인 글은 그 장비에 복사하기 전에 한 번 더 보입니다</span></header><div class="pins">${pins.map(m => msg(m, true)).join('') || empty('고정한 인폼이 없습니다.', '대화에서 고정을 누르면 여기에 남습니다.')}</div></section>
-    <section class="dashboard-surface pane" aria-label="대화"><header><h2 class="sk-heading">대화</h2><span class="sk-meta">이 앱을 쓰는 엔지니어 모두가 봅니다</span></header>
-      <div class="msgs">${informs.map((m, i) => (S.line && m.id > S.line && (informs[i - 1]?.id ?? 0) <= S.line ? '<div class="newline" data-k="new">여기부터 새 글</div>' : '') + msg(m, false)).join('')}</div>
+    <section class="dashboard-surface pane" aria-label="대화"><header><h2 class="sk-heading">대화</h2><span class="sk-meta">이 앱을 쓰는 엔지니어 모두가 봅니다. 최근 1주일의 글이 보입니다</span></header>
+      <div class="msgs">${recent().map((m, i, l) => (S.line && m.id > S.line && (l[i - 1]?.id ?? 0) <= S.line ? '<div class="newline" data-k="new">여기부터 새 글</div>' : '') + msg(m, false)).join('')}</div>
       <div class="compose"><textarea id="say" class="sk-input" data-in="draft" maxlength="1000" placeholder="인폼을 적으십시오" aria-label="인폼">${esc(S.draft)}</textarea>
         <div>${S.ref ? `<span class="pill">${refText(S.ref)}<button type="button" data-do="ref" aria-label="붙인 것 빼기">${icon('x')}</button></span>` : `<span class="sk-label">붙이기</span>${S.src ? chip(`ref|tool|${S.src}`, false, `원본 <span class="mono">${S.src}</span>`) : ''}${sel ? chip(`ref|recipe|${sel.name}`, false, `<span class="mono">${sel.name}</span>`) : ''}${lastJob() ? chip(`ref|job|${lastJob().name.split('#')[1]}`, false, lastJob().name) : ''}`}
           <span class="end"><span class="keys"><span><kbd>Enter</kbd> 보내기</span><span><kbd>Shift</kbd> <kbd>Enter</kbd> 줄 바꾸기</span></span>${btn('보내기', 'send', { cls: 'sk-btn--primary', ic: 'send', dis: !S.draft.trim() })}</span></div></div></section></div>`;
