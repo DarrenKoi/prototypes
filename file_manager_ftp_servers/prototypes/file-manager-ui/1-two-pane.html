@@ -21,7 +21,7 @@
 
   /* Recipe 복사: class, idw, idp, recipe 네 칸 */
   .work { padding: 0; overflow: hidden; } .bar4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-bottom: 1px solid var(--sk-border); }
-  .cols { --h: 372px; display: grid; grid-template-columns: 176px 220px 262px minmax(0, 1fr); }
+  .cols { --h: 372px; display: grid; grid-template-columns: 146px 184px 214px minmax(0, 1fr); }
   .col { border-right: 1px solid var(--sk-border); min-width: 0; } .col > header, .rcp thead tr:first-child th { height: 36px; } .col > header { display: flex; align-items: center; gap: 8px; padding: 0 12px; white-space: nowrap; } .col > header .n0, .rcp .n0 { margin-left: auto; font-size: 12px; color: var(--sk-ink-muted); }
   .col h3, .rcp h3 { font: 600 13px var(--font-mono); color: var(--sk-ink); } .rcp .h { display: flex; align-items: center; gap: 8px; }
   .find { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--sk-border); } .find .sk-input, .rcp th .sk-input { width: 100%; padding: 4px 9px; font-size: 12px; font-weight: 400; }
@@ -29,7 +29,7 @@
   .r { display: flex; align-items: center; gap: 10px; padding-left: 12px; border-bottom: 1px solid var(--sk-border-soft); } .r button, .rcp button.n { font: 500 13px/1.35 var(--font-mono); color: var(--sk-ink); background: none; border: 0; cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .r button { flex: 1; min-width: 0; padding: 7px 10px 7px 0; display: flex; align-items: center; gap: 6px; } .r button > span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; } .r small { display: block; font: 400 11px/1.4 var(--font-sans, inherit); color: var(--sk-ink-muted); } .r .ic { width: 13px; color: var(--sk-ink-muted); }
   .r:hover { background: var(--sk-muted-surface); } .r.on { background: var(--sk-brand-soft); } .r.on small { color: var(--sk-ink); } .r.cur { box-shadow: inset 3px 0 0 var(--sk-ink); background: var(--sk-chip-bg); } .r.cur.on { background: var(--sk-brand-soft); } .r.cur button { font-weight: 700; }
-  .rcp { height: var(--h); overflow: auto; } .rcp table { table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; min-width: 620px; }
+  .rcp { height: var(--h); overflow: auto; } .rcp table { table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; min-width: 560px; }
   .rcp th { position: sticky; top: 36px; z-index: 2; height: 40px; padding: 0 8px; background: var(--sk-surface); font-size: 12px; } .rcp thead tr:first-child th { top: 0; border-bottom: 0; } .rcp th:first-child, .rcp td:first-child { padding-left: 12px; }
   .rcp td { padding: 6px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rcp tr.on td { background: var(--sk-brand-soft); } .rcp tr:hover:not(.on) td { background: var(--sk-muted-surface); } .rcp button.n { width: 100%; padding: 2px 0; }
   .vs { font-weight: 600; } .dim { color: var(--sk-ink-muted); }
@@ -38,7 +38,7 @@
 
   /* 대상 장비: 팹마다 버전별로 묶는다 */
   .look { display: flex; gap: 6px; overflow-x: auto; padding: 2px; } .look .sk-chip { flex: none; }
-  .fabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 12px; align-items: start; } .fab { border: 1px solid var(--sk-border); border-radius: var(--sk-r-nav); overflow: hidden; }
+  .fabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; align-items: start; } .fab { border: 1px solid var(--sk-border); border-radius: var(--sk-r-nav); overflow: hidden; }
   .fab > header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--sk-muted-surface); border-bottom: 1px solid var(--sk-border-soft); } .fab > header .link { font-size: 13px; }
   .vg .chips { max-height: 172px; overflow: auto; padding: 1px; } .vg { padding: 9px 12px 11px; display: grid; gap: 7px; } .vg + .vg { border-top: 1px solid var(--sk-border-soft); } .vg header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; } .vg header .link { margin: 0 -6px 0 auto; } .vg header .v { font: 600 14px var(--font-mono); } .vg header .why { flex-basis: 100%; }
   .vg .sk-chip { padding: 4px 8px; } .st-none { border: 1px dashed var(--sk-border); background: none; }
@@ -69,9 +69,9 @@ const dlg = document.getElementById('dlg');
 const fabTools = f => TOOLS.filter(t => t.fab === f).map(t => t.id);
 Object.assign(S, { fab: 'FAB-A', wafer: 'DRAM_1A/GATE_SET', f: 'all', find: {}, look: 'all', fold: new Map(), base: null, naming: null, manage: false, undo: null, draft: '', ref: null, seen: 0,
   presets: [
-    { id: 'p1', name: 'GATE 양산', tools: [...fabTools('FAB-A').slice(0, 18), ...fabTools('FAB-B').slice(0, 8)] },
-    { id: 'p2', name: 'FAB-A CG6300', tools: TOOLS.filter(t => t.fab === 'FAB-A' && t.model === 'CG6300').map(t => t.id) },
-    { id: 'p3', name: '세 팹 대표', tools: ['ACD01', 'ACD04', 'BCD01', 'BCD04', 'CCD01', 'CCD02'] }] });
+    { id: 'p1', name: 'GATE 양산', by: '엔지니어 B', at: '12-20', tools: [...fabTools('FAB-A').slice(0, 18), ...fabTools('FAB-B').slice(0, 8)] },
+    { id: 'p2', name: 'FAB-A CG6300', by: '나', at: '12-02', tools: TOOLS.filter(t => t.fab === 'FAB-A' && t.model === 'CG6300').map(t => t.id) },
+    { id: 'p3', name: '세 팹 대표', by: '엔지니어 C', at: '11-27', tools: ['ACD01', 'ACD04', 'BCD01', 'BCD04', 'CCD01', 'CCD02'] }] });
 
 // ---------- 원본에서 읽은 것 ----------
 const T = () => TOOLS.filter(t => S.targets.has(t.id) && t.id !== S.src).map(t => t.id);          // 원본은 대상에서 저절로 빠진다
@@ -148,7 +148,7 @@ function groups(fab) {
     .map(([key, ts]) => ({ key, k: key.split('|')[0], v: key.split('|')[1], ts: ts.map(t => t.id) })).sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k) || b.ts.length - a.ts.length);
 }
 
-// ---------- 프리셋 ----------
+// ---------- 프리셋: 팀이 함께 쓴다. 누구나 고칠 수 있으므로 마지막으로 고친 사람과 날을 늘 보여 준다 ----------
 const less = l => l.filter(t => t !== S.src);
 const isNow = p => { const l = less(p.tools); return l.length > 0 && l.length === T().length && l.every(t => S.targets.has(t)); };
 const lastJob = () => { const j = jobs.find(j => j.by === '나'); return j && { id: 'last', name: `지난 작업 #${j.id}`, tools: j.targets.map(t => t.id) }; };
@@ -184,8 +184,8 @@ Object.assign(ACT, {
   preset(id) { const p = [...S.presets, lastJob()].find(p => p?.id === id), on = isNow(p); S.targets = new Set(on ? [] : p.tools); S.base = on ? null : id; S.naming = null; },   // 더하지 않고 바꾼다: 앞의 대상이 섞여 남지 않게
   fold(f) { S.fold.set(f, !S.fold.get(f)); }, none() { S.targets.clear(); S.base = null; S.naming = null; },
   name() { S.naming = ''; setTimeout(() => document.getElementById('pname')?.focus()); }, pname(v) { S.naming = v; }, unname() { S.naming = null; },
-  save() { if (!nameOk()) return; const p = { id: 'p' + Date.now(), name: S.naming.trim(), tools: [...S.targets] }; S.presets.push(p); S.base = p.id; S.naming = null; },
-  update() { S.presets.find(p => p.id === S.base).tools = [...S.targets]; },
+  save() { if (!nameOk()) return; const p = { id: 'p' + Date.now(), name: S.naming.trim(), by: '나', at: TODAY, tools: [...S.targets] }; S.presets.push(p); S.base = p.id; S.naming = null; },
+  update() { Object.assign(S.presets.find(p => p.id === S.base), { by: '나', at: TODAY, tools: [...S.targets] }); },
   manage() { S.manage = !S.manage; S.undo = null; }, rename(v, id) { if (v.trim()) S.presets.find(p => p.id === id).name = v.trim(); },
   del(id) { const i = S.presets.findIndex(p => p.id === id); S.undo = { i, p: S.presets[i] }; S.presets.splice(i, 1); }, undel() { S.presets.splice(S.undo.i, 0, S.undo.p); S.undo = null; },
   ask() { if (S.sel.size && T().length) { read(700); dlg.showModal(); } }, no() { dlg.close(); S.retry = null; },
@@ -230,7 +230,7 @@ function recipePane() {
     ${col('cls', 'class', '', rows('cls'), c => `<div class="r ${c.name === S.cls ? 'cur' : ''}" data-k="${c.name}"><button type="button" data-nav="cls" data-id="${c.name}" aria-pressed="${c.name === S.cls}" data-do="cls|${c.name}"><span>${c.name}${picks(c.name) ? `<small>${picks(c.name)}개 고름</small>` : ''}</span>${icon('chevron-right')}</button></div>`, S.src ? gone : noSrc)}
     ${col('idw', 'idw', 'idw만 복사', rows('idw'), u => line(u, `wafer|${u.key}`, u.key === S.wafer), !S.src ? noSrc : S.cls ? gone : noCls)}
     ${col('idp', 'idp', 'idp만 복사', rows('idp'), u => line(u, `pick|idp|${u.p}`, false), !S.src ? noSrc : !S.cls ? noCls : S.wafer ? gone : '왼쪽에서 idw를 누르면 연결된 idp가 나옵니다.')}
-    <div class="rcp"><table class="sk-table"><colgroup><col style="width:36px"><col><col style="width:110px"><col style="width:72px"><col style="width:132px"><col style="width:112px"></colgroup><thead>
+    <div class="rcp"><table class="sk-table"><colgroup><col style="width:36px"><col><col style="width:94px"><col style="width:54px"><col style="width:118px"><col style="width:104px"></colgroup><thead>
       <tr><th colspan="6"><div class="h"><h3>recipe</h3><span class="sk-meta">class · idw · idp 묶음으로 복사</span>${l.length ? `<span class="n0">${l.length}개</span>` : ''}</div></th></tr>
       <tr><th>${allBox('recipe', l)}</th><th>${find('recipe', 'recipe나 idw 이름으로 찾기')}</th><th>idw</th><th>버전</th><th>다른 장비</th><th>만든 시각</th></tr></thead>
       <tbody>${l.map(u => { const c = common(u.r), same = sameVer(u.ver, c); return `<tr class="${S.sel.has(idOf(u)) ? 'on' : ''}" data-k="${u.p}"><td>${box(u)}</td><td><button type="button" class="n" data-nav="recipe" data-id="${u.p}" data-do="pick|recipe|${u.p}" title="${u.name}">${u.name}</button></td><td class="mono" title="${u.idw}">${u.idw}</td>
@@ -242,16 +242,16 @@ function targetPane() {
   const plain = us.filter(u => u.kind !== 'idw' && !alone(u) && ![...LIVE].some(([k, x]) => x.st === 'ok' && k.endsWith('|' + u.p)));
   return `<section class="dashboard-surface pane" aria-label="대상 장비">
     <header><h2 class="sk-heading">대상 장비</h2><b>${ts.length}대 고름</b><span class="sk-meta">${byFab(ts)}</span>
-      <span class="end">${!ts.length || known ? '' : S.naming !== null ? `<input id="pname" class="sk-input sm" data-in="pname" placeholder="프리셋 이름" aria-label="프리셋 이름" maxlength="50" value="${esc(S.naming)}">${S.naming.trim() && !nameOk() ? '<span class="sk-meta">이미 있는 이름입니다.</span>' : ''}${btn('저장', 'save', { cls: 'sm', dis: !nameOk() })}${btn('취소', 'unname', { cls: 'ghost sm' })}`
+      <span class="end">${!ts.length || known ? '' : S.naming !== null ? `<input id="pname" class="sk-input sm" data-in="pname" placeholder="프리셋 이름" aria-label="프리셋 이름" maxlength="50" value="${esc(S.naming)}"><span class="sk-meta">팀 모두에게 보입니다</span>${S.naming.trim() && !nameOk() ? '<span class="sk-meta">이미 있는 이름입니다.</span>' : ''}${btn('저장', 'save', { cls: 'sm', dis: !nameOk() })}${btn('취소', 'unname', { cls: 'ghost sm' })}`
         : `${base ? `<button type="button" class="sk-btn sm" data-do="update"><span class="cutoff">${esc(base.name)}</span> 고쳐 저장</button>` : ''}${btn('새 프리셋으로 저장', 'name', { ic: 'bookmark-plus', cls: 'sm' })}`}${ts.length ? '<button type="button" class="link" style="margin:0" data-do="none">모두 빼기</button>' : ''}</span></header>
-    <div class="line"><span class="sk-label">프리셋</span><div class="chips">${[...S.presets, last].filter(Boolean).map(p => chip(`preset|${p.id}`, isNow(p), `${icon(p.id === 'last' ? 'clock' : 'bookmark')}${esc(p.name)} <small>${less(p.tools).length}대${p.tools.includes(S.src) ? ', 원본 빼고' : ''}</small>`)).join('')}<button type="button" class="link" style="margin:0" aria-expanded="${S.manage}" data-do="manage">${S.manage ? '관리 닫기' : '관리'}</button></div></div>
-    ${S.manage ? `<div class="mng">${S.presets.map(p => `<div data-k="${p.id}"><input class="sk-input sm" data-in="rename" data-id="${p.id}" value="${esc(p.name)}" aria-label="프리셋 이름" maxlength="50"><span>${byFab(p.tools)}</span><button type="button" class="link" data-do="del|${p.id}">${icon('trash-2')}지우기</button></div>`).join('')}${S.undo ? `<div><span>지운 프리셋: ${esc(S.undo.p.name)}</span><button type="button" class="link" data-do="undel">되돌리기</button></div>` : ''}${S.presets.length || S.undo ? '' : '<div>저장한 프리셋이 없습니다.</div>'}</div>` : ''}
+    <div class="line"><span class="sk-label">프리셋</span><div class="chips">${[...S.presets, last].filter(Boolean).map(p => chip(`preset|${p.id}`, isNow(p), `${icon(p.id === 'last' ? 'clock' : 'bookmark')}${esc(p.name)} <small>${less(p.tools).length}대${p.tools.includes(S.src) ? ', 원본 빼고' : ''}</small>`)).join('')}<button type="button" class="link" style="margin:0" aria-expanded="${S.manage}" data-do="manage">${S.manage ? '관리 닫기' : '관리'}</button>${known ? `<span class="sk-meta" style="align-self:center">${known.by === '나' ? '내가' : known.by + '가'} ${known.at}에 고침</span>` : ''}</div></div>
+    ${S.manage ? `<div class="mng">${S.presets.map(p => `<div data-k="${p.id}"><input class="sk-input sm" data-in="rename" data-id="${p.id}" value="${esc(p.name)}" aria-label="프리셋 이름" maxlength="50"><span>${byFab(p.tools)}</span><span class="sk-meta">${p.by === '나' ? '내가' : p.by + '가'} ${p.at}에 고침</span><button type="button" class="link" data-do="del|${p.id}">${icon('trash-2')}지우기</button></div>`).join('')}${S.undo ? `<div><span>지운 프리셋: ${esc(S.undo.p.name)}</span><button type="button" class="link" data-do="undel">되돌리기</button></div>` : ''}${S.presets.length || S.undo ? '' : '<div>저장한 프리셋이 없습니다.</div>'}</div>` : ''}
     <div class="line"><span class="sk-label">보는 것</span><div class="look">${us.length > 1 ? chip('look|all', !u, `고른 ${us.length}개를 합쳐서`, 'ink') : ''}${us.map(x => chip(`look|${idOf(x)}`, u === x, `<span class="mono">${x.kind === 'idw' ? x.name : x.name}</span>${x.ver ? ` <small>원본 v${x.ver.v}</small>` : ''}`, 'ink')).join('')}</div></div>
     ${plain.length ? `<div class="hint">${icon('triangle-alert')}<span>원본도 다른 장비와 버전이 같습니다: ${plain.slice(0, 3).map(u => `<span class="mono">${u.name}</span> v${u.ver.v}`).join(', ')}${plain.length > 3 ? ` 외 ${plain.length - 3}개` : ''}. 튜닝한 장비를 원본으로 골랐는지 확인하십시오.</span></div>` : ''}
     <div class="top-l" style="display:flex;align-items:center;gap:10px">${find('tgt', '대상 장비 찾기', 'sm')}<span class="sk-meta">버전은 ${INDEX_AT} 색인 기준입니다. 복사하기 전에 장비에서 다시 읽습니다.</span></div>
     <div class="fabs">${FABS.map(f => { const g = groups(f), n = sum(g, x => x.ts.length), on = ts.filter(t => tool(t).fab === f).length, shut = S.fold.get(f);
       return `<div class="fab" data-k="${f}"><header><button type="button" class="link" aria-expanded="${!shut}" data-do="fold|${f}">${icon(shut ? 'chevron-right' : 'chevron-down')}<b>${f}</b></button><span class="sk-meta">${n}대</span><span class="end"><b class="sk-value">${on ? `${on}대 고름` : ''}</b></span></header>
-        ${shut ? '' : `<div class="body">${g.map(x => { const [label, tone, why, many] = ST[x.k], all = x.ts.every(t => S.targets.has(t)); return `<div class="vg" data-k="${x.key}"><header>${x.v ? `<span class="v">v${x.v}</span>` : ''}${tag(tone, u ? label : many)}<b>${x.ts.length}대</b><button type="button" class="link" data-do="group|${f}|${x.k}|${x.v}">${all ? '모두 빼기' : '모두 고르기'}</button>${u && why ? `<span class="sk-meta why">${x.k === 'own' && +x.v === u.ver.v ? '번호는 원본과 같지만 따로 만든 버전입니다. ' : ''}${why}</span>` : ''}</header>
+        ${shut ? '' : `<div class="body">${g.map(x => { const [label, tone, why, many] = ST[x.k], all = x.ts.every(t => S.targets.has(t)); return `<div class="vg" data-k="${x.key}"><header>${x.v ? `<span class="v">v${x.v}</span>` : ''}${tag(tone, u ? label : many)}<b>${x.ts.length}대</b><button type="button" class="link" data-do="group|${f}|${x.k}|${x.v}">${all ? '모두 빼기' : '모두 고르기'}</button>${u && why ? `<span class="sk-meta why">${x.k === 'own' && +x.v === u.ver.v ? '번호만 같고 다른 버전입니다. ' : ''}${why}</span>` : ''}</header>
           <div class="chips">${x.ts.map(t => chip(`target|${t}`, S.targets.has(t), `${t}${pinsOn(t).length ? icon('message-square') : ''}`, 'mono', esc(pinsOn(t).map(m => m.text).join(' ')))).join('')}</div></div>`; }).join('') || empty('맞는 장비가 없습니다.')}</div>`}</div>`; }).join('')}</div></section>`;
 }
 const actBar = () => { const us = [...S.sel.values()], n = T().length; return `<div class="dashboard-surface act">${us.length ? `<div class="picked"><b class="sk-body">${unitText(us)}</b>${us.slice(0, 4).map(u => `<span class="pill"><b>${KIND[u.kind].split(' ')[0]}</b><span class="mono">${u.kind === 'idw' ? u.idw : u.name}</span><button type="button" data-do="drop|${idOf(u)}" aria-label="${u.name} 빼기">${icon('x')}</button></span>`).join('')}${us.length > 4 ? `<span class="sk-meta">외 ${us.length - 4}개</span>` : ''}<button type="button" class="link" style="margin:0" data-do="clear">비우기</button></div>`

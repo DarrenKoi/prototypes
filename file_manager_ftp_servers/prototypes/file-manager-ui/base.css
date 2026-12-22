@@ -209,7 +209,6 @@ a { color: inherit; }
 .spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 .sk-page { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px 32px 48px; }
-.sk-page.wide { max-width: 1440px; }
 .link { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 4px 6px; margin: 0 -6px; background: none; border-radius: var(--sk-r-sidebar); font-size: 12px; font-weight: 500; color: var(--sk-ink); white-space: nowrap; }
 .link:hover { background: var(--sk-muted-surface); }
 .sk-btn, .sk-nav-pill { white-space: nowrap; } .sk-btn { padding: 8px 14px; }

@@ -274,7 +274,7 @@ const visibleJobs = () => jobs.filter(j => !j.closed);
 const shell = body => `<div class="proto">시안 <span>지어낸 데이터이며 장비에 닿지 않습니다</span></div>
   <header class="top"><a class="brand" href="#" title="SKEWNONO로 돌아가기"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".8" y=".8" width="30.4" height="30.4" rx="4.5" class="l0"/><line x1="9" y1="24" x2="18" y2="8" class="l1"/><line x1="16" y1="24" x2="25" y2="8" class="l2"/></svg>SKEWNONO</a>
     <span class="top-r"><button type="button" class="sk-btn ghost" data-do="theme" aria-label="밝은 화면과 어두운 화면 바꾸기">${icon('moon', 'only-light')}${icon('sun', 'only-dark')}</button><span class="sk-btn ghost"><span class="avatar">MI</span>계정</span></span></header>
-  <main class="sk-page wide">${body}</main>`;
+  <main class="sk-page">${body}</main>`;
 const metaBar = (pills, right) => `<section class="dashboard-surface meta-bar"><span class="sk-eyebrow">Hitachi CD-SEM · FTP</span><h1 class="sk-page-title">레시피 파일 관리</h1><i class="vr"></i><nav>${pills}</nav><span class="meta-r">${right}</span></section>`;
 const viewPill = (v, label) => `<button type="button" class="sk-nav-pill" aria-pressed="${S.view === v}" data-do="view|${v}">${label}</button>`;
 
