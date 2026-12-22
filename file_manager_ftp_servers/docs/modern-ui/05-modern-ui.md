@@ -9,8 +9,9 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
 이미 가진 색인이 "어느 장비에 어느 version이 있는지"를 알려 주므로, 사용자는 뒤처진 장비를 눈으로
 보고 고릅니다. 두 모드는 같은 사전 점검과 같은 job API로 끝나고 backend는 하나입니다.
 
-> 2026-12-22: 앱 화면은 [`07-file-manager-ui.md`](07-file-manager-ui.md)의 "두 창"으로 정했습니다(사용자). 이 문서의
-> 시안은 보관 폴더로 옮겼습니다. version 색인을 화면에 쓸지는 정해지지 않은 그대로입니다.
+> 2026-12-22: 앱 화면은 [`07-file-manager-ui.md`](07-file-manager-ui.md)로 정했고, **그 화면이 이 문서의 version 색인을
+> 씁니다**(사용자. 03의 D9). 1절(원칙), 2절(데이터), 3절(구조와 읽기 API), 5절(확인할 것)은 그대로 유효합니다. 4절의
+> 시안 셋은 고르지 않아 보관 폴더로 옮겼습니다.
 
 프로토타입: [`prototypes/archive/modern-ui/index.html`](../../prototypes/archive/modern-ui/index.html)을 브라우저로 엽니다.
 아래 막대나 `←` `→`로 3안을 바꿉니다(`?variant=A|B|C`). 데이터는 지어낸 것이고 서버를 부르지
@@ -75,6 +76,7 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
 | --- | --- | --- |
 | GET | `/api/index/recipes?q=&fab=` | 이름이 맞는 `full_name` 목록(개수 상한)과 색인 기준 시각 |
 | GET | `/api/index/fleet?recipe=&fab=` | 최신 version, version별 생성 시각, 위치(`class`, `idw`, `idp`), 만든 장비, 장비별 `version` 또는 `미보유` 또는 `확인 불가` |
+| GET | `/api/index/versions?fab=&class=` | **신규(2026-12-22).** class 하나의 recipe마다 장비별 (version, 만든 시각). recipe마다 묻지 않고 한 번에. `raw_data`와 `parameters`는 받지 않음 |
 | GET | `/api/index/recent?fab=&limit=` | 최근에 version이 생긴 레시피와 각각의 보유 요약 |
 
 - 색인에 닿지 않으면 503과 사유를 돌려주고 화면은 classic으로 안내합니다. 빈 목록으로 돌려주지
@@ -134,8 +136,8 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
 
 ## 6. 사용자가 정할 것
 
-1. version 색인을 "두 창" 화면에 더할지, 더한다면 어디에 넣을지. 이 문서의 3안을 별도
-   화면으로 만들지 않고 "두 창" 안에서 쓰는 쪽을 권합니다(`제안`, 2026-12-22).
+1. ~~version 색인을 화면에 쓸지.~~ 2026-12-22에 정해졌습니다(사용자). 07의 화면이 대상 장비를 버전으로 묶어 보여
+   줍니다.
 2. 색인을 직접 읽을지, SKEWNONO의 API를 부를지(3절).
 3. HV-SEM도 다룰지. 색인은 CD-SEM과 따로 있고 spec은 Hitachi CD-SEM을 전제로 썼습니다.
 4. classic과 modern이 같은 작업 목록·결과 화면을 쓰는지(권함), 모드마다 따로인지.
