@@ -104,20 +104,8 @@ function statusOf(t, u) {
   return !v ? { k: 'none' } : sameVer(src, v) ? { k: 'same', v: v.v } : { k: v.v >= src.v ? 'own' : 'diff', v: v.v };
 }
 const isThere = (t, u) => u.kind === 'idw' ? hasIdw(t, u) : !!verOf(t, u.r);
-// 이름, 색, 한 줄 설명(고른 것이 하나일 때), 여러 개를 합쳐 볼 때의 이름. 순서는 화면에 놓는 순서
-const ST = {
-  ok: ['검증됨', 'ok', '이 앱이 보내고 내용까지 확인했습니다', '모두 검증됨'],
-  part: ['idp 검증됨', 'ok', '.idp만 보내고 확인했습니다. raw 폴더는 대조하지 않았습니다', 'idp만 검증된 것이 있음'],
-  bad: ['일부 실패', 'bad', '지난 작업에서 일부만 갔습니다', '일부 실패한 것이 있음'],
-  unc: ['불명확', 'warn', '앱이 결과를 모릅니다', '불명확한 것이 있음'],
-  diff: ['버전 다름', 'idle', '', '버전 다름'],
-  has: ['있음', 'idle', 'idw는 버전이 없어 있는지만 봅니다', '있음'],
-  none: ['없음', 'none', '새로 만듭니다', '없는 것이 있음'],
-  own: ['따로 튜닝됨', 'warn', '덮으면 그 장비의 튜닝이 사라집니다', '따로 튜닝된 것이 있음'],
-  same: ['버전 같음', 'idle', '이미 원본과 같은 버전입니다', '모두 버전 같음'],
-  ask: ['확인 전', 'none', '', '확인 전'],
-  unknown: ['확인 불가', 'none', '장비에 연결하지 못했습니다', '확인 불가']
-};
+// 이름, 색
+const ST = { ok: ['검증됨', 'ok'], part: ['idp 검증됨', 'ok'], bad: ['일부 실패', 'bad'], unc: ['불명확', 'warn'], diff: ['버전 다름', 'idle'], has: ['있음', 'idle'], none: ['없음', 'none'], own: ['따로 튜닝됨', 'warn'], same: ['버전 같음', 'idle'], ask: ['확인 전', 'none'], unknown: ['확인 불가', 'none'] };
 
 // ---------- 화면 상태 ----------
 const S = { src: TUNED_ON, cls: 'DRAM_1A', sel: new Map(), targets: new Set(), mk: {}, own: {}, raw: {}, skip: new Set(), reading: false, retry: null, view: 'files', openJobs: new Map() };
@@ -131,7 +119,6 @@ let seq = 11, minute = 12;
 const clock = () => `08:${String(minute++).padStart(2, '0')}`;
 const PARALLEL = 4;                                                // D7
 function addJob(src, cls, pairs, o = {}) {
-  pairs.forEach(x => { if (x.u.kind !== 'idw') x.was = verOf(x.t, x.u.r); });   // 덮기 전 버전. 히스토리가 쓴다
   const j = { id: seq++, by: '나', at: clock(), src, cls, phase: 'queued', got: 0, cancel: false, ...o };
   j.units = [...new Map(pairs.map(x => [x.u.p, x.u])).values()]; j.unique = sum(j.units, u => u.files);
   j.targets = [...Map.groupBy(pairs, x => x.t)].map(([id, xs]) => ({ id, xs, total: sum(xs, x => x.u.files), ok: 0, failed: 0, unc: 0, st: 'wait', tick: 0, bad: [] }));
@@ -270,7 +257,7 @@ function jobCard(j) {                                              // 대상이 
     <header><button type="button" class="link job-t" aria-expanded="${open}" data-do="openJob|${j.id}">${icon(open ? 'chevron-down' : 'chevron-right')}<span class="mono">#${j.id}</span></button>
       ${tag(k, label)}<span class="sk-value"><span class="mono">${j.src}</span> ${j.edit ? '' : `${icon('arrow-right')} ${j.targets.length}대`}</span><span class="sk-value mono">${j.edit ? j.edit.name : j.cls}</span><span class="sk-value">${j.edit ? `파라미터 ${j.edit.rows.length}개 지움` : unitText(j.units)}</span>
       <span class="sk-meta">${j.at} · ${j.by}${j.retry ? ` · #${j.retry}에서 다시 보냄` : ''}</span>
-      <span class="job-a">${needsMe(j) ? btn('실패한 대상만 다시', `retry|${j.id}`, { ic: 'rotate-ccw' }) : ''}${mine && unfinished(j) ? btn('취소', `cancel|${j.id}`, { dis: j.cancel, title: '지금 올리는 파일까지만 끝내고 멈춥니다' }) : ''}${j.edit && j.phase === 'done' ? btn('다른 장비에 복사', `spread|${j.id}`, { ic: 'arrow-right' }) : ''}${mine && !unfinished(j) ? btn('인폼 남기기', `note|${j.id}`, { ic: 'message-square' }) : ''}${mine && !unfinished(j) && !j.closed ? btn('닫기', `close|${j.id}`) : ''}</span></header>
+      <span class="job-a">${needsMe(j) ? btn('실패한 대상만 다시', `retry|${j.id}`, { ic: 'rotate-ccw' }) : ''}${mine && unfinished(j) ? btn('취소', `cancel|${j.id}`, { dis: j.cancel, title: '지금 올리는 파일까지만 끝내고 멈춥니다' }) : ''}${j.edit && j.phase === 'done' ? btn('다른 장비로 횡전개', `spread|${j.id}`, { ic: 'arrow-right', dis: outcome(j)[0] !== 'ok' }) : ''}${mine && !unfinished(j) ? btn('채팅에 남기기', `note|${j.id}`, { ic: 'message-square' }) : ''}${mine && !unfinished(j) && !j.closed ? btn('닫기', `close|${j.id}`) : ''}</span></header>
     ${j.phase === 'collect' ? `<p class="sk-meta">원본에서 ${fmtN(j.got)}/${fmtN(j.unique)}개를 받았습니다. 다 받은 뒤 대상에 쓰기 시작합니다.</p>` : j.phase === 'queued' ? `<p class="sk-meta">${bl.length ? `앞선 작업(${bl.map(b => `#${b.id}`).join(', ')})이 같은 장비를 쓰고 있어 기다립니다.` : '곧 시작합니다.'}</p>`
       : `${bar(T, total)}<p class="job-n"><span>처리 <b class="mono">${Math.floor(handled / total * 100)}%</b></span><span>끝난 장비 <b class="mono">${done.length}</b>대</span><span>검증 <b class="mono">${fmtN(T.ok)}</b></span>${T.failed ? `<span>실패 <b class="mono">${fmtN(T.failed)}</b></span>` : ''}${T.unc ? `<span>불명확 <b class="mono">${T.unc}</b></span>` : ''}<span class="sk-meta">전체 <span class="mono">${fmtN(total)}</span>개${backups ? ` · 백업 ${backups}건` : ''}</span></p>`}
     ${open && ['send', 'done'].includes(j.phase) ? `<div class="job-b">

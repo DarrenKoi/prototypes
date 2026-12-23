@@ -47,6 +47,8 @@ SSE·WebSocket, 다른 전송 엔진)은 03의 12절에 "사용자가 정할 것
 
 ## 헷갈리기 쉬운 것
 
+- 이 폴더의 옛 이름은 `file_manager_ftp_servers`입니다(2026-12-24에 바꿈). `docs/codex-review/`의 옛 요청문에는 그때 이름이
+  그대로 있습니다.
 - `bulk_recipe_copy`는 2026-12-18에 지운 옛 repo의 이름이다. 그 문서 가운데 지금도 쓰는 것은
   `docs/spec/`, `docs/deployment/`, `docs/datatables/`에 있고, 지운 것과 남긴 내용의 지도는
   `docs/architecture/old-repo-carryover.md`다. 문서 속 `backend/` 줄 인용은 사라진 커밋

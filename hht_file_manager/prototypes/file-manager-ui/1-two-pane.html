@@ -1,0 +1,467 @@
+<!doctype html>
+<!--
+  PROTOTYPE (버릴 코드). 앱 화면, 일곱째 판(2026-12-24 사용자 의견 반영). 파일 이름은 시안 번호를 그대로 둔 것입니다.
+  복사는 세 단계: 고르기(원본 장비, Recipe Finder: 목록에서 또는 이름 붙여 넣기) → 대상(장비 × recipe 표, 프리셋, 버전 확인은 누를 때만 장비에서 읽음) → 확인. 탭: 복사, 수정(파라미터 삭제, 표와 묶음 두 가지로 봄), 다운로드, 히스토리, 채팅.
+  체크한 칸이 곧 복사 단위입니다: idw 칸 = .idw 파일, idp 칸 = .idp 파일, recipe 칸 = class·idw·idp·raw 폴더 묶음.
+  실행: 이 파일을 브라우저로 엽니다(base.css, core.js, fonts/가 같은 폴더에 있어야 합니다). 규칙은 docs/modern-ui/07-file-manager-ui.md
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HITACHI CD-SEM FILE MANAGER · 시안</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pane { padding: 14px 16px; display: grid; gap: 10px; } .pane > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 30px; } .pane > header .sk-heading, .bar4 .sk-heading { font-size: 16px; } .end { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .line { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; align-items: start; } .line > .sk-label { padding-top: 7px; }
+  .sk-chip { padding: 5px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; } .sk-chip .ic { width: 13px; height: 13px; } .sk-chip small { font: 400 11px var(--font-sans, inherit); opacity: .85; }
+  .sk-chip.ink[aria-pressed=true] { background: var(--sk-ink); border-color: var(--sk-ink); color: var(--sk-ink-fg); }
+  .sk-input.sm { width: 200px; padding: 5px 10px; font-size: 12px; } .sk-btn.sm { padding: 5px 11px; font-size: 12px; }
+  .tools { display: grid; gap: 8px; } .tools .top-l { display: flex; align-items: center; gap: 10px; } .many { max-height: 150px; overflow: auto; display: grid; gap: 6px; padding: 2px; } .many > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .many .sk-meta { min-width: 52px; }
+
+  /* Recipe Finder: class, idw, idp, recipe 네 칸. 이름만 보여 준다. 버전은 파일을 받아 읽어야 알 수 있다 */
+  .work { padding: 0; overflow: hidden; } .bar4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-bottom: 1px solid var(--sk-border); }
+  .cols { --h: 372px; display: grid; grid-template-columns: 210px 200px repeat(2, minmax(0, 1fr)); }   /* class 이름은 2~15글자 */
+  .col { border-right: 1px solid var(--sk-border); min-width: 0; } .col:last-child { border-right: 0; } .col > header { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; white-space: nowrap; } .col > header .n0 { margin-left: auto; font-size: 12px; color: var(--sk-ink-muted); }
+  .col h3 { font: 600 13px var(--font-mono); color: var(--sk-ink); }
+  .find { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--sk-border); } .find .sk-input { width: 100%; padding: 4px 9px; font-size: 12px; font-weight: 400; }
+  .list { height: calc(var(--h) - 76px); overflow: auto; }
+  .r { display: flex; align-items: center; gap: 10px; padding-left: 12px; border-bottom: 1px solid var(--sk-border-soft); } .r button { font: 500 13px/1.35 var(--font-mono); color: var(--sk-ink); background: none; border: 0; cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .r button { flex: 1; min-width: 0; padding: 7px 10px 7px 0; display: flex; align-items: center; gap: 6px; } .r button > span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; } .r small { display: block; font: 400 11px/1.4 var(--font-sans, inherit); color: var(--sk-ink-muted); } .r .ic { width: 13px; color: var(--sk-ink-muted); }
+  .r:hover { background: var(--sk-muted-surface); } .r.on { background: var(--sk-brand-soft); } .r.on small { color: var(--sk-ink); } .r.cur { box-shadow: inset 3px 0 0 var(--sk-ink); background: var(--sk-chip-bg); } .r.cur.on { background: var(--sk-brand-soft); } .r.cur button { font-weight: 700; }
+  .r button:focus-visible { outline: 2px solid var(--sk-ink); outline-offset: -2px; border-radius: var(--sk-r-sidebar); }
+  .list .empty { padding: 28px 14px; }
+
+  .st-none { border: 1px dashed var(--sk-border); background: none; }
+  .hint { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; border: 1px solid var(--sk-warn-border); background: var(--sk-warn-soft); border-radius: var(--sk-r-nav); padding: 8px 12px; } .hint .ic { margin-top: 1px; }
+  .ver { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .prm td { padding: 7px 12px; } .prm .son { padding-left: 32px; } .prm tr.first td { border-top: 1px solid var(--sk-border); } .prm tr.cut td { background: var(--sk-brand-soft); } .prm tr.cut td:nth-child(3) { text-decoration: line-through; } .snag { align-items: center; }
+  .proto .alt { margin-left: 14px; display: inline-flex; gap: 4px; } .proto .alt button { font: inherit; font-weight: 600; color: inherit; background: none; border: 1px solid currentColor; border-radius: var(--sk-r-sidebar); padding: 0 10px; cursor: pointer; opacity: .6; } .proto .alt button[aria-pressed=true] { opacity: 1; background: var(--sk-surface); color: var(--sk-ink); }
+  [aria-label=파라미터] { scroll-margin-top: 72px; } .sk-table th.num { text-align: right; } .act .hint { flex-basis: 100%; }
+
+  /* 복사의 세 단계, 수정의 묶음 보기, 이름 붙여 넣기 */
+  .steps { display: flex; align-items: center; gap: 6px; } .steps .ic { width: 14px; color: var(--sk-ink-muted); } .steps .sk-nav-pill { padding: 6px 14px; } .steps .sk-nav-pill:disabled { opacity: .45; cursor: default; }
+  .withrail { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 16px; align-items: start; } .stage { display: grid; gap: 16px; min-width: 0; } .stage .cols { grid-template-columns: 170px 170px repeat(2, minmax(0, 1fr)); } .rail { position: sticky; top: 72px; padding: 14px 16px; display: grid; gap: 14px; } .rail > div { display: grid; gap: 6px; justify-items: start; font-size: 13px; } .rail .pill { max-width: 100%; } .rail .pill .mono { overflow: hidden; text-overflow: ellipsis; } .right { display: flex; justify-content: flex-end; }
+  .mx { max-height: 560px; overflow: auto; border: 1px solid var(--sk-border); border-radius: var(--sk-r-nav); } .mx table { border-collapse: separate; border-spacing: 0; } .mx th { position: sticky; top: 0; z-index: 2; background: var(--sk-surface); } .mx th small { display: block; font-weight: 400; color: var(--sk-ink-muted); } .mx .fix { position: sticky; left: 0; background: var(--sk-surface); white-space: nowrap; width: 150px; } .mx th.fix { z-index: 3; } .mx label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; } .mx td { padding: 6px 12px; min-width: 190px; } .mx td.fix { min-width: 0; } .mx tr.on td { background: var(--sk-brand-soft); } .mx td .link { margin: 0 0 0 6px; padding: 0 4px; opacity: 0; } .mx tr:hover .link, .mx .link:focus-visible, .mx .off .link { opacity: 1; } .mx td.off { text-decoration: line-through; color: var(--sk-ink-muted); } .mx .ic { width: 13px; }
+  .grp { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; } .glist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 620px; overflow: auto; padding: 2px; } .glist .sk-input { width: 100%; margin-bottom: 4px; } .gbtn { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; text-align: left; font: inherit; font-size: 13px; color: var(--sk-ink); background: none; border: 1px solid transparent; border-radius: var(--sk-r-nav); padding: 8px 10px; cursor: pointer; } .gbtn:hover { background: var(--sk-muted-surface); } .gbtn[aria-pressed=true] { background: var(--sk-chip-bg); box-shadow: inset 3px 0 0 var(--sk-ink); } .gbtn .ic { width: 14px; margin-left: auto; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; } .two > div { display: grid; align-content: start; } .two h3 { padding: 6px 0; } .two .wide { grid-column: 1 / -1; font-size: 13px; padding-top: 12px; } .pr { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; border-top: 1px solid var(--sk-border-soft); font-size: 13px; padding: 0 8px; } .pr label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; } .pr.son > :first-child { padding-left: 20px; } .pr.cut { background: var(--sk-brand-soft); } .pr.cut label .mono { text-decoration: line-through; }
+  .cols.paste, .stage .cols.paste { grid-template-columns: 210px 300px minmax(0, 1fr); } .stage .cols.paste { grid-template-columns: 170px 270px minmax(0, 1fr); } .paste .box { padding: 12px; border-right: 1px solid var(--sk-border); } .paste textarea { width: 100%; height: calc(var(--h) - 24px); resize: none; font-size: 13px; line-height: 1.7; }
+  .res { height: var(--h); overflow: auto; } .res h3 { padding: 10px 14px 6px; font-size: 12px; font-weight: 600; } .res .none { background: var(--sk-warn-soft); border-bottom: 1px solid var(--sk-warn-border); } .rl { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 3px 14px; border-top: 1px solid var(--sk-border-soft); font-size: 13px; } label.rl { cursor: pointer; } .rl .chips, .rl .sk-meta { margin-left: auto; }
+  .saved .go { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rail .got { max-height: 300px; overflow: auto; } .lost { font-size: 12px; border: 1px solid var(--sk-warn-border); background: var(--sk-warn-soft); border-radius: var(--sk-r-nav); padding: 8px 10px; max-height: 160px; overflow: auto; } .lost .mono { overflow-wrap: anywhere; }
+  .mx.many { max-height: 560px; display: block; padding: 0; } .mx.many td { min-width: 0; } .sums { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; } .mx td .link.show { opacity: 1; margin: 0; } .each { display: grid; gap: 0 24px; grid-template-columns: 1fr 1fr; } .each > div { display: grid; grid-template-columns: minmax(0, 1fr) auto 62px; align-items: center; gap: 8px; min-height: 32px; border-top: 1px solid var(--sk-border-soft); } .mx .each .link { opacity: 1; margin: 0; } .each .off > :not(.link) { text-decoration: line-through; color: var(--sk-ink-muted); }
+  @media (max-width: 1100px) { .withrail, .grp, .cols.paste, .stage .cols.paste { grid-template-columns: minmax(0, 1fr); } .rail { position: static; } }
+  .presets { display: grid; gap: 8px; } .presets .chips { align-items: center; }
+  .cutoff { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+  .mng { border: 1px solid var(--sk-border-soft); border-radius: var(--sk-r-nav); background: var(--sk-muted-surface); padding: 2px 12px; } .mng > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 7px 0; font-size: 12px; } .mng > div + div { border-top: 1px solid var(--sk-border-soft); } .mng .link { margin: 0 0 0 auto; }
+
+  .act { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; } .picked { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--sk-border); border-radius: var(--sk-r-chip); background: var(--sk-surface); padding: 3px 4px 3px 9px; font-size: 12px; } .pill.ref { padding: 3px 9px; } .pill b { font-weight: 600; } .pill button { display: grid; border: 0; background: none; padding: 2px; cursor: pointer; border-radius: var(--sk-r-sidebar); } .pill .ic { width: 13px; height: 13px; }
+  .keys { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--sk-ink-muted); } kbd { font: 500 11px var(--font-mono); color: var(--sk-ink); border: 1px solid var(--sk-border); border-radius: var(--sk-r-sidebar); padding: 1px 6px; background: var(--sk-muted-surface); }
+  dialog { width: min(720px, calc(100vw - 32px)); max-height: 86vh; border: 1px solid var(--sk-border); border-radius: var(--sk-r-card); padding: 0; background: var(--sk-surface); color: var(--sk-ink); } dialog::backdrop { background: var(--sk-field); opacity: .45; }
+  .dlg { padding: 20px; display: grid; gap: 14px; } .dlg-f { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--sk-border); background: var(--sk-surface); } .q-why { margin-left: auto; text-align: right; } .q-tools { max-height: 150px; overflow: auto; }
+
+  /* 채팅 */
+  .talk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 16px; align-items: start; } .msgs { height: max(300px, calc(100vh - 420px)); overflow: auto; display: grid; align-content: start; gap: 2px; padding: 4px 0; }
+  .msg { padding: 8px 10px; border-radius: var(--sk-r-chip); display: grid; gap: 4px; } .msg:hover { background: var(--sk-muted-surface); } .msg header { display: flex; align-items: center; gap: 8px; font-size: 12px; } .msg header .link { margin: 0 -6px 0 0; } .msg header .link:first-of-type { margin-left: auto; } .msg p { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; } .msg.pin { border: 1px solid var(--sk-border); border-radius: var(--sk-r-nav); padding: 10px 12px; } .pins { display: grid; gap: 8px; }
+  .pics { display: flex; flex-wrap: wrap; gap: 8px; } .pics img { display: block; max-width: 260px; max-height: 180px; border: 1px solid var(--sk-border); border-radius: var(--sk-r-nav); } .compose .pics img { max-width: 120px; max-height: 80px; } .pics span { position: relative; } .pics button { position: absolute; top: 4px; right: 4px; display: grid; padding: 3px; border: 1px solid var(--sk-border); border-radius: var(--sk-r-sidebar); background: var(--sk-surface); color: var(--sk-ink); cursor: pointer; } .pics .ic { width: 13px; height: 13px; }
+  .hello { display: flex; gap: 10px; align-items: flex-start; background: var(--sk-chip-bg); border-radius: var(--sk-r-nav); padding: 12px 14px; font-size: 14px; } .hello .ic { margin-top: 2px; }
+  .newline { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; } .newline::before, .newline::after { content: ''; flex: 1; border-top: 1px solid var(--sk-border); }
+  .compose { display: grid; gap: 8px; border-top: 1px solid var(--sk-border); padding-top: 12px; } .compose textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 14px; } .compose > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  @media (max-width: 1100px) { .cols { grid-template-columns: 1fr 1fr; } .talk { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlg-t"><div id="dlg-in"></div></dialog>
+<script src="core.js"></script>
+<script>
+const dlg = document.getElementById('dlg');
+const fabTools = f => TOOLS.filter(t => t.fab === f).map(t => t.id);
+Object.assign(S, { edit: null, saved: null, from: null, how: 'list', paste: { text: '', mine: new Set() }, wide: new Set(), fab: 'FAB-A', wafer: 'DRAM_1A/GATE_SET', find: {}, step: 1, omit: new Set(), mfab: null, mf: 'all', reg: null, editView: localStorage.getItem('editView') || 'table', base: null, naming: null, manage: false, undo: null, draft: '', pics: [], ref: null, seen: 0,
+  presets: [
+    { id: 'p1', name: 'GATE 양산', by: '엔지니어 B', at: '12-20', tools: [...fabTools('FAB-A').slice(0, 18), ...fabTools('FAB-B').slice(0, 8)] },
+    { id: 'p2', name: 'FAB-A CG6300', by: '나', at: '12-02', tools: TOOLS.filter(t => t.fab === 'FAB-A' && t.model === 'CG6300').map(t => t.id) },
+    { id: 'p3', name: '세 팹 대표', by: '엔지니어 C', at: '11-27', tools: ['ACD01', 'ACD04', 'BCD01', 'BCD04', 'CCD01', 'CCD02'] }] });
+
+// ---------- 원본에서 읽은 것 ----------
+const T = () => TOOLS.filter(t => S.targets.has(t.id) && t.id !== S.src).map(t => t.id);          // 원본은 대상에서 저절로 빠진다
+const classes = () => S.src ? CLASSES.filter(c => !(NO_CLASS[S.src] || []).includes(c)) : [];
+const recipes = () => S.src && S.cls ? RECIPES.filter(r => r.cls === S.cls).map(r => ({ r, ver: verOf(S.src, r) })).filter(x => x.ver).sort((a, b) => a.r.idp.localeCompare(b.r.idp)) : [];
+const WAFERS = new Map([...Map.groupBy(RECIPES, r => `${r.cls}/${r.idw}`)].map(([key, rs]) => { const w = { key, p: key + '.idw', cls: rs[0].cls, idw: rs[0].idw, name: rs[0].idw + '.idw', kind: 'idw', files: 1, bytes: 90000 + hash(key) % 80000, mtime: rs.map(r => r.mtime).sort()[0], n: rs.length }; w.r = w; return [key, w]; }));
+const waferOf = r => WAFERS.get(`${r.cls}/${r.idw}`);
+const unit = (kind, x) => ({ ...x.r, name: x.r.idp, kind, r: x.r, ver: x.ver, ...(kind === 'idp' ? { files: 1, bytes: 40000 + hash(x.r.p) % 60000 } : {}) });
+const ROWS = {
+  cls: () => classes().map(c => ({ p: c, name: c })),
+  idw: () => [...new Set(recipes().map(x => waferOf(x.r)))].sort((a, b) => a.name.localeCompare(b.name)),
+  idp: () => recipes().filter(x => waferOf(x.r).key === S.wafer).map(x => unit('idp', x)),
+  recipe: () => recipes().map(x => unit('recipe', x))
+};
+const rows = k => { const q = (S.find[k] || '').trim().toLowerCase(); return ROWS[k]().filter(r => !q || r.name.toLowerCase().includes(q)); };
+
+// ---------- 버전 확인: 단추를 누르면 고른 것의 .idp만 원본과 대상 장비에서 읽는다 ----------
+const CHECK = new Map();                                           // 읽는 중인 팹 → { us: 누를 때 고른 것, n: 읽은 장비, ids }
+const fabIds = f => TOOLS.filter(t => t.fab === f && t.id !== S.src).map(t => t.id);
+const checkedAt = f => { const l = [...S.sel.values()].map(u => seen(fabIds(f)[0], u)); return l.every(Boolean) ? l.sort()[0] : ''; };   // 팹 하나는 한꺼번에 채워지므로 한 대만 보면 된다
+setInterval(() => {
+  if (!CHECK.size) return;
+  let room = 8;                                                    // 장비 여덟 대씩
+  for (const [f, c] of CHECK) {
+    const k = Math.min(room, c.ids.length - c.n); c.n += k; room -= k;
+    if (c.n < c.ids.length) break;
+    [S.src, ...c.ids].forEach(t => c.us.forEach(u => SEEN.set(`${S.src}|${t}|${u.p}`, now().slice(6))));   // 팹을 다 읽은 뒤에 한 번에 묶는다: 누르려던 장비가 자리를 옮기지 않게
+    CHECK.delete(f);
+  }
+  render();
+}, 400);
+// 튜닝한 recipe는 원본만 버전이 다르다. 같은 팹에서 가장 많은 장비가 가진 버전이 원본과 같으면 원본을 잘못 골랐을 수 있다
+const notTuned = u => { const l = fabIds(S.fab).filter(t => seen(t, u) && !DOWN.has(t)).map(t => verOf(t, u.r)).filter(Boolean); return l.length > 0 && sameVer(u.ver, countBy(l, v => `${v.v}|${v.at}`)[0][1][0]); };
+
+// ---------- 고르기: 체크한 칸이 복사 단위 ----------
+const idOf = u => `${u.kind}:${u.p}`;
+const inSet = u => u.kind === 'idp' ? S.sel.has('recipe:' + u.p) : u.kind === 'idw' && [...S.sel.values()].some(x => x.kind === 'recipe' && waferOf(x) === u.r);
+function pick(u, on = !S.sel.has(idOf(u))) {
+  if (inSet(u)) return;
+  if (!on) return void S.sel.delete(idOf(u));
+  if (u.kind === 'recipe') { S.sel.delete('idp:' + u.p); S.sel.delete('idw:' + waferOf(u).p); }   // 묶음에 이미 들어 있다
+  S.sel.set(idOf(u), u);
+}
+const withIdw = us => [...us, ...[...new Set(us.filter(u => u.kind === 'recipe').map(waferOf))].map(w => ({ ...w, via: true }))];   // recipe 묶음에는 공유 .idw가 딸려 간다
+plan = () => {
+  const units = [...S.sel.values()], P = { units, pairs: [], over: [], own: [], missing: [], noCls: [], noRecipe: [], raw: [], otherFab: [], model: [], down: [] };
+  const sets = units.filter(u => u.kind === 'recipe'), makes = c => sets.some(u => u.cls === c);
+  const all = withIdw(units);
+  for (const id of S.src && units.length ? T() : []) {
+    if (DOWN.has(id)) { P.down.push(id); continue; }
+    const t = tool(id), miss = [...new Set(all.map(u => u.cls))].filter(c => noClass(id, c));
+    if (miss.some(makes)) P.missing.push(id);
+    if (all.some(u => u.kind === 'idw' && miss.includes(u.cls) && !makes(u.cls))) P.noCls.push(id);
+    if (all.some(u => u.kind === 'idp' && !isThere(id, u))) P.noRecipe.push(id);      // .idp가 쓰는 raw 폴더가 없으므로 보내지 않는다
+    const us = all.filter(u => !S.omit.has(`${id}|${u.p}`) && (!miss.includes(u.cls) || (makes(u.cls) && S.mk[id])) && (u.kind !== 'idp' || isThere(id, u))), own = us.filter(u => u.kind !== 'idw' && isThere(id, u) && verOf(id, u.r).v >= verOf(S.src, u.r).v && !sameVer(verOf(id, u.r), verOf(S.src, u.r)));
+    if (!us.length) continue;
+    if (own.length) P.own.push({ t: id, us: own });
+    if (t.fab !== srcTool().fab && us.some(u => !miss.includes(u.cls))) P.otherFab.push(id);
+    if (t.model !== srcTool().model) P.model.push(id);
+    const goes = u => own.includes(u) ? S.own[id] : !S.skip.has(`${id}|${u.p}`) || !isThere(id, u);
+    for (const u of us) {
+      if (u.via && !us.some(x => x.kind === 'recipe' && waferOf(x) === u.r && goes(x))) continue;   // 묶음을 뺀 장비에는 딸린 .idw도 보내지 않는다
+      const mine = own.includes(u), over = isThere(id, u), key = `${id}|${u.p}`, ver = u.kind === 'idw' ? null : verOf(S.src, u.r);
+      if (mine && !S.own[id]) continue;
+      if (over && !mine) P.over.push({ t: id, u, on: !S.skip.has(key), key });
+      if (!(mine || !over || !S.skip.has(key))) continue;
+      const n = u.kind === 'idp' ? rawDiff(id, u.r) : 0;
+      if (n) { const q = P.raw.find(x => x.u.p === u.p); q ? q.l.push({ t: id, n }) : P.raw.push({ u, l: [{ t: id, n }] }); }
+      P.pairs.push({ t: id, u: n && S.raw[u.p] ? { ...u, files: u.files + n, bytes: u.bytes + n * 90000 } : u, over, ver });
+    }
+  }
+  P.ask = P.missing.filter(t => S.mk[t] === undefined).length + P.own.filter(o => S.own[o.t] === undefined).length + P.raw.filter(x => S.raw[x.u.p] === undefined).length;
+  P.tools = new Set(P.pairs.map(x => x.t)).size; P.files = sum(P.pairs, x => x.u.files); P.bytes = sum(P.pairs, x => x.u.bytes);
+  P.ready = P.pairs.length > 0 && !P.ask && !S.reading;
+  return P;
+};
+
+// ---------- 대상 ----------
+let busy = new Set();                                              // 지금 보내고 있는 '장비|경로'
+ST.busy = ['작업 중', 'run'];
+const at = (t, u) => busy.has(`${t}|${u.p}`) ? { k: 'busy' } : statusOf(t, u);
+
+
+// ---------- 프리셋: 팀이 함께 쓴다. 누구나 고칠 수 있으므로 마지막으로 고친 사람과 날을 늘 보여 준다 ----------
+const less = l => l.filter(t => t !== S.src);
+const isNow = p => { const l = less(p.tools); return l.length > 0 && l.length === T().length && l.every(t => S.targets.has(t)); };
+const lastJob = () => { const j = jobs.find(j => j.by === '나' && !j.edit); return j && { id: 'last', name: `지난 작업 #${j.id}`, tools: j.targets.map(t => t.id) }; };
+const byFab = l => FABS.map(f => [f, l.filter(t => tool(t).fab === f).length]).filter(x => x[1]).map(([f, n]) => `${f} ${n}대`).join(' · ');
+const nameOk = () => S.naming?.trim() && !S.presets.some(p => p.name === S.naming.trim());
+
+// ---------- 수정: 지어낸 파라미터. 구조는 docs/datatables/hitachi/recipe-structure.md 4절 ----------
+// 행 번호(row)가 키다. 이름은 비거나 겹칠 수 있다. 같은 region은 이미지 한 장을 함께 쓰고 그 주인이 mother, 수식은 다른 행의 값으로 계산한다
+function paramsOf(src, r) {
+  const l = [], add = (name, region, o) => l.push({ row: l.length + 1, name, region, pts: 4 + hash(r.p + region) % 10, send: hash(name + r.p) % 4 > 0, ...o });
+  ['TOP', 'MID', 'BOT', 'HOLE', 'EDGE'].slice(0, 3 + hash(r.p) % 3).forEach((a, i) => { add(a + '_CD', i + 1, { mother: true }); ['SP', 'LWR', 'L', 'R'].slice(0, i ? hash(r.p + a) % 4 : 3).forEach(b => add(`${a}_${b}`, i + 1)); });
+  const m = l.filter(p => p.mother).map(p => p.row);
+  add('CD_MAX', 0, { refs: [m[0], m[1], m[2]], f: x => `max(${x.join(', ')})` }); add('', 0, { refs: [m[0], m[0] + 1], f: x => `abs(${x.join(' - ')})` });
+  const cut = new Set(jobs.filter(j => j.edit && j.phase === 'done' && j.src === src && j.edit.p === r.p).flatMap(j => j.edit.rows));
+  return l.filter(p => !cut.has(p.row));
+}
+const pname = p => p.name || `(이름 없음 $${p.row})`;
+const calc = (p, ps) => p.f ? p.f(p.refs.map(n => { const x = ps.find(x => x.row === n); return x ? pname(x) : '$' + n; })) : '';
+const opened = () => S.edit?.src === S.src ? S.edit : null;
+// 풀기 전에는 저장할 수 없는 것: 이미지를 같이 쓰는 son이 남거나, 남는 수식이 지울 것을 가리킬 때
+function snags({ ps, del }) {
+  const left = ps.filter(p => !del.has(p.row)), gone = ps.filter(p => del.has(p.row));
+  return [...gone.filter(p => p.mother).map(p => ({ p, son: true, l: left.filter(x => x.region === p.region) })), ...gone.map(p => ({ p, l: left.filter(x => x.refs?.includes(p.row)) }))].filter(s => s.l.length);
+}
+
+// ---------- 이름 붙여 넣기: 복사와 다운로드가 같이 쓴다. 있는 recipe는 골라지고, 없는 것은 따로 보인다 ----------
+const pasting = () => S.how === 'paste' && (S.view === 'download' || (S.view === 'files' && step() === 1));
+const byPath = p => { const r = RECIPES.find(r => r.p === p); return unit('recipe', { r, ver: verOf(S.src, r) }); };
+function pasted() {                                                // 이름마다 이 장비에서 맞는 recipe들. l이 null이면 class를 아직 모른다
+  if (!S.src) return [];
+  const same = (a, b) => a.toLowerCase() === (b || '').toLowerCase(), all = S.paste.text.split(/[\n\t,]+/).map(s => s.trim()).filter(Boolean);   // 엑셀의 세로 칸, 가로 칸, 쉼표
+  return [...new Map(all.map(s => [s.toLowerCase(), s])).values()].map(text => { const [cls, name] = text.includes('/') ? text.split('/') : [S.cls, text]; return { text, l: cls ? RECIPES.filter(r => same(r.cls, cls) && same(r.idp, name) && verOf(S.src, r)).map(r => byPath(r.p)) : null }; });
+}
+function syncPaste() {                                             // 새로 찾은 것만 고른다. 직접 뺀 것을 다시 고르지 않고, 목록에서 고른 것은 건드리지 않는다
+  const want = new Map(pasted().flatMap(x => x.l?.length === 1 ? x.l : []).map(u => [idOf(u), u]));
+  for (const k of S.paste.mine) if (!want.has(k)) { S.sel.delete(k); S.paste.mine.delete(k); }
+  want.forEach((u, k) => { if (S.paste.mine.has(k)) return; S.paste.mine.add(k); pick(u, true); });
+}
+const lost = () => pasted().filter(x => x.l && !x.l.length).map(x => x.text), undecided = () => pasted().filter(x => x.l?.length > 1 && !x.l.some(u => S.sel.has(idOf(u))));
+const lostNote = () => { const a = lost(), b = undecided().map(x => x.text); return `${a.length ? `<div class="lost"><b>이 장비에 없는 recipe ${a.length}개</b>${a.map(t => `<span class="mono">${esc(t)}</span>`).join('')}</div>` : ''}${b.length ? `<div class="lost"><b>아직 고르지 않은 이름 ${b.length}개</b>${b.map(t => `<span class="mono">${esc(t)}</span>`).join('')}</div>` : ''}`; };
+function pasteCols() {
+  const P = pasted(), found = P.filter(x => x.l?.length === 1), many = P.filter(x => x.l?.length > 1), none = lost(), wait = P.filter(x => !x.l).length;
+  const row = (u, label) => `<label class="rl" data-k="${u.p}"><input type="checkbox" data-do="pickp|${u.p}" ${S.sel.has(idOf(u)) ? 'checked' : ''}> <span class="mono">${label}</span>${u.cls === S.cls ? '' : `<span class="sk-meta">${u.cls}</span>`}</label>`;
+  return `<div class="box"><textarea class="sk-input mono" data-in="paste" spellcheck="false" placeholder="recipe 이름을 붙여 넣으십시오&#10;한 줄에 하나씩&#10;&#10;다른 class는 class/recipe" aria-label="recipe 이름 목록">${esc(S.paste.text)}</textarea></div>
+    <div class="res">${!S.src ? empty('장비를 먼저 고르십시오.') : wait ? empty('class를 고르면 찾습니다.') : !P.length ? empty('붙여 넣으면 있는 recipe가 골라집니다.', '없는 recipe는 따로 보여 줍니다.') : ''}
+      ${none.length ? `<section class="none" data-k="none"><h3>이 장비에 없는 recipe ${none.length}개</h3>${none.map(t => `<div class="rl" data-k="${esc(t)}"><span class="mono">${esc(t)}</span></div>`).join('')}</section>` : ''}
+      ${many.length ? `<section data-k="many"><h3>같은 이름이 여럿 ${many.length}개</h3>${many.map(x => `<div class="rl" data-k="${esc(x.text)}"><span class="mono">${esc(x.text)}</span><span class="chips">${x.l.map(u => chip(`pickp|${u.p}`, S.sel.has(idOf(u)), `idw <span class="mono">${u.idw}</span>`)).join('')}</span></div>`).join('')}</section>` : ''}
+      ${found.length ? `<section data-k="found"><h3>찾은 recipe ${found.length}개</h3>${found.map(x => row(x.l[0], x.l[0].name)).join('')}</section>` : ''}</div>`;
+}
+
+// ---------- 다운로드: 원본 장비 → 서버가 모아 ZIP → 내 PC. 장비에는 쓰지 않는다 ----------
+const downs = [];
+setInterval(() => { const l = downs.filter(d => d.got < d.files); if (l.length) { l.forEach(d => d.got = Math.min(d.files, d.got + Math.ceil(d.files / 6))); render(); } }, 500);
+const fetchZip = us => { const fs = withIdw(us); downs.unshift({ id: seq++, by: '나', at: clock(), src: S.src, us, files: sum(fs, u => u.files), bytes: sum(fs, u => u.bytes), got: 0 }); };
+const downCard = d => { const done = d.got === d.files; return `<article class="job" data-k="down${d.id}"><header><span class="mono sk-value">#${d.id}</span>${tag(done ? 'idle' : 'run', done ? '받을 수 있음' : '모으는 중')}<span class="sk-value"><span class="mono">${d.src}</span> ${icon('arrow-right')} 내 PC</span><span class="sk-value">${unitText(d.us)}</span><span class="sk-meta">${d.at} · ${d.by}</span>
+  <span class="job-a">${done ? btn(d.taken ? '다시 받기' : 'ZIP 받기', `take|${d.id}`, { ic: 'download' }) : ''}</span></header><p class="sk-meta">${done ? `파일 ${fmtN(d.files)}개, ${fmtB(d.bytes)}` : `원본에서 ${fmtN(d.got)}/${fmtN(d.files)}개를 받았습니다.`} · <span class="mono">${d.us.slice(0, 4).map(fileName).join(', ')}</span>${d.us.length > 4 ? ` 외 ${d.us.length - 4}개` : ''}</p></article>`; };
+
+// ---------- 히스토리: 복사와 다운로드를 한 줄로. 닫은 작업과 다른 사람의 것도 남는다 ----------
+const about = x => [`#${x.id}`, x.by, x.src, x.cls, ...(x.targets || []).map(t => t.id), ...(x.units || x.us).map(u => u.name), ...(x.edit?.names || [])].join(' ').toLowerCase();
+const past = () => { const q = (S.find.hist || '').trim().toLowerCase(); return [...jobs, ...downs].sort((a, b) => b.id - a.id).filter(x => about(x).includes(q)); };
+
+// ---------- 채팅: 짧은 대화와 고정한 글. 1초가 아니라 몇 초마다 묻는 조회로 충분하다 ----------
+const chats = [
+  { id: 1, by: '엔지니어 B', at: '12-11 17:20', text: 'ACD18은 이번 달 말까지 GATE 조건을 따로 잡고 있어요. 덮지 말아 주세요!', ref: { k: 'tool', v: 'ACD18' }, pin: true },
+  { id: 2, by: '엔지니어 C', at: '12-22 07:10', text: 'FAB-C 16대는 오늘 오후에 순서대로 PM이에요. 연결이 안 되면 내일 다시 보내면 됩니다.', ref: null, pin: true },
+  { id: 3, by: '나', at: '12-22 07:58', text: 'GATE_CD 레시피 두 개를 ACD03에서 튜닝했어요. 오전에 횡전개할게요.', ref: { k: 'tool', v: 'ACD03' } },
+  { id: 4, by: '엔지니어 B', at: '12-22 08:02', text: '좋아요. FAB-B도 같이 보내 주세요.', ref: null }];
+S.seen = 4;
+const unread = () => chats.filter(m => m.id > S.seen && m.by !== '나').length;
+const now = () => `${TODAY} 15:${String(50 + chats.length).padStart(2, '0')}`;
+const say = (by, text, ref, pics = []) => chats.push({ id: chats.at(-1).id + 1, by, at: now(), text, ref, pics });
+const REF = { tool: '장비', recipe: 'recipe', job: '작업' };
+const refText = r => `<b>${REF[r.k]}</b><span class="mono">${r.k === 'job' ? '#' : ''}${esc(r.v)}</span>`;
+const WEEK_AGO = '12-15', recent = () => chats.filter(m => m.at >= WEEK_AGO);   // 대화는 1주일 뒤에 지운다. 고정한 글은 풀 때까지 왼쪽에 남는다
+const pinsOn = t => chats.filter(m => m.pin && m.ref?.k === 'tool' && m.ref.v === t);
+setTimeout(() => { say('엔지니어 C', 'BLC 쪽도 오늘 바뀐 거 있으면 같이 부탁드려요.', null); render(); }, 12000);   // 시안: 다른 사람의 글이 도착하는 모습
+
+Object.assign(ACT, {
+  fab(f) { if (f === S.fab) return; Object.assign(S, { fab: f, src: '', from: null, cls: null, wafer: null, retry: null }); delete S.find.src; S.sel.clear(); S.paste.mine.clear(); CHECK.clear(); S.omit.clear(); },
+  src(id) { S.src = id; S.from = null; S.sel.clear(); S.paste.mine.clear(); CHECK.clear(); S.omit.clear(); S.retry = null; if (!classes().includes(S.cls)) S.cls = null; S.wafer = null; syncPaste(); },
+  cls(c) { if (c === S.cls) return; S.cls = c; S.wafer = null; ['idw', 'idp', 'recipe'].forEach(k => delete S.find[k]); syncPaste(); },
+  wafer(k) { S.wafer = k; delete S.find.idp; }, find(v, k) { S.find[k] = v; },
+  how(v) { S.how = v; }, paste(v) { S.paste.text = v; syncPaste(); }, pickp(p) { pick(byPath(p)); },
+  sample() { const l = recipes(), twin = l.find((x, i) => l[i + 1]?.r.idp === x.r.idp); ACT.paste([...l.slice(3, 12).map(x => x.r.idp), twin.r.idp, 'GATE_CD_OLD_001', 'ACT_CD_TEST_77', `DRAM_1B/${RECIPES.find(r => r.cls === 'DRAM_1B').idp}`].join('\n')); },
+  pick(k, p) { pick(rows(k).find(r => r.p === p)); },
+  all(k) { const l = rows(k).filter(u => !inSet(u)), on = !l.every(u => S.sel.has(idOf(u))); l.forEach(u => pick(u, on)); },
+  check(f) { (f ? [f] : FABS).forEach(f => CHECK.set(f, { us: [...S.sel.values()], n: 0, ids: fabIds(f) })); },
+  here() {},
+  open(p) { const r = byPath(p); delete S.find.prm; S.reg = null; S.edit = { src: S.src, r: r.r, ver: r.ver, ps: [], del: new Set(), reading: true }; const e = S.edit; setTimeout(() => { e.ps = paramsOf(e.src, e.r); e.reading = false; render(); if (e === S.edit) document.querySelector('[aria-label="파라미터"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); },
+  cut(row) { const d = S.edit.del; d.has(+row) ? d.delete(+row) : d.add(+row); }, cuts(rows, on) { rows.split(',').forEach(n => on === '1' ? S.edit.del.add(+n) : S.edit.del.delete(+n)); }, uncut() { S.edit.del.clear(); },
+  askEdit() { if (S.edit.del.size && !snags(S.edit).length) dlg.showModal(); },
+  saveEdit() {
+    const e = S.edit, ver = { v: e.ver.v + 1, at: now() }, u = unit('idp', { r: e.r, ver });
+    S.saved = addJob(e.src, e.r.cls, [{ t: e.src, u, over: true, ver }], { edit: { from: e.ver.v, p: e.r.p, name: e.r.idp, rows: [...e.del], names: e.ps.filter(p => e.del.has(p.row)).map(pname) } }).id;
+    S.edit = null; dlg.close(); tick(false); scrollTo(0, 0);
+  },
+  spread(id) { const j = jobs.find(j => j.id == id); S.omit.clear(); Object.assign(S, { view: 'files', step: 2, from: j.id, saved: null, retry: null, src: j.src, fab: tool(j.src).fab, cls: j.cls, wafer: `${j.cls}/${j.units[0].idw}` }); CHECK.clear(); S.sel.clear(); S.paste = { text: '', mine: new Set() }; pick(ROWS.idp().find(u => u.p === j.edit.p), true); scrollTo(0, 0); },
+  download() { if (S.sel.size) { fetchZip([...S.sel.values()]); S.sel.clear(); S.paste = { text: '', mine: new Set() }; } }, take(id) { downs.find(d => d.id == id).taken = true; },
+  drop(k) { S.sel.delete(k); }, clear() { S.sel.clear(); },
+  target(id) { S.targets.has(id) ? S.targets.delete(id) : S.targets.add(id); },
+  preset(id) { const p = [...S.presets, lastJob()].find(p => p?.id === id), on = isNow(p); S.targets = new Set(on ? [] : p.tools); S.base = on ? null : id; S.naming = null; const l = T(); if (l.length && !l.some(t => tool(t).fab === (S.mfab || S.fab))) S.mfab = tool(l[0]).fab; },   // 더하지 않고 바꾼다: 앞의 대상이 섞여 남지 않게
+  none() { S.targets.clear(); S.base = null; S.naming = null; },
+  name() { S.naming = ''; setTimeout(() => document.getElementById('pname')?.focus()); }, pname(v) { S.naming = v; }, unname() { S.naming = null; },
+  save() { if (!nameOk()) return; const p = { id: 'p' + Date.now(), name: S.naming.trim(), by: '나', at: TODAY, tools: [...S.targets] }; S.presets.push(p); S.base = p.id; S.naming = null; },
+  update() { Object.assign(S.presets.find(p => p.id === S.base), { by: '나', at: TODAY, tools: [...S.targets] }); },
+  manage() { S.manage = !S.manage; S.undo = null; }, rename(v, id) { if (v.trim()) S.presets.find(p => p.id === id).name = v.trim(); },
+  del(id) { const i = S.presets.findIndex(p => p.id === id); S.undo = { i, p: S.presets[i] }; S.presets.splice(i, 1); }, undel() { S.presets.splice(S.undo.i, 0, S.undo.p); S.undo = null; },
+  no() { dlg.close(); },
+  step(n) { S.step = +n; if (S.step === 1) S.retry = null; if (S.step === 3) read(700); scrollTo(0, 0); },
+  mfab(f) { S.mfab = f; S.mf = 'all'; }, mf(k) { S.mf = k; },
+  mall(ids) { const l = ids.split(','), all = l.every(t => S.targets.has(t)); l.forEach(t => all ? S.targets.delete(t) : S.targets.add(t)); },
+  wide(t) { S.wide.has(t) ? S.wide.delete(t) : S.wide.add(t); },
+  omit(t, p) { const k = `${t}|${p}`; S.omit.has(k) ? S.omit.delete(k) : S.omit.add(k); },
+  reg(r) { S.reg = +r; }, evw(v) { S.editView = v; localStorage.setItem('editView', v); },
+  start() { const keep = new Map(S.sel); if (start()) { S.sel = keep; S.targets.clear(); S.omit.clear(); S.base = null; S.step = 2; S.from = null; } },   // 고른 것은 두어 버전이 바뀌는 것을 보고, 대상은 비워 두 번 보내지 않게
+  retry(id) {
+    const j = jobs.find(x => x.id == id), bad = j.targets.filter(t => t.failed || t.unc);
+    CHECK.clear(); Object.assign(S, { view: 'files', src: j.src, fab: tool(j.src).fab, cls: j.cls, wafer: null, targets: new Set(bad.map(t => t.id)), base: null, mk: {}, own: {}, raw: {}, retry: j.id, from: null }); S.sel.clear(); S.skip.clear(); S.paste = { text: '', mine: new Set() };
+    const again = u => u.via ? j.units.filter(x => x.kind === 'recipe' && waferOf(x).p === u.p) : [u];   // 딸려 간 .idw가 실패했으면 그 묶음을 다시
+    bad.flatMap(t => t.bad.length ? t.bad.map(b => b.u) : t.xs.map(x => x.u)).flatMap(again).forEach(u => pick(u, true)); S.omit.clear(); read(); S.step = 3;
+  },
+  // 채팅
+  view(v) { S.view = v; if (v === 'chat') { S.line = S.seen; S.seen = chats.at(-1).id; setTimeout(() => { const m = document.querySelector('.msgs'); if (m) m.scrollTop = m.scrollHeight; }); } },
+  draft(v) { S.draft = v; }, ref(k, v) { S.ref = k ? { k, v } : null; }, pin(id) { const m = chats.find(m => m.id == id); m.pin = !m.pin; }, unsay(id) { chats.splice(chats.findIndex(m => m.id == id), 1); },
+  unpic(i) { URL.revokeObjectURL(S.pics.splice(i, 1)[0]); },
+  send() { if (!S.draft.trim() && !S.pics.length) return; say('나', S.draft.trim(), S.ref, S.pics); S.pics = []; S.draft = ''; S.ref = null; S.line = S.seen = chats.at(-1).id; const t = document.getElementById('say'); if (t) t.value = ''; setTimeout(() => { const m = document.querySelector('.msgs'); m.scrollTop = m.scrollHeight; }); },
+  note(id) {                                                       // 작업 결과를 채팅으로: 문장을 미리 채워 준다
+    const j = jobs.find(j => j.id == id), bad = j.targets.filter(t => t.failed || t.unc), us = j.units.filter(u => !u.via);
+    if (j.edit) { S.draft = `${j.src}의 ${j.edit.name}에서 파라미터 ${j.edit.rows.length}개(${j.edit.names.join(', ')})를 지웠어요.`; S.ref = { k: 'job', v: j.id }; ACT.view('chat'); return; }
+    S.draft = `${j.src}의 ${us.slice(0, 3).map(u => `${u.name}${j.targets[0].xs.find(x => x.u.p === u.p)?.ver ? `(v${j.targets[0].xs.find(x => x.u.p === u.p).ver.v})` : ''}`).join(', ')}${us.length > 3 ? ` 외 ${us.length - 3}개` : ''}를 ${j.targets.length - bad.length}대에 보냈어요.${bad.length ? ` 확인할 장비: ${bad.map(t => t.id).join(', ')}` : ''}`;
+    S.ref = { k: 'job', v: j.id }; ACT.view('chat'); setTimeout(() => document.getElementById('say')?.focus());
+  },
+  gojob(id) { S.view = 'jobs'; delete S.find.hist; S.openJobs.set(+id, true); }
+});
+
+// ---------- 그리기 ----------
+const chip = (act, on, label, cls = '', title = '') => `<button type="button" class="sk-chip ${cls}" aria-pressed="${on}" data-do="${act}" ${title ? `title="${title}"` : ''}>${label}</button>`;
+const find = (k, label, cls = '') => `<input class="sk-input ${cls}" type="search" data-in="find" data-id="${k}" placeholder="${label}" aria-label="${label}" value="${esc(S.find[k] || '')}">`;
+function srcPane() {
+  const all = TOOLS.filter(t => t.fab === S.fab), q = (S.find.src || '').trim().toLowerCase(), l = all.filter(t => (t.id + ' ' + t.model).toLowerCase().includes(q));
+  return `<section class="dashboard-surface pane" aria-label="원본 장비"><header><h2 class="sk-heading">원본 장비</h2>${S.src ? `<b class="mono">${S.src}</b><span class="sk-meta">${srcTool().fab} · ${srcTool().model}</span>` : '<span class="sk-meta">팹을 고른 다음 장비를 고르십시오</span>'}</header>
+    <div class="line"><span class="sk-label">팹</span><div class="chips">${FABS.map(f => chip(`fab|${f}`, f === S.fab, `${f} <small>${TOOLS.filter(t => t.fab === f).length}대</small>`, 'ink')).join('')}</div></div>
+    <div class="line"><span class="sk-label">장비</span><div class="tools"><div class="top-l">${find('src', '장비 이름이나 모델로 찾기', 'sm')}<span class="sk-meta">${q ? `${all.length}대 중 ${l.length}대가 맞습니다` : `${all.length}대`}</span></div>
+      <div class="many">${MODELS.map(m => [m, l.filter(t => t.model === m)]).filter(x => x[1].length).map(([m, l]) => `<div data-k="${m}"><span class="sk-meta mono">${m}</span>${l.map(t => chip(`src|${t.id}`, t.id === S.src, t.id, 'ink mono')).join('')}</div>`).join('') || '<p class="sk-meta">맞는 장비가 없습니다.</p>'}</div></div></div></section>`;
+}
+const allBox = (k, l) => { const n = l.filter(u => S.sel.has(idOf(u)) || inSet(u)).length; return `<input type="checkbox" data-do="all|${k}" ${l.length && n === l.length ? 'checked' : ''} ${n && n < l.length ? 'data-mixed' : ''} ${l.length ? '' : 'disabled'} aria-label="보이는 ${k} 모두 고르기">`; };
+const box = u => { const c = inSet(u); return `<input type="checkbox" tabindex="-1" data-do="pick|${u.kind}|${u.p}" ${c || S.sel.has(idOf(u)) ? 'checked' : ''} ${c ? 'disabled title="고른 recipe 묶음에 들어 있습니다"' : ''} aria-label="${u.name} 고르기">`; };
+const line = (u, act, cur, note = '') => editing() && u.kind !== 'idw' ? `<div class="r ${opened()?.r.p === u.p ? 'cur' : ''}" data-k="${idOf(u)}"><button type="button" data-nav="${u.kind}" data-id="${u.p}" data-do="open|${u.p}" aria-pressed="${opened()?.r.p === u.p}" title="${u.name}"><span>${u.name}${note ? `<small>${note}</small>` : ''}</span>${icon('chevron-right')}</button></div>`
+  : `<div class="r ${!editing() && (S.sel.has(idOf(u)) || inSet(u)) ? 'on' : ''} ${cur ? 'cur' : ''}" data-k="${idOf(u)}">${editing() ? '' : box(u)}<button type="button" data-nav="${u.kind}" data-id="${u.p}" data-do="${act}" ${u.kind === 'idw' ? `aria-expanded="${cur}"` : ''} title="${u.name}"><span>${u.kind === 'idw' ? u.idw : u.name}${!editing() && inSet(u) || note ? `<small>${!editing() && inSet(u) ? 'recipe 묶음에 들어 있음' : note}</small>` : ''}</span>${u.kind === 'idw' ? icon('chevron-right') : ''}</button></div>`;
+const editing = () => S.view === 'edit';
+const col = (k, l, body, none) => `<div class="col"><header><h3>${k === 'cls' ? 'class' : k}</h3>${l.length ? `<span class="n0">${l.length}개</span>` : ''}</header><div class="find">${k === 'cls' || editing() ? '' : allBox(k, l)}${find(k, `${k === 'cls' ? 'class' : k} 찾기`)}</div><div class="list">${l.length ? l.map(body).join('') : empty(none)}</div></div>`;
+function recipePane() {
+  const noSrc = '장비를 먼저 고르십시오.', noCls = 'class를 고르면 나옵니다.', gone = '맞는 항목이 없습니다.', picks = c => editing() ? 0 : [...S.sel.values()].filter(u => u.cls === c).length, twins = Map.groupBy(ROWS.recipe(), u => u.name);   // 이름이 겹치는 recipe만 idw를 함께 적는다. 경로에서 아는 것이라 파일을 읽지 않는다
+  return `<section class="dashboard-surface work" aria-label="Recipe Finder">
+    <div class="bar4"><h2 class="sk-heading">Recipe Finder</h2>${editing() ? '' : `<span class="end">${[['list', '목록에서 고르기'], ['paste', '이름 붙여 넣기']].map(([k, t]) => chip(`how|${k}`, S.how === k, t, 'ink')).join('')}</span>`}</div>
+    <div class="cols ${pasting() ? 'paste' : ''}">
+    ${col('cls', rows('cls'), c => `<div class="r ${c.name === S.cls ? 'cur' : ''}" data-k="${c.name}"><button type="button" data-nav="cls" data-id="${c.name}" aria-pressed="${c.name === S.cls}" data-do="cls|${c.name}"><span>${c.name}${picks(c.name) ? `<small>${picks(c.name)}개 고름</small>` : ''}</span>${icon('chevron-right')}</button></div>`, S.src ? gone : noSrc)}
+    ${pasting() ? pasteCols() : `${col('idw', rows('idw'), u => line(u, `wafer|${u.key}`, u.key === S.wafer), !S.src ? noSrc : S.cls ? gone : noCls)}
+    ${col('idp', rows('idp'), u => line(u, `pick|idp|${u.p}`, false), !S.src ? noSrc : !S.cls ? noCls : S.wafer ? gone : '왼쪽에서 idw를 누르면 연결된 idp가 나옵니다.')}
+    ${col('recipe', rows('recipe'), u => line(u, `pick|recipe|${u.p}`, false, twins.get(u.name).length > 1 ? `idw ${u.idw}` : ''), !S.src ? noSrc : S.cls ? gone : noCls)}`}
+    </div></section>`;
+}
+const pill = (act, on, label, dis = false) => `<button type="button" class="sk-nav-pill" aria-pressed="${on}" data-do="${act}" ${dis ? 'disabled' : ''}>${label}</button>`;
+// ---------- 복사: 세 단계(고르기 → 대상 → 확인). 단계마다 그때 필요한 것만 장비에서 읽는다 ----------
+const step = () => [3, 2, 1].find(n => n <= S.step && stepOk(n));
+const stepOk = n => n === 1 || (S.sel.size > 0 && (n === 2 || T().length > 0));
+function copyPane() {
+  const us = [...S.sel.values()], ts = T(), n = step();
+  const next = n === 1 ? btn('대상 고르기', 'step|2', { cls: 'sk-btn--primary', dis: !stepOk(2) }) : n === 2 ? btn('확인하기', 'step|3', { cls: 'sk-btn--primary', dis: !stepOk(3) }) : '';
+  return `<nav class="steps" aria-label="단계">${['고르기', '대상', '확인'].map((t, i) => pill(`step|${i + 1}`, n === i + 1, `<span class="mono">${i + 1}</span> ${t}`, !stepOk(i + 1))).join(icon('chevron-right'))}</nav>
+    <div class="withrail"><aside class="dashboard-surface rail" aria-label="고른 것">
+      <div><span class="sk-label">원본</span><b class="mono">${S.src || '고르지 않음'}</b>${S.from ? `<button type="button" class="link" style="margin:0 -6px" data-do="gojob|${S.from}">수정 #${S.from}에서 이어짐</button>` : ''}</div>
+      <div class="got"><span class="sk-label">고른 것 ${us.length}개</span>${us.map(u => `<span class="pill"><b>${KIND[u.kind].split(' ')[0]}</b><span class="mono">${u.kind === 'idw' ? u.idw : u.name}</span><button type="button" data-do="drop|${idOf(u)}" aria-label="${u.name} 빼기">${icon('x')}</button></span>`).join('') || '<span class="sk-meta">아직 없습니다</span>'}</div>
+      <div><span class="sk-label">대상 ${ts.length}대</span>${ts.length ? `<span>${byFab(ts)}</span>` : '<span class="sk-meta">아직 없습니다</span>'}</div>${pasting() ? '' : lostNote()}${next}</aside>
+    <div class="stage">${n === 1 ? srcPane() + recipePane() : n === 2 ? targetTable(us) : confirmPane()}</div></div>`;
+}
+const cellText = (s, u) => s.k === 'diff' ? `v${s.v}` : s.k === 'same' ? `v${s.v} 같음` : ['own', 'ok', 'part', 'bad', 'unc'].includes(s.k) ? `${s.v ? `v${s.v} ` : ''}${tag(ST[s.k][1], ST[s.k][0])}` : `<span class="sk-meta">${ST[s.k][0]}</span>`;
+const MANY = 6;                                                    // 이보다 많이 고르면 표가 옆으로 끝없이 길어진다
+const allTools = (l, on) => `<label><input type="checkbox" data-do="mall|${l}" ${l.length && on === l.length ? 'checked' : ''} ${on && on < l.length ? 'data-mixed' : ''} aria-label="보이는 장비 모두 고르기"> 장비 ${l.length}대</label>`;
+const omitBtn = (t, u) => S.targets.has(t) ? `<button type="button" class="link" data-do="omit|${t}|${u.p}">${S.omit.has(`${t}|${u.p}`) ? '되돌리기' : '빼기'}</button>` : '';
+const SHOW = ['own', 'unc', 'bad', 'busy', 'none', 'diff', 'has', 'same', 'ok', 'part', 'unknown', 'ask'];   // 조심할 것부터
+function manyTable(us, l, on) {
+  return `<div class="mx many"><table class="sk-table"><thead><tr><th class="fix">${allTools(l, on)}</th><th>고른 ${us.length}개의 상태</th><th></th></tr></thead><tbody>${l.map(t => {
+    const by = Map.groupBy(us, u => at(t, u).k), open = S.wide.has(t), off = us.filter(u => S.omit.has(`${t}|${u.p}`)).length;
+    return `<tr class="${S.targets.has(t) ? 'on' : ''}" data-k="${t}"><td class="fix"><label class="mono"><input type="checkbox" data-do="target|${t}" ${S.targets.has(t) ? 'checked' : ''}> ${t}${pinsOn(t).length ? icon('message-square') : ''}</label></td><td><span class="sums">${SHOW.filter(k => by.has(k)).map(k => ['own', 'unc', 'bad'].includes(k) ? tag(ST[k][1], `${ST[k][0]} ${by.get(k).length}`) : `<span>${ST[k][0]} <b class="mono">${by.get(k).length}</b></span>`).join('')}${off ? `<span class="sk-meta">${off}개 뺌</span>` : ''}</span></td><td class="num"><button type="button" class="link show" aria-expanded="${open}" data-do="wide|${t}">${open ? '접기' : '하나씩 보기'}</button></td></tr>
+      ${open ? `<tr data-k="${t}+"><td class="fix"></td><td colspan="2"><div class="each">${SHOW.flatMap(k => by.get(k) || []).map(u => `<div class="${S.omit.has(`${t}|${u.p}`) ? 'off' : ''}" data-k="${u.p}"><span class="mono">${u.name}</span><span>${cellText(at(t, u), u)}</span>${omitBtn(t, u)}</div>`).join('')}</div></td></tr>` : ''}`; }).join('')}</tbody></table></div>`;
+}
+// 대상: 장비 × 고른 것의 표
+function targetTable(us) {
+  const fab = S.mfab || S.fab, q = (S.find.tgt || '').trim().toLowerCase(), ids = fabIds(fab).filter(t => (t + ' ' + tool(t).model).toLowerCase().includes(q)), kinds = t => us.map(u => at(t, u).k);
+  const F = { all: '전부', ask: '확인 전', diff: '버전 다름', none: '없음', own: '따로 튜닝됨' }, count = k => ids.filter(t => k === 'all' || kinds(t).includes(k)).length;
+  const mf = count(S.mf) ? S.mf : 'all', l = ids.filter(t => mf === 'all' || kinds(t).includes(mf)), on = l.filter(t => S.targets.has(t)).length, c = CHECK.get(fab), read = checkedAt(fab);
+  const plain = us.filter(u => u.kind !== 'idw' && notTuned(u) && ![...LIVE].some(([k, x]) => ['ok', 'part'].includes(x.st) && k.endsWith('|' + u.p)));
+  return `<section class="dashboard-surface pane" aria-label="대상 장비"><header><h2 class="sk-heading">대상 장비</h2>${FABS.map(f => { const n = T().filter(t => tool(t).fab === f).length; return chip(`mfab|${f}`, f === fab, `${f}${n ? ` <small>${n}대 고름</small>` : ''}`, 'ink'); }).join('')}<span class="end">${read ? `<span class="sk-meta">${read}에 확인</span>` : ''}${c ? btn(spin(`${c.n}/${c.ids.length}대 읽는 중`), 'check', { cls: 'sm', dis: true }) : btn(read ? '다시 확인' : `${fab} 버전 확인`, `check|${fab}`, { cls: 'sm', ic: 'search' })}</span></header>
+    ${presetBar()}
+    ${plain.length ? `<div class="hint">${icon('triangle-alert')}<span>원본도 다른 장비와 버전이 같습니다: ${plain.slice(0, 3).map(u => `<span class="mono">${u.name}</span> v${u.ver.v}`).join(', ')}${plain.length > 3 ? ` 외 ${plain.length - 3}개` : ''}. 튜닝한 장비를 원본으로 골랐는지 확인하십시오.</span></div>` : ''}
+    <div class="ver">${Object.entries(F).filter(([k]) => k === 'all' || count(k)).map(([k, t]) => chip(`mf|${k}`, k === mf, `${t} <small>${count(k)}대</small>`)).join('')}<span class="end">${find('tgt', '대상 장비 찾기', 'sm')}</span></div>
+    ${us.length > MANY ? manyTable(us, l, on) : `<div class="mx"><table class="sk-table"><thead><tr><th class="fix">${allTools(l, on)}</th>${us.map(u => `<th title="${u.name}"><span class="mono">${u.name}</span>${u.ver && seen(S.src, u) ? `<small>원본 v${u.ver.v}</small>` : ''}</th>`).join('')}</tr></thead>
+      <tbody>${l.map(t => { const on = S.targets.has(t); return `<tr class="${on ? 'on' : ''}" data-k="${t}"><td class="fix"><label class="mono"><input type="checkbox" data-do="target|${t}" ${on ? 'checked' : ''}> ${t}${pinsOn(t).length ? icon('message-square') : ''}</label></td>${us.map(u => { const off = S.omit.has(`${t}|${u.p}`); return `<td class="${off ? 'off' : ''}">${cellText(at(t, u), u)}${omitBtn(t, u)}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>`}</section>`;
+}
+// 프리셋: 누르면 대상이 바뀌고, 고른 장비를 새로 저장하거나 고쳐 저장한다. 이름 바꾸기와 지우기는 관리에서
+function presetBar() {
+  const n = T().length, base = S.presets.find(p => p.id === S.base), known = S.presets.find(isNow);
+  return `<div class="line"><span class="sk-label">프리셋</span><div class="presets"><div class="chips">${[...S.presets, lastJob()].filter(Boolean).map(p => chip(`preset|${p.id}`, isNow(p), `${icon(p.id === 'last' ? 'clock' : 'bookmark')}${esc(p.name)} <small>${less(p.tools).length}대${p.tools.includes(S.src) ? ', 원본 빼고' : ''}</small>`)).join('')}${known ? `<span class="sk-meta">${esc(known.name)}: ${known.by === '나' ? '내가' : known.by + '가'} ${known.at}에 고침</span>` : ''}</div>
+    <div class="chips">${S.naming !== null ? `<input id="pname" class="sk-input sm" data-in="pname" placeholder="프리셋 이름" aria-label="프리셋 이름" maxlength="50" value="${esc(S.naming)}">${btn(`${n}대 저장`, 'save', { cls: 'sm', dis: !n || !nameOk() })}${btn('취소', 'unname', { cls: 'ghost sm' })}<span class="sk-meta">${S.naming.trim() && !nameOk() ? '이미 있는 이름입니다' : '팀 모두에게 보입니다'}</span>`
+      : `${btn('새 프리셋으로 저장', 'name', { ic: 'bookmark-plus', cls: 'sm', dis: !n || !!known, title: !n ? '장비를 먼저 고르십시오' : known ? '이미 있는 프리셋과 같습니다' : '' })}${base && n && !known ? `<button type="button" class="sk-btn sm" data-do="update"><span class="cutoff">${esc(base.name)}</span> 고쳐 저장</button>` : ''}<button type="button" class="link" style="margin:0" aria-expanded="${S.manage}" data-do="manage">${S.manage ? '관리 닫기' : '관리'}</button>${n ? '<button type="button" class="link" style="margin:0" data-do="none">대상 모두 빼기</button>' : ''}`}</div></div></div>
+    ${S.manage ? `<div class="mng">${S.presets.map(p => `<div data-k="${p.id}"><input class="sk-input sm" data-in="rename" data-id="${p.id}" value="${esc(p.name)}" aria-label="프리셋 이름" maxlength="50"><span>${byFab(p.tools)}</span><span class="sk-meta">${p.by === '나' ? '내가' : p.by + '가'} ${p.at}에 고침</span><button type="button" class="link" data-do="del|${p.id}">${icon('trash-2')}지우기</button></div>`).join('')}${S.undo ? `<div><span>지운 프리셋: ${esc(S.undo.p.name)}</span><button type="button" class="link" data-do="undel">되돌리기</button></div>` : ''}${S.presets.length || S.undo ? '' : '<div>저장한 프리셋이 없습니다.</div>'}</div>` : ''}`;
+}
+function confirmPane() {
+  const P = plan();
+  const S1 = P.units.map(u => { const ts = P.pairs.filter(x => x.u.p === u.p && x.u.kind === u.kind).map(x => x.t); return { u, n: ts.length, no: T().filter(t => !ts.includes(t)) }; }), fold = S1.length > MANY ? S1.filter(x => !x.no.length) : [];
+  const sends = `${S1.filter(x => !fold.includes(x)).map(({ u, n, no }) => `<tr data-k="${u.p}"><td class="mono">${u.name}</td><td class="num">${n}대</td><td>${no.length ? `안 보내는 장비: ${few(no)}` : ''}</td></tr>`).join('')}${fold.length ? `<tr data-k="rest"><td>${fold.length < S1.length ? '그 밖의 ' : ''}recipe ${fold.length}개</td><td class="num">${T().length}대</td><td>모든 대상에 보냄</td></tr>` : ''}`;
+  return `<section class="dashboard-surface pane" aria-label="확인"><header><h2 class="sk-heading">${S.retry ? `#${S.retry}에서 실패한 대상에 다시 보내기` : '확인'}</h2><span class="sk-meta"><span class="mono">${S.src}</span> → ${byFab(T())}</span></header>${S.reading ? '' : `${notesBox(P)}<table class="sk-table"><thead><tr><th>보내는 것</th><th class="num">장비</th><th></th></tr></thead><tbody>${sends}</tbody></table>`}${askPanel(P)}<div class="right">${startBtn(P)}</div></section>`;
+}
+const actBar = () => { const us = [...S.sel.values()]; return `<div class="dashboard-surface act">${us.length ? `<div class="picked"><b class="sk-body">${unitText(us)}</b>${us.slice(0, 4).map(u => `<span class="pill"><b>${KIND[u.kind].split(' ')[0]}</b><span class="mono">${u.kind === 'idw' ? u.idw : u.name}</span><button type="button" data-do="drop|${idOf(u)}" aria-label="${u.name} 빼기">${icon('x')}</button></span>`).join('')}${us.length > 4 ? `<span class="sk-meta">외 ${us.length - 4}개</span>` : ''}<button type="button" class="link" style="margin:0" data-do="clear">비우기</button></div>` : ''}${lost().length + undecided().length ? `<span class="sk-meta">받지 않는 이름 ${lost().length + undecided().length}개</span>` : ''}
+  <span class="end">${btn(us.length ? `${us.length}개 내려받기` : '내려받을 recipe를 고르십시오', 'download', { cls: 'sk-btn--primary', ic: 'download', dis: !us.length })}</span></div>`; };
+const msgCard = (m, pin) => `<div class="msg ${pin ? 'pin' : ''}" data-k="${pin ? 'p' : 'm'}${m.id}"><header><b>${m.by}</b><span class="sk-meta">${m.at}</span><button type="button" class="link" data-do="pin|${m.id}">${icon(m.pin ? 'pin-off' : 'pin')}${m.pin ? '고정 풀기' : '고정'}</button>${m.by === '나' && !pin ? `<button type="button" class="link" data-do="unsay|${m.id}">${icon('trash-2')}지우기</button>` : ''}</header>${m.text ? `<p>${esc(m.text)}</p>` : ''}${m.pics?.length ? `<div class="pics">${m.pics.map(u => `<a href="${u}" target="_blank"><img src="${u}" alt="붙인 이미지"></a>`).join('')}</div>` : ''}${m.ref ? `<div>${m.ref.k === 'job' ? `<button type="button" class="sk-chip" data-do="gojob|${m.ref.v}">${refText(m.ref)}</button>` : `<span class="pill ref">${refText(m.ref)}</span>`}</div>` : ''}</div>`;
+function chatPane() {
+  const pins = chats.filter(m => m.pin), sel = [...S.sel.values()][0], msg = msgCard;
+  return `<div class="talk"><section class="dashboard-surface pane" aria-label="고정한 글"><header><h2 class="sk-heading">고정한 글</h2><span class="sk-meta">고정을 풀 때까지 남아요. 장비를 붙인 글은 그 장비에 복사하기 전에 한 번 더 보여 줘요</span></header><div class="pins">${pins.map(m => msg(m, true)).join('') || empty('고정한 글이 없어요.', '채팅에서 고정을 누르면 여기에 남아요.')}</div></section>
+    <section class="dashboard-surface pane" aria-label="채팅"><header><h2 class="sk-heading">채팅</h2></header>
+      <div class="hello">${icon('message-square')}<p><b>Hitachi recipe 이야기를 자유롭게 남겨 놓으세요.</b> 궁금한 것, 알게 된 것, 부탁할 것 모두 좋아요.<br><span class="sk-meta">대화는 1주일 동안만 저장되고 그 뒤에는 삭제됩니다.</span></p></div>
+      <div class="msgs">${recent().map((m, i, l) => (S.line && m.id > S.line && (l[i - 1]?.id ?? 0) <= S.line ? '<div class="newline" data-k="new">여기부터 새 글</div>' : '') + msg(m, false)).join('')}</div>
+      <div class="compose"><textarea id="say" class="sk-input" data-in="draft" maxlength="1000" placeholder="편하게 이야기를 남겨 주세요. 이미지는 붙여 넣거나 끌어다 놓으면 돼요" aria-label="채팅에 남길 글">${esc(S.draft)}</textarea>
+        ${S.pics.length ? `<div class="pics">${S.pics.map((u, i) => `<span data-k="${u}"><img src="${u}" alt="보낼 이미지"><button type="button" data-do="unpic|${i}" aria-label="이미지 빼기">${icon('x')}</button></span>`).join('')}</div>` : ''}
+        <div>${S.ref ? `<span class="pill">${refText(S.ref)}<button type="button" data-do="ref" aria-label="붙인 것 빼기">${icon('x')}</button></span>` : `<span class="sk-label">붙이기</span>${S.src ? chip(`ref|tool|${S.src}`, false, `원본 <span class="mono">${S.src}</span>`) : ''}${sel ? chip(`ref|recipe|${sel.name}`, false, `<span class="mono">${sel.name}</span>`) : ''}${lastJob() ? chip(`ref|job|${lastJob().name.split('#')[1]}`, false, lastJob().name) : ''}`}
+          <span class="end"><span class="keys"><span><kbd>Enter</kbd> 보내기</span><span><kbd>Shift</kbd> <kbd>Enter</kbd> 줄 바꾸기</span></span>${btn('보내기', 'send', { cls: 'sk-btn--primary', ic: 'send', dis: !S.draft.trim() && !S.pics.length })}</span></div></div></section></div>`;
+}
+const notesBox = P => { const l = chats.filter(m => m.pin && m.ref && (m.ref.k === 'tool' ? T().includes(m.ref.v) : P.units.some(u => u.name === m.ref.v))); return l.length ? `<section class="q"><header>${icon('message-square')}<h3 class="sk-title">채팅에 고정해 둔 글 ${l.length}개</h3></header>${l.map(m => `<div class="q-row"><span class="mono sk-value">${esc(m.ref.v)}</span><span>${esc(m.text)} <span class="sk-meta">${m.by}, ${m.at}</span></span></div>`).join('')}</section>` : ''; };
+const sampleBtn = () => pasting() && !S.paste.text ? '<span class="alt"><button type="button" data-do="sample">이름 예시 넣기</button></span>' : '';   // 시안에만 있는 단추
+const TABS = { files: '복사', edit: '수정', download: '다운로드', jobs: '히스토리', chat: '채팅' };
+// 수정: 표와 묶음 두 가지로 본다. 같은 데이터이고 체크한 것은 보기를 바꿔도 그대로다. 걸리는 것은 아래에 붙은 줄에서 푼다
+const hit = p => pname(p).toLowerCase().includes((S.find.prm || '').trim().toLowerCase());
+const editHead = e => `<header><h2 class="sk-heading">파라미터</h2>${e ? `<b class="mono">${e.r.idp}</b><span class="sk-meta"><span class="mono">${e.src}</span>${e.reading ? '' : ` · v${e.ver.v} · ${e.ps.length}개`}</span>` : ''}<span class="end">${e && !e.reading ? find('prm', '파라미터 찾기', 'sm') : ''}<span class="sk-label">보기</span>${[['table', '표'], ['group', '묶음']].map(([k, t]) => chip(`evw|${k}`, S.editView === k, t, 'ink')).join('')}</span></header>`;
+const names = l => l.map(p => `<b class="mono">${pname(p)}</b>`).join(', ');
+const snagBox = e => snags(e).slice(0, 1).map(({ p, son, l }) =>   // 하나씩 푼다. 표를 밀지 않도록 아래에 붙은 줄에 둔다
+  `<div class="hint snag">${icon('triangle-alert')}<span>${son ? `${names([p])} 이미지를 함께 쓰는 파라미터: ${names(l)}` : `${names([p])} 값으로 계산하는 수식: ${names(l)}`}</span><span class="end">${btn(`${l.length}개도 함께 지우기`, `cuts|${l.map(x => x.row)}|1`, { cls: 'sm' })}${btn(`${pname(p)} 남기기`, `cuts|${p.row}|0`, { cls: 'sm' })}</span></div>`).join('');
+const editState = e => { const n = e.del.size, s = snags(e).length; return [!n ? '지울 파라미터를 고르십시오' : s ? `정할 것 ${s}개가 남았습니다` : n === e.ps.length ? '모두 지울 수는 없습니다' : `파라미터 ${n}개 지우기`, n > 0 && !s && n < e.ps.length]; };
+const editBar = e => { const [label, ok] = editState(e), l = e.ps.filter(p => e.del.has(p.row)); return `<div class="dashboard-surface act">${snagBox(e)}<div class="picked">${l.length ? `<b class="sk-body">지울 것 ${l.length}개</b>${l.slice(0, 6).map(p => `<span class="pill"><span class="mono">${pname(p)}</span><button type="button" data-do="cut|${p.row}" aria-label="${pname(p)} 남기기">${icon('x')}</button></span>`).join('')}${l.length > 6 ? `<span class="sk-meta">외 ${l.length - 6}개</span>` : ''}<button type="button" class="link" style="margin:0" data-do="uncut">비우기</button>` : ''}</div><span class="end">${btn(label, 'askEdit', { cls: 'sk-btn--primary', dis: !ok })}</span></div>`; };
+const editRow = (e, p) => { const m = e.ps.find(x => x.mother && x.region === p.region), cut = e.del.has(p.row); return `<tr class="${cut ? 'cut' : ''} ${p.mother || !p.region ? 'first' : ''}" data-k="${p.row}"><td><input type="checkbox" data-do="cut|${p.row}" ${cut ? 'checked' : ''} aria-label="${pname(p)} 지우기"></td><td class="num">${p.row}</td><td class="mono ${p.region && !p.mother ? 'son' : ''}">${pname(p)}</td><td>${p.f ? `<span class="mono">${calc(p, e.ps)}</span>` : p.mother ? 'mother' : m ? `<span class="mono">${pname(m)}</span> 이미지` : ''}</td><td class="num">${p.pts}</td></tr>`; };
+// 묶음으로 보기: 같은 이미지를 쓰는 묶음을 하나씩. 지금과 저장한 뒤를 나란히
+function editGroups(e) {
+  const groups = [...Map.groupBy(e.ps, p => p.region)].map(([r, l]) => ({ r, l, name: r ? pname(l.find(p => p.mother) || l[0]) : '수식', cut: l.filter(p => e.del.has(p.row)).length, snag: snags(e).filter(s => s.p.region === r).length }));
+  const shown = groups.filter(g => g.l.some(hit)), g = shown.find(g => g.r === S.reg) || shown[0];
+  const left = g ? g.l.filter(p => !e.del.has(p.row)) : [], uses = g?.r ? e.ps.filter(p => p.refs?.some(n => g.l.some(x => x.row === n)) && !e.del.has(p.row)) : [];
+  const row = (p, box) => `<div class="pr ${p.mother ? '' : 'son'} ${box && e.del.has(p.row) ? 'cut' : ''}">${box ? `<label><input type="checkbox" data-do="cut|${p.row}" ${e.del.has(p.row) ? 'checked' : ''}> ` : '<span>'}<span class="mono">${pname(p)}</span>${box ? '</label>' : '</span>'}<span class="sk-meta">${p.f ? calc(p, e.ps) : `${p.mother ? 'mother · ' : ''}측정점 ${p.pts}개`}</span></div>`;
+  return `<div class="grp"><div class="glist">${shown.map(g2 => `<button type="button" class="gbtn" aria-pressed="${g2 === g}" data-do="reg|${g2.r}"><b class="mono">${g2.name}</b><span class="sk-meta">${g2.l.length}개${g2.cut ? ` · ${g2.cut}개 지움` : ''}</span>${g2.snag ? icon('triangle-alert') : ''}</button>`).join('') || empty('맞는 파라미터가 없습니다.')}</div>
+    ${g ? `<div class="two"><div><h3 class="sk-title">지금 ${g.l.length}개</h3>${g.l.map(p => row(p, true)).join('')}</div><div><h3 class="sk-title">저장한 뒤 ${left.length}개</h3>${left.map(p => row(p, false)).join('') || '<p class="sk-meta">이 묶음은 남지 않습니다.</p>'}</div>${uses.length ? `<p class="wide">이 묶음의 값을 쓰는 수식: ${uses.map(p => `<b class="mono">${pname(p)}</b> <span class="mono">${calc(p, e.ps)}</span>`).join(', ')}</p>` : ''}</div>` : ''}</div>`;
+}
+// 고친 것은 대개 곧바로 횡전개한다. 저장이 검증되면 그 장비와 고친 idp를 고른 채로 복사의 대상 단계로 간다
+const savedJob = () => { const j = jobs.find(j => j.id === S.saved); return j && !j.closed && j.src === S.src ? j : null; };
+const savedOk = j => j.phase === 'done' && outcome(j)[0] === 'ok';
+const editSteps = () => { const e = opened(), j = e ? null : savedJob(); return `<nav class="steps" aria-label="단계">${[pill(j ? `open|${j.edit.p}` : 'here', !j, '<span class="mono">1</span> 고치기'), pill('here', !!j, '<span class="mono">2</span> 저장', !j), pill(j ? `spread|${j.id}` : 'here', false, '<span class="mono">3</span> 횡전개', !j || !savedOk(j))].join(icon('chevron-right'))}</nav>`; };
+const savedPane = j => { const ok = savedOk(j), [k, label] = outcome(j); return `<section class="dashboard-surface pane saved" aria-label="파라미터"><header><h2 class="sk-heading">${ok ? '저장했습니다' : j.phase === 'done' ? '저장하지 못했습니다' : '저장하는 중입니다'}</h2>${tag(k, label)}</header>
+  <p class="sk-body"><span class="mono">${j.src}</span> · <b class="mono">${j.edit.name}</b> · v${j.edit.from}${ok ? ` → v${j.edit.from + 1}` : ''} · 파라미터 ${j.edit.rows.length}개 지움</p>
+  <div class="go">${btn('다른 장비로 횡전개', `spread|${j.id}`, { cls: 'sk-btn--primary', ic: 'arrow-right', dis: !ok })}${btn('계속 고치기', `open|${j.edit.p}`, { dis: j.phase !== 'done' })}</div></section>`; };
+const editPane = () => { const e = opened(), saved = e ? null : savedJob(); if (saved) return `${editSteps()}${savedPane(saved)}${srcPane()}${recipePane()}${editJobs()}`; return `${editSteps()}${srcPane()}${recipePane()}<section class="dashboard-surface pane" aria-label="파라미터">${editHead(e)}${!e ? empty('Recipe Finder에서 recipe를 누르면 파라미터가 나옵니다.') : e.reading ? `<div class="empty">${spin('장비에서 읽는 중입니다.')}</div>`
+  : S.editView === 'group' ? editGroups(e) : `<table class="sk-table prm"><colgroup><col style="width:44px"><col style="width:64px"><col style="width:260px"><col><col style="width:90px"></colgroup><thead><tr><th></th><th class="num">P_No</th><th>파라미터</th><th></th><th class="num">측정점</th></tr></thead><tbody>${e.ps.filter(hit).map(p => editRow(e, p)).join('')}</tbody></table>${e.ps.some(hit) ? '' : empty('맞는 파라미터가 없습니다.')}`}</section>${e && !e.reading ? editBar(e) : ''}${editJobs()}`; };
+const editJobs = () => { const l = jobs.filter(j => j.edit && !j.closed && !(j.id === S.saved && !opened() && (unfinished(j) || savedOk(j)))); return l.length ? `<section class="dashboard-surface" data-k="edits">${jobList(l)}</section>` : ''; };
+const editDialog = e => { const l = e.ps.filter(p => e.del.has(p.row)), sent = l.filter(p => p.send); return `<div class="dlg"><div><h2 class="sk-heading" id="dlg-t">저장하기 전에 확인합니다</h2><p class="sk-body"><span class="mono">${e.src}</span> · <span class="mono">${e.r.idp}</span></p></div>
+  <div class="tally"><div><b>${l.length}</b><span>지울 파라미터</span></div><div><b>${e.ps.length - l.length}</b><span>남는 파라미터</span></div><div><b>v${e.ver.v} → v${e.ver.v + 1}</b><span>버전</span></div></div>
+  <p class="sk-body">${names(l)}</p>
+  <ul class="notes"><li>${icon('archive')}<span>지금 파일은 장비에 <span class="mono">${e.r.idp}_${YMD}.idp</span>로 남깁니다.</span></li>${sent.length ? `<li class="bad">${icon('triangle-alert')}<span>데이터를 보내던 파라미터가 ${sent.length}개 있습니다: ${names(sent)}. 지우면 더 보내지 않습니다.</span></li>` : ''}<li>${icon('info')}<span>다음 측정부터 적용됩니다.</span></li></ul></div><div class="dlg-f">${btn('닫기', 'no')}${btn(`${e.src}에 저장`, 'saveEdit', { cls: 'sk-btn--primary' })}</div>`; };
+const historyPane = () => { const l = past(); return `<section class="dashboard-surface pane" aria-label="히스토리"><header><h2 class="sk-heading">히스토리</h2><span class="sk-meta">복사와 다운로드, 모든 사람의 기록 ${l.length}건</span><span class="end">${find('hist', '장비, recipe, 사람으로 찾기', 'sm')}</span></header><div>${l.map(x => x.targets ? jobCard(x) : downCard(x)).join('') || empty('맞는 기록이 없습니다.')}</div></section>`; };
+draw = () => {
+  busy = new Set(jobs.filter(unfinished).flatMap(j => j.targets.filter(t => t.st !== 'done').flatMap(t => t.xs.map(x => `${t.id}|${x.u.p}`))));
+  if (S.view === 'chat' && document.hasFocus()) S.seen = chats.at(-1)?.id ?? 0;
+  const live = visibleJobs().filter(j => unfinished(j) || needsMe(j)), n = unread(), run = jobs.filter(unfinished).length;
+  paint(document.getElementById('app'), shell(Object.entries(TABS).map(([v, label]) => viewPill(v, label + (v === 'jobs' && run ? ` <span class="sk-status st-run" style="padding:0 6px">진행 ${run}</span>` : v === 'chat' && n ? ` <span class="sk-status st-warn" style="padding:0 6px">새 글 ${n}</span>` : ''))).join(''),
+    (S.view === 'jobs' ? historyPane() : S.view === 'chat' ? chatPane() : S.view === 'edit' ? editPane() : S.view === 'download' ? `${srcPane()}${recipePane()}${actBar()}${downs.length ? `<section class="dashboard-surface" data-k="downs">${downs.map(downCard).join('')}</section>` : ''}`
+      : `${copyPane()}${live.length ? `<section class="dashboard-surface pane" aria-label="진행 중인 작업"><header><h2 class="sk-heading">진행 중이거나 확인할 작업</h2><span class="sk-meta">끝나거나 닫은 작업은 히스토리에 남습니다</span><span class="end"><button type="button" class="link" style="margin:0" data-do="view|jobs">히스토리에서 모두 보기${icon('chevron-right')}</button></span></header><div>${jobList(live)}</div></section>` : ''}`), sampleBtn()));
+  if (!dlg.open) return;
+  if (opened()) paint(document.getElementById('dlg-in'), editDialog(opened()));   // 대화상자는 수정에만 있다
+};
+// 채팅에 이미지: 붙여 넣기와 끌어다 놓기. paste 이벤트는 HTTPS가 아니어도 온다(navigator.clipboard.read는 HTTPS에서만)
+const IMG = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const addPics = files => { const l = [...files].filter(f => IMG.includes(f.type)); S.pics.push(...l.slice(0, 4 - S.pics.length).map(f => URL.createObjectURL(f))); render(); return l.length; };
+addEventListener('paste', e => { if (S.view === 'chat' && !e.clipboardData.getData('text/plain') && addPics(e.clipboardData.files)) e.preventDefault(); });   // 엑셀에서 복사하면 글과 그림이 함께 온다. 글이 있으면 글을 넣는다
+addEventListener('dragover', e => { if (S.view === 'chat') e.preventDefault(); });
+addEventListener('drop', e => { if (S.view === 'chat' && e.dataTransfer.files.length) { e.preventDefault(); addPics(e.dataTransfer.files); } });   // 막지 않으면 브라우저가 그 이미지를 열어 앱을 떠난다
+addEventListener('keydown', e => {
+  if (e.isComposing || dlg.open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.id === 'say') { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ACT.send(); render(); } return; }
+  if (!['files', 'download', 'edit'].includes(S.view)) return;
+  if (e.target.matches('input:not([type=checkbox])')) { if (e.target.id === 'pname' && ['Enter', 'Escape'].includes(e.key)) { ACT[e.key === 'Enter' ? 'save' : 'unname'](); render(); } return; }
+  const b = e.target.closest('[data-nav]'); if (!b) return;
+  const COLS = ['cls', 'idw', 'idp', 'recipe'], list = k => [...document.querySelectorAll(`[data-nav=${k}]`)], k = b.dataset.nav, l = list(k), side = { ArrowLeft: -1, ArrowRight: 1 }[e.key], step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+  if (e.key === ' ' && k === 'idw' && !editing()) { e.preventDefault(); ACT.pick('idw', b.dataset.id); return render(); }   // idw는 Enter로 열고 Space로 고른다
+  let to; if (step) to = l[l.indexOf(b) + step];
+  for (let i = COLS.indexOf(k) + side; side && !to && COLS[i]; i += side) { const n = list(COLS[i]); to = n.find(b => b.closest('.cur')) || n[0]; }
+  if (step || side) { e.preventDefault(); to?.focus(); to?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+});
+pick(rows('recipe').find(u => u.r.tuned), true);                  // 처음 화면에서 다음 단계로 바로 갈 수 있도록 하나를 골라 둔다
+{ const v = location.hash.slice(1); if (TABS[v]) S.view = v; }      // #download처럼 바로 연다
+render();
+</script>
+</body>
+</html>
