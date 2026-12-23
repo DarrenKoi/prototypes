@@ -134,6 +134,9 @@ MI 엔지니어는 매일 20~30개의 Hitachi CD-SEM 레시피를 새로 만들�
 >
 > 2026-12-22: 화면은 idw만, idp만, recipe 묶음(class, idw, idp)으로 고르게 합니다(user-confirmed). 이 문서의
 > "`.idw` 옵션(기본 끔)"과 "idw 포함 여부"는 03의 D5로 대체됩니다. 묶음이면 함께 가고 idp만이면 가지 않습니다.
+>
+> 2026-12-23: idp만은 `.idp` 파일 하나이고 raw 폴더는 가지 않습니다(사용자의 시험, 03의 D5). 아래의 "raw 폴더, 항상
+> 포함"은 recipe 묶음에만 해당합니다.
 
 ```text
 /HITACHI/DEVICE/HD/{class_name}/data/{idw}/

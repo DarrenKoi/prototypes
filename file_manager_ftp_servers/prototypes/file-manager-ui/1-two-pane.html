@@ -2,7 +2,7 @@
 <!--
   PROTOTYPE (버릴 코드). 앱 화면, 셋째 판(2026-12-22 사용자 의견 반영). 파일 이름은 시안 번호를 그대로 둔 것입니다.
   위에서 아래로: 원본 장비(팹 → 장비) → Recipe 복사(class·idw·idp·recipe) → 대상 장비(팹별, 버전별) → 복사. 탭: 복사, 작업, 인폼.
-  체크한 칸이 곧 복사 단위입니다: idw 칸 = idw만, idp 칸 = idp만, recipe 칸 = class·idw·idp 묶음.
+  체크한 칸이 곧 복사 단위입니다: idw 칸 = .idw 파일, idp 칸 = .idp 파일, recipe 칸 = class·idw·idp·raw 폴더 묶음.
   실행: 이 파일을 브라우저로 엽니다(base.css, core.js, fonts/가 같은 폴더에 있어야 합니다). 규칙은 docs/modern-ui/07-file-manager-ui.md
 -->
 <html lang="ko">
@@ -79,7 +79,7 @@ const classes = () => S.src ? CLASSES.filter(c => !(NO_CLASS[S.src] || []).inclu
 const recipes = () => S.src && S.cls ? RECIPES.filter(r => r.cls === S.cls).map(r => ({ r, ver: verOf(S.src, r) })).filter(x => x.ver).sort((a, b) => b.ver.at.localeCompare(a.ver.at)) : [];
 const WAFERS = new Map([...Map.groupBy(RECIPES, r => `${r.cls}/${r.idw}`)].map(([key, rs]) => { const w = { key, p: key + '.idw', cls: rs[0].cls, idw: rs[0].idw, name: rs[0].idw + '.idw', kind: 'idw', files: 1, bytes: 90000 + hash(key) % 80000, mtime: rs.map(r => r.mtime).sort()[0], n: rs.length }; w.r = w; return [key, w]; }));
 const waferOf = r => WAFERS.get(`${r.cls}/${r.idw}`);
-const unit = (kind, x) => ({ ...x.r, name: x.r.idp, kind, r: x.r, ver: x.ver });
+const unit = (kind, x) => ({ ...x.r, name: x.r.idp, kind, r: x.r, ver: x.ver, ...(kind === 'idp' ? { files: 1, bytes: 40000 + hash(x.r.p) % 60000 } : {}) });
 const ROWS = {
   cls: () => classes().map(c => ({ p: c, name: c })),
   idw: () => [...new Set(recipes().map(x => waferOf(x.r)))].sort((a, b) => a.name.localeCompare(b.name)),
@@ -107,15 +107,16 @@ function pick(u, on = !S.sel.has(idOf(u))) {
   S.sel.set(idOf(u), u); S.look = 'all';
 }
 plan = () => {
-  const units = [...S.sel.values()], P = { units, pairs: [], over: [], own: [], missing: [], noCls: [], noIdw: [], otherFab: [], model: [], down: [] };
+  const units = [...S.sel.values()], P = { units, pairs: [], over: [], own: [], missing: [], noCls: [], noRecipe: [], raw: [], otherFab: [], model: [], down: [] };
   const sets = units.filter(u => u.kind === 'recipe'), makes = c => sets.some(u => u.cls === c);
   const all = [...units, ...[...new Set(sets.map(waferOf))].map(w => ({ ...w, via: true }))];
   for (const id of S.src && units.length ? T() : []) {
     if (DOWN.has(id)) { P.down.push(id); continue; }
     const t = tool(id), miss = [...new Set(all.map(u => u.cls))].filter(c => noClass(id, c));
     if (miss.some(makes)) P.missing.push(id);
-    if (miss.some(c => !makes(c))) P.noCls.push(id);
-    const us = all.filter(u => !miss.includes(u.cls) || (makes(u.cls) && S.mk[id])), own = us.filter(u => u.kind !== 'idw' && isThere(id, u) && verOf(id, u.r).v >= verOf(S.src, u.r).v && !sameVer(verOf(id, u.r), verOf(S.src, u.r)));
+    if (all.some(u => u.kind === 'idw' && miss.includes(u.cls) && !makes(u.cls))) P.noCls.push(id);
+    if (all.some(u => u.kind === 'idp' && !isThere(id, u))) P.noRecipe.push(id);      // .idp가 쓰는 raw 폴더가 없으므로 보내지 않는다
+    const us = all.filter(u => (!miss.includes(u.cls) || (makes(u.cls) && S.mk[id])) && (u.kind !== 'idp' || isThere(id, u))), own = us.filter(u => u.kind !== 'idw' && isThere(id, u) && verOf(id, u.r).v >= verOf(S.src, u.r).v && !sameVer(verOf(id, u.r), verOf(S.src, u.r)));
     if (!us.length) continue;
     if (own.length) P.own.push({ t: id, us: own });
     if (t.fab !== srcTool().fab && us.some(u => !miss.includes(u.cls))) P.otherFab.push(id);
@@ -126,11 +127,13 @@ plan = () => {
       const mine = own.includes(u), over = isThere(id, u), key = `${id}|${u.p}`, ver = u.kind === 'idw' ? null : verOf(S.src, u.r);
       if (mine && !S.own[id]) continue;
       if (over && !mine) P.over.push({ t: id, u, on: !S.skip.has(key), key });
-      if (mine || !over || !S.skip.has(key)) P.pairs.push({ t: id, u, over, ver });
-      if (u.kind === 'idp' && !hasIdw(id, waferOf(u)) && !us.some(x => x.p === waferOf(u).p)) P.noIdw.push({ t: id, idw: waferOf(u).name });
+      if (!(mine || !over || !S.skip.has(key))) continue;
+      const n = u.kind === 'idp' ? rawDiff(id, u.r) : 0;
+      if (n) { const q = P.raw.find(x => x.u.p === u.p); q ? q.l.push({ t: id, n }) : P.raw.push({ u, l: [{ t: id, n }] }); }
+      P.pairs.push({ t: id, u: n && S.raw[u.p] ? { ...u, files: u.files + n, bytes: u.bytes + n * 90000 } : u, over, ver });
     }
   }
-  P.ask = P.missing.filter(t => S.mk[t] === undefined).length + P.own.filter(o => S.own[o.t] === undefined).length;
+  P.ask = P.missing.filter(t => S.mk[t] === undefined).length + P.own.filter(o => S.own[o.t] === undefined).length + P.raw.filter(x => S.raw[x.u.p] === undefined).length;
   P.tools = new Set(P.pairs.map(x => x.t)).size; P.files = sum(P.pairs, x => x.u.files); P.bytes = sum(P.pairs, x => x.u.bytes);
   P.ready = P.pairs.length > 0 && !P.ask && !S.reading;
   return P;
@@ -138,7 +141,7 @@ plan = () => {
 
 // ---------- 대상: 팹마다 버전별로 ----------
 let busy = new Set();                                              // 지금 보내고 있는 '장비|경로'
-ST.busy = ['작업 중', 'run', '이 앱이 보내고 있거나 차례를 기다립니다', '작업 중']; const ORDER = ['busy', 'ok', 'bad', 'unc', 'diff', 'has', 'none', 'own', 'same', 'unknown'], WORST = ['unknown', 'busy', 'unc', 'bad', 'own', 'none', 'diff', 'has', 'same', 'ok'];
+ST.busy = ['작업 중', 'run', '이 앱이 보내고 있거나 차례를 기다립니다', '작업 중']; const ORDER = ['busy', 'ok', 'part', 'bad', 'unc', 'diff', 'has', 'none', 'own', 'same', 'unknown'], WORST = ['unknown', 'busy', 'unc', 'bad', 'own', 'none', 'diff', 'has', 'part', 'same', 'ok'];
 const at = (t, u) => busy.has(`${t}|${u.p}`) ? { k: 'busy' } : statusOf(t, u);
 const looking = () => { const us = [...S.sel.values()]; return us.length === 1 ? us[0] : S.sel.get(S.look); };   // 없으면 고른 것을 모두 합쳐 본다
 function groups(fab) {
@@ -192,7 +195,7 @@ Object.assign(ACT, {
   start() { const keep = new Map(S.sel); if (start()) { S.sel = keep; S.targets.clear(); S.base = null; dlg.close(); } },   // 고른 것은 두어 버전이 바뀌는 것을 보고, 대상은 비워 두 번 보내지 않게
   retry(id) {
     const j = jobs.find(x => x.id == id), bad = j.targets.filter(t => t.failed || t.unc);
-    Object.assign(S, { view: 'files', src: j.src, fab: tool(j.src).fab, cls: j.cls, wafer: null, targets: new Set(bad.map(t => t.id)), base: null, mk: {}, own: {}, retry: j.id }); S.sel.clear(); S.skip.clear();
+    Object.assign(S, { view: 'files', src: j.src, fab: tool(j.src).fab, cls: j.cls, wafer: null, targets: new Set(bad.map(t => t.id)), base: null, mk: {}, own: {}, raw: {}, retry: j.id }); S.sel.clear(); S.skip.clear();
     const again = u => u.via ? j.units.filter(x => x.kind === 'recipe' && waferOf(x).p === u.p) : [u];   // 딸려 간 .idw가 실패했으면 그 묶음을 다시
     bad.flatMap(t => t.bad.length ? t.bad.map(b => b.u) : t.xs.map(x => x.u)).flatMap(again).forEach(u => pick(u, true)); read(); dlg.showModal();
   },
@@ -228,10 +231,10 @@ function recipePane() {
     <div class="bar4"><h2 class="sk-heading">Recipe 복사</h2><span class="sk-meta">체크한 칸이 복사 단위입니다</span><div class="end"><span class="sk-label">recipe</span>${Object.entries(FILTER).map(([k, [t]]) => chip(`f|${k}`, S.f === k, t)).join('')}</div></div>
     <div class="cols">
     ${col('cls', 'class', '', rows('cls'), c => `<div class="r ${c.name === S.cls ? 'cur' : ''}" data-k="${c.name}"><button type="button" data-nav="cls" data-id="${c.name}" aria-pressed="${c.name === S.cls}" data-do="cls|${c.name}"><span>${c.name}${picks(c.name) ? `<small>${picks(c.name)}개 고름</small>` : ''}</span>${icon('chevron-right')}</button></div>`, S.src ? gone : noSrc)}
-    ${col('idw', 'idw', 'idw만 복사', rows('idw'), u => line(u, `wafer|${u.key}`, u.key === S.wafer), !S.src ? noSrc : S.cls ? gone : noCls)}
-    ${col('idp', 'idp', 'idp만 복사', rows('idp'), u => line(u, `pick|idp|${u.p}`, false), !S.src ? noSrc : !S.cls ? noCls : S.wafer ? gone : '왼쪽에서 idw를 누르면 연결된 idp가 나옵니다.')}
+    ${col('idw', 'idw', '.idw 파일만', rows('idw'), u => line(u, `wafer|${u.key}`, u.key === S.wafer), !S.src ? noSrc : S.cls ? gone : noCls)}
+    ${col('idp', 'idp', '.idp 파일만', rows('idp'), u => line(u, `pick|idp|${u.p}`, false), !S.src ? noSrc : !S.cls ? noCls : S.wafer ? gone : '왼쪽에서 idw를 누르면 연결된 idp가 나옵니다.')}
     <div class="rcp"><table class="sk-table"><colgroup><col style="width:36px"><col><col style="width:94px"><col style="width:54px"><col style="width:118px"><col style="width:104px"></colgroup><thead>
-      <tr><th colspan="6"><div class="h"><h3>recipe</h3><span class="sk-meta">class · idw · idp 묶음으로 복사</span>${l.length ? `<span class="n0">${l.length}개</span>` : ''}</div></th></tr>
+      <tr><th colspan="6"><div class="h"><h3>recipe</h3><span class="sk-meta">class · idw · idp · raw 폴더를 묶어서</span>${l.length ? `<span class="n0">${l.length}개</span>` : ''}</div></th></tr>
       <tr><th>${allBox('recipe', l)}</th><th>${find('recipe', 'recipe나 idw 이름으로 찾기')}</th><th>idw</th><th>버전</th><th>다른 장비</th><th>만든 시각</th></tr></thead>
       <tbody>${l.map(u => { const c = common(u.r), same = sameVer(u.ver, c); return `<tr class="${S.sel.has(idOf(u)) ? 'on' : ''}" data-k="${u.p}"><td>${box(u)}</td><td><button type="button" class="n" data-nav="recipe" data-id="${u.p}" data-do="pick|recipe|${u.p}" title="${u.name}">${u.name}</button></td><td class="mono" title="${u.idw}">${u.idw}</td>
         <td class="mono ${same ? '' : 'vs'}">v${u.ver.v}</td><td class="${same ? 'dim' : 'vs'}">${!c ? '이 장비에만 있음' : same ? '같음' : `<span class="mono">v${c.v}</span> 버전 다름`}</td><td class="mono">${u.ver.at}</td></tr>`; }).join('')}</tbody></table>${l.length ? '' : empty(!S.src ? noSrc : S.cls ? gone : noCls)}</div></div></section>`;
@@ -239,7 +242,7 @@ function recipePane() {
 function targetPane() {
   const us = [...S.sel.values()], ts = T(), u = looking(), last = lastJob(), base = S.presets.find(p => p.id === S.base), known = S.presets.find(isNow);
   if (!us.length) return `<section class="dashboard-surface pane" aria-label="대상 장비"><header><h2 class="sk-heading">대상 장비</h2></header>${empty('위에서 recipe를 고르면 팹별 장비와 버전이 나옵니다.')}</section>`;
-  const plain = us.filter(u => u.kind !== 'idw' && !alone(u) && ![...LIVE].some(([k, x]) => x.st === 'ok' && k.endsWith('|' + u.p)));
+  const plain = us.filter(u => u.kind !== 'idw' && !alone(u) && ![...LIVE].some(([k, x]) => ['ok', 'part'].includes(x.st) && k.endsWith('|' + u.p)));
   return `<section class="dashboard-surface pane" aria-label="대상 장비">
     <header><h2 class="sk-heading">대상 장비</h2><b>${ts.length}대 고름</b><span class="sk-meta">${byFab(ts)}</span>
       <span class="end">${!ts.length || known ? '' : S.naming !== null ? `<input id="pname" class="sk-input sm" data-in="pname" placeholder="프리셋 이름" aria-label="프리셋 이름" maxlength="50" value="${esc(S.naming)}"><span class="sk-meta">팀 모두에게 보입니다</span>${S.naming.trim() && !nameOk() ? '<span class="sk-meta">이미 있는 이름입니다.</span>' : ''}${btn('저장', 'save', { cls: 'sm', dis: !nameOk() })}${btn('취소', 'unname', { cls: 'ghost sm' })}`
@@ -251,7 +254,7 @@ function targetPane() {
     <div class="top-l" style="display:flex;align-items:center;gap:10px">${find('tgt', '대상 장비 찾기', 'sm')}<span class="sk-meta">버전은 ${INDEX_AT} 색인 기준입니다. 복사하기 전에 장비에서 다시 읽습니다.</span></div>
     <div class="fabs">${FABS.map(f => { const g = groups(f), n = sum(g, x => x.ts.length), on = ts.filter(t => tool(t).fab === f).length, shut = S.fold.get(f);
       return `<div class="fab" data-k="${f}"><header><button type="button" class="link" aria-expanded="${!shut}" data-do="fold|${f}">${icon(shut ? 'chevron-right' : 'chevron-down')}<b>${f}</b></button><span class="sk-meta">${n}대</span><span class="end"><b class="sk-value">${on ? `${on}대 고름` : ''}</b></span></header>
-        ${shut ? '' : `<div class="body">${g.map(x => { const [label, tone, why, many] = ST[x.k], all = x.ts.every(t => S.targets.has(t)); return `<div class="vg" data-k="${x.key}"><header>${x.v ? `<span class="v">v${x.v}</span>` : ''}${tag(tone, u ? label : many)}<b>${x.ts.length}대</b><button type="button" class="link" data-do="group|${f}|${x.k}|${x.v}">${all ? '모두 빼기' : '모두 고르기'}</button>${u && why ? `<span class="sk-meta why">${x.k === 'own' && +x.v === u.ver.v ? '번호만 같고 다른 버전입니다. ' : ''}${why}</span>` : ''}</header>
+        ${shut ? '' : `<div class="body">${g.map(x => { const [label, tone, why, many] = ST[x.k], all = x.ts.every(t => S.targets.has(t)); return `<div class="vg" data-k="${x.key}"><header>${x.v ? `<span class="v">v${x.v}</span>` : ''}${tag(tone, u ? label : many)}<b>${x.ts.length}대</b><button type="button" class="link" data-do="group|${f}|${x.k}|${x.v}">${all ? '모두 빼기' : '모두 고르기'}</button>${u && why ? `<span class="sk-meta why">${x.k === 'own' && +x.v === u.ver.v ? '번호만 같고 다른 버전입니다. ' : ''}${x.k === 'none' && u.kind === 'idp' ? '.idp만으로는 쓸 수 없어 recipe 묶음으로 보내야 합니다' : why}</span>` : ''}</header>
           <div class="chips">${x.ts.map(t => chip(`target|${t}`, S.targets.has(t), `${t}${pinsOn(t).length ? icon('message-square') : ''}`, 'mono', esc(pinsOn(t).map(m => m.text).join(' ')))).join('')}</div></div>`; }).join('') || empty('맞는 장비가 없습니다.')}</div>`}</div>`; }).join('')}</div></section>`;
 }
 const actBar = () => { const us = [...S.sel.values()], n = T().length; return `<div class="dashboard-surface act">${us.length ? `<div class="picked"><b class="sk-body">${unitText(us)}</b>${us.slice(0, 4).map(u => `<span class="pill"><b>${KIND[u.kind].split(' ')[0]}</b><span class="mono">${u.kind === 'idw' ? u.idw : u.name}</span><button type="button" data-do="drop|${idOf(u)}" aria-label="${u.name} 빼기">${icon('x')}</button></span>`).join('')}${us.length > 4 ? `<span class="sk-meta">외 ${us.length - 4}개</span>` : ''}<button type="button" class="link" style="margin:0" data-do="clear">비우기</button></div>`

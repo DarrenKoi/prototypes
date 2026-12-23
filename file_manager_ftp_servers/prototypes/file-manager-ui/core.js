@@ -58,7 +58,7 @@ const WHEN = ['12-22 07:52', '12-22 07:31', '12-22 07:05', '12-22 06:48', '12-22
 const RECIPES = CLASSES.flatMap(cls => {
   const list = Array.from({ length: 34 }, (_, i) => {              // class 하나에 레시피 수십 개
     const layer = LAYERS[cls][i % LAYERS[cls].length], idw = `${layer}_SET`, idp = `${layer}_CD_${['ENG', 'STD', 'MON'][hash(cls + i) % 3]}_${100 + (hash(cls + 'n' + i) % 90) * 10 + i % 10}`;
-    return { cls, idw, idp, mtime: WHEN[i] || `10-${String(30 - (i - 18)).padStart(2, '0')} ${String(8 + i % 10).padStart(2, '0')}:${10 + i}`, tuned: i < 6, fresh: i === 2 };
+    return { cls, idw, idp, mtime: WHEN[i] || `10-${String(30 - (i - 18)).padStart(2, '0')} ${String(8 + i % 10).padStart(2, '0')}:${10 + i}`, tuned: i < 6, fresh: i === 2, raw: i === 4 ? 3 : 0 };   // raw: 튜닝하면서 바뀐 이미지·condition 파일 수. 파라미터만 지웠으면 0
   });
   list.push({ cls, idw: `${LAYERS[cls].at(-1)}_SET`, idp: list[0].idp, mtime: '10-11 09:20' });   // 같은 idp가 다른 idw에도 있는 경우
   return list.map(r => { const files = 44 + hash(r.cls + r.idw + r.idp) % 96; return { ...r, p: `${r.cls}/${r.idw}/${r.idp}`, files, bytes: files * (21000 + hash(r.idp) % 24000) }; });
@@ -69,7 +69,8 @@ const fmtB = b => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6)
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // 레시피 하나의 파일. .idp와 raw 폴더를 묶는다
 const filesOf = r => [`${r.idp}.idp`, ...Array.from({ length: r.files - 1 }, (_, i) => `f${String(i + 1).padStart(3, '0')}${['.jpeg', '.txt', '.vp0', '.img3'][i % 4]}`)].map(name => ({ name }));
-const hasFolder = u => u.kind === 'recipe' || u.kind === 'idp';
+const hasFolder = u => u.kind === 'recipe';                        // raw 폴더까지 가는 것은 묶음뿐. idp는 .idp 파일 하나
+const fileName = u => u.kind === 'idp' ? u.name + '.idp' : u.name;
 
 // ---------- 버전 ----------
 // 버전 하나 = (번호 v, 만든 시각 at). 장비 두 대가 따로 튜닝하면 번호는 같고 at이 다를 수 있다.
@@ -86,12 +87,14 @@ function verOf(t, r) {                                             // null이면
   const h = hash(t + r.p) % 40, lag = tool(t).fab === 'FAB-C' && hash(r.p) % 3 === 0 ? 1 : 0;
   return h === 0 ? null : h < 3 ? { v: v - 1 - lag, at: '10-02 09:00' } : h === 3 ? { v: v + 1, at: '12-18 21:07' } : h === 4 ? { v: v + 2, at: '12-19 11:32' } : { v: v - lag, at: lag ? '10-02 09:00' : at };
 }
+// 대상의 raw 폴더에서 원본과 다른 파일 수. 확인할 때 장비에서 읽는다
+const rawDiff = (t, r) => { const v = verOf(t, r); return !v || sameVer(v, verOf(S.src, r)) ? 0 : (S.src === TUNED_ON ? r.raw || 0 : 0) + (v.at === '10-02 09:00' ? 2 : 0); };
 const sameVer = (a, b) => !!a && !!b && a.v === b.v && a.at === b.at;
 const hasIdw = (t, w) => LIVE.has(`${t}|${w.p}`) || !((NO_CLASS[t] || []).includes(w.cls) || NO_IDW.has(`${t}|${w.key}`));
 // 장비 한 대에 항목 하나를 놓고 본 상태. 원본의 버전과 견준다
 function statusOf(t, u) {
   const live = LIVE.get(`${t}|${u.p}`), src = u.kind !== 'idw' && verOf(S.src, u.r), v = u.kind !== 'idw' && verOf(t, u.r);
-  if (live && (live.st !== 'ok' || u.kind === 'idw' || sameVer(src, v))) return { k: live.st, v: v?.v };
+  if (live && (!['ok', 'part'].includes(live.st) || u.kind === 'idw' || sameVer(src, v))) return { k: live.st, v: v?.v };
   if (DOWN.has(t)) return { k: 'unknown' };
   if (u.kind === 'idw') return { k: hasIdw(t, u) ? 'has' : 'none' };
   return !v ? { k: 'none' } : sameVer(src, v) ? { k: 'same', v: v.v } : { k: v.v >= src.v ? 'own' : 'diff', v: v.v };
@@ -100,6 +103,7 @@ const isThere = (t, u) => u.kind === 'idw' ? hasIdw(t, u) : !!verOf(t, u.r);
 // 이름, 색, 한 줄 설명(고른 것이 하나일 때), 여러 개를 합쳐 볼 때의 이름. 순서는 화면에 놓는 순서
 const ST = {
   ok: ['검증됨', 'ok', '이 앱이 보내고 내용까지 확인했습니다', '모두 검증됨'],
+  part: ['idp 검증됨', 'ok', '.idp만 보내고 확인했습니다. raw 폴더는 대조하지 않았습니다', 'idp만 검증된 것이 있음'],
   bad: ['일부 실패', 'bad', '지난 작업에서 일부만 갔습니다', '일부 실패한 것이 있음'],
   unc: ['불명확', 'warn', '앱이 결과를 모릅니다', '불명확한 것이 있음'],
   diff: ['버전 다름', 'idle', '', '버전 다름'],
@@ -111,7 +115,7 @@ const ST = {
 };
 
 // ---------- 화면 상태 ----------
-const S = { src: TUNED_ON, cls: 'DRAM_1A', sel: new Map(), targets: new Set(), mk: {}, own: {}, skip: new Set(), reading: false, retry: null, view: 'files', openJobs: new Map() };
+const S = { src: TUNED_ON, cls: 'DRAM_1A', sel: new Map(), targets: new Set(), mk: {}, own: {}, raw: {}, skip: new Set(), reading: false, retry: null, view: 'files', openJobs: new Map() };
 const jobs = [];
 const srcTool = () => tool(S.src);
 let readTimer; const read = (ms = 650) => { S.reading = true; clearTimeout(readTimer); readTimer = setTimeout(() => { S.reading = false; render(); }, ms); };
@@ -131,7 +135,7 @@ function start() {                                                 // job 하나
   const P = plan(); if (!P.ready) return;
   const demo = !jobs.some(j => j.demo) && !S.retry;
   const made = [...Map.groupBy(P.pairs, x => x.u.r.cls)].map(([cls, xs]) => addJob(S.src, cls, xs, { demo, retry: S.retry }));
-  S.sel.clear(); S.mk = {}; S.own = {}; S.skip.clear(); S.retry = null;
+  S.sel.clear(); S.mk = {}; S.own = {}; S.raw = {}; S.skip.clear(); S.retry = null;
   tick(false); return made;
 }
 const unfinished = j => j.phase !== 'done';
@@ -140,7 +144,7 @@ const blockers = j => jobs.filter(k => k.id < j.id && unfinished(k) && toolsIn(k
 const waitNo = j => jobs.filter(k => k.id < j.id && k.phase === 'queued').length + 1;
 function finish(j, t) {
   t.st = 'done';
-  t.xs.forEach(x => { const b = t.bad.find(b => b.u.p === x.u.p); if (b || !t.why) LIVE.set(`${t.id}|${x.u.p}`, b ? { st: b.k } : { st: 'ok', ver: x.ver }); });
+  t.xs.forEach(x => { const b = t.bad.find(b => b.u.p === x.u.p); if (b || !t.why) LIVE.set(`${t.id}|${x.u.p}`, b ? { st: b.k } : { st: x.u.kind === 'idp' ? 'part' : 'ok', ver: x.ver }); });
   if (!t.why) LIVE.set(`${t.id}|${j.cls}`, {});
 }
 function tick(draw = true) {
@@ -194,7 +198,7 @@ const ACT = {
   theme() { document.documentElement.classList.toggle('dark'); },
   view(v) { S.view = v; },
   mk(id, v) { S.mk[id] = v === '1'; }, mkAll(ids) { ids.split(',').forEach(t => S.mk[t] = true); },
-  own(id, v) { S.own[id] = v === '1'; }, ownNone(ids) { ids.split(',').forEach(t => S.own[t] = false); },
+  own(id, v) { S.own[id] = v === '1'; }, raw(p, v) { S.raw[p] = v === '1'; }, ownNone(ids) { ids.split(',').forEach(t => S.own[t] = false); },
   over(t, p) { const k = `${t}|${p}`; S.skip.has(k) ? S.skip.delete(k) : S.skip.add(k); },
   overAll(p) { const l = plan().over.filter(o => o.u.p === p), on = l.some(o => !o.on); l.forEach(o => on ? S.skip.delete(o.key) : S.skip.add(o.key)); },
   cancel(id) { jobs.find(j => j.id == id).cancel = true; }, close(id) { jobs.find(j => j.id == id).closed = true; },
@@ -215,7 +219,7 @@ function overBox(l, title, why) {
   const how = l => l[0].u.kind === 'idw' ? `${l.filter(o => o.on).length}대` : `${countBy(l.filter(o => o.on), o => verOf(o.t, o.u.r).v).map(([v, x]) => `v${v} ${x.length}대`).join(', ') || '0대'} → v${verOf(S.src, l[0].u.r).v}`;
   return `<section class="q warn"><header>${icon('triangle-alert')}<h3 class="sk-title">${title} ${on}건${l.length > on ? ` <span class="sk-meta">(뺀 것 ${l.length - on}건)</span>` : ''}</h3></header>
     <p class="sk-meta">${why}쓰기 전에 대상 장비에 <span class="mono">이름_${YMD}</span>로 백업하고, 백업이 확인된 뒤에만 덮어씁니다.</p>
-    ${fold ? `<details class="q-over"><summary>${icon('chevron-right')}<span class="sk-value">${by.length}개를 하나씩 보기</span></summary><div class="q-in">` : ''}${by.map(([p, l]) => `<details class="q-over"><summary>${icon('chevron-right')}<span class="mono sk-value">${l[0].u.name}</span><span class="sk-meta">${how(l)}</span></summary>
+    ${fold ? `<details class="q-over"><summary>${icon('chevron-right')}<span class="sk-value">${by.length}개를 하나씩 보기</span></summary><div class="q-in">` : ''}${by.map(([p, l]) => `<details class="q-over"><summary>${icon('chevron-right')}<span class="mono sk-value">${fileName(l[0].u)}</span><span class="sk-meta">${how(l)}</span></summary>
       <div class="q-tools"><button type="button" class="link" data-do="overAll|${p}">${l.some(o => !o.on) ? '모두 켜기' : '모두 끄기'}</button>${l.map(o => `<label class="mono"><input type="checkbox" data-do="over|${o.t}|${p}" ${o.on ? 'checked' : ''}> ${o.t}</label>`).join('')}</div></details>`).join('')}${fold ? '</div></details>' : ''}</section>`;
 }
 // 사전 점검: 그대로 가도 되는 것은 한 줄로 줄이고, 정해야 할 것만 묻는다
@@ -227,6 +231,9 @@ function askPanel(P) {
     ${P.own.length ? `<section class="q"><header>${icon('circle-help')}<h3 class="sk-title">따로 튜닝된 장비 ${P.own.length}대. 덮어쓸까요?</h3>${P.own.length > 1 ? `<button type="button" class="link" data-do="ownNone|${P.own.map(o => o.t).join(',')}">모두 빼기</button>` : ''}</header>
       <p class="sk-meta">원본에 없는 튜닝이 들어 있습니다. 덮으면 그 장비에는 백업으로만 남습니다.</p>
       ${P.own.map(({ t, us }) => `<div class="q-row"><span class="mono sk-value">${t}</span><label><input type="radio" name="own-${t}" data-do="own|${t}|1" ${S.own[t] === true ? 'checked' : ''}> 덮어쓰기</label><label><input type="radio" name="own-${t}" data-do="own|${t}|0" ${S.own[t] === false ? 'checked' : ''}> 이번에는 빼기</label><span class="q-why">${us.slice(0, 2).map(u => { const a = verOf(t, u.r), b = verOf(S.src, u.r); return `<span class="mono">${u.name}</span> v${a.v}, ${a.at.slice(0, 5)}에 만듦${a.v === b.v ? ' (번호만 같음)' : ''}`; }).join('<br>')}${us.length > 2 ? `<br>외 ${us.length - 2}개` : ''}</span></div>`).join('')}</section>` : ''}
+    ${P.raw.length ? `<section class="q"><header>${icon('circle-help')}<h3 class="sk-title">raw 폴더도 다른 idp ${P.raw.length}개. 함께 보낼까요?</h3></header>
+      <p class="sk-meta">이미지나 condition 파일이 원본과 다릅니다. .idp만 보내면 새 파라미터가 쓰는 파일이 대상에 없을 수 있습니다.</p>
+      ${P.raw.map(({ u, l }) => { const n = l.map(x => x.n), lo = Math.min(...n), hi = Math.max(...n); return `<div class="q-row"><span class="mono sk-value">${u.name}</span><label><input type="radio" name="raw-${u.p}" data-do="raw|${u.p}|1" ${S.raw[u.p] === true ? 'checked' : ''}> 다른 파일도 함께</label><label><input type="radio" name="raw-${u.p}" data-do="raw|${u.p}|0" ${S.raw[u.p] === false ? 'checked' : ''}> .idp만</label><span class="q-why">${l.length}대에서 ${lo === hi ? lo : `${lo}~${hi}`}개 다름</span></div>`; }).join('')}</section>` : ''}
     ${P.missing.length ? `<section class="q"><header>${icon('circle-help')}<h3 class="sk-title">class 폴더가 없는 장비 ${P.missing.length}대. 만들까요?</h3>${P.missing.length > 1 ? `<button type="button" class="link" data-do="mkAll|${P.missing.join(',')}">모두 만들기</button>` : ''}</header>
       ${P.missing.map(t => `<div class="q-row"><span class="mono sk-value">${t}</span><label><input type="radio" name="mk-${t}" data-do="mk|${t}|1" ${S.mk[t] === true ? 'checked' : ''}> 만들고 보내기</label><label><input type="radio" name="mk-${t}" data-do="mk|${t}|0" ${S.mk[t] === false ? 'checked' : ''}> 이번에는 빼기</label></div>`).join('')}</section>` : ''}
     ${overBox(P.over.filter(o => o.u.kind !== 'idw'), '덮어쓰기', '')}
@@ -234,8 +241,8 @@ function askPanel(P) {
     <ul class="notes">
       ${fresh ? `<li>${icon('check')}<span>대상에 없어 새로 만드는 것이 ${fresh}건입니다.</span></li>` : ''}
       ${P.down.length ? `<li class="bad">${icon('circle-x')}<span>연결하지 못해 이번 작업에서 뺀 장비: ${few(P.down)}</span></li>` : ''}
-      ${P.noCls.length ? `<li class="bad">${icon('circle-x')}<span>class 폴더가 없어 idw만, idp만 보내는 것을 뺀 장비: ${few(P.noCls)}. recipe 묶음으로 고르면 폴더부터 만들 수 있습니다.</span></li>` : ''}
-      ${P.noIdw.length ? `<li class="bad">${icon('triangle-alert')}<span>짝이 되는 idw가 대상에 없습니다: ${[...Map.groupBy(P.noIdw, x => x.idw)].map(([w, l]) => `<span class="mono">${w}</span>(${few([...new Set(l.map(x => x.t))])})`).join(', ')}. idp만 보내면 그 장비에서 쓰지 못할 수 있습니다.</span></li>` : ''}
+      ${P.noCls.length ? `<li class="bad">${icon('circle-x')}<span>class 폴더가 없어 idw만 보내는 것을 뺀 장비: ${few(P.noCls)}. recipe 묶음으로 고르면 폴더부터 만들 수 있습니다.</span></li>` : ''}
+      ${P.noRecipe.length ? `<li class="bad">${icon('circle-x')}<span>그 recipe가 없어 idp만 보내는 것을 뺀 장비: ${few(P.noRecipe)}. .idp가 쓰는 이미지와 condition 파일이 대상에 없으므로 recipe 묶음으로 보내야 합니다.</span></li>` : ''}
       ${P.otherFab.length ? `<li>${icon('info')}<span>다른 팹에 같은 이름의 class가 있습니다: ${few(P.otherFab)}. 같은 공정인지 확인하십시오.</span></li>` : ''}
       ${P.model.length ? `<li>${icon('info')}<span>원본(<span class="mono">${srcTool().model}</span>)과 모델이 다릅니다: ${few(P.model)}</span></li>` : ''}
     </ul></div>`;
@@ -262,7 +269,7 @@ function jobCard(j) {                                              // 대상이 
       : `${bar(T, total)}<p class="job-n"><span>처리 <b class="mono">${Math.floor(handled / total * 100)}%</b></span><span>끝난 장비 <b class="mono">${done.length}</b>대</span><span>검증 <b class="mono">${fmtN(T.ok)}</b></span>${T.failed ? `<span>실패 <b class="mono">${fmtN(T.failed)}</b></span>` : ''}${T.unc ? `<span>불명확 <b class="mono">${T.unc}</b></span>` : ''}<span class="sk-meta">전체 <span class="mono">${fmtN(total)}</span>개${backups ? ` · 백업 ${backups}건` : ''}</span></p>`}
     ${open && ['send', 'done'].includes(j.phase) ? `<div class="job-b">
       ${rows.map(t => t.st === 'done' ? `<div class="t-bad" data-k="${t.id}"><div class="t-row"><span class="mono sk-value">${t.id}</span>${t.unc ? tag('warn', '불명확') : t.why ? tag('idle', t.why) : tag('bad', '일부 실패')}<span class="sk-meta">검증 ${fmtN(t.ok)}/${fmtN(t.total)}${t.unc ? ' · 앱이 결과를 모릅니다. 장비에서 직접 확인하십시오.' : ''}</span></div>
-          ${t.bad.map(b => `<div class="t-file"><span class="mono">${b.u.name}${hasFolder(b.u) ? '/' + b.name : ''}</span><span>${b.why}</span></div>`).join('')}</div>`
+          ${t.bad.map(b => `<div class="t-file"><span class="mono">${fileName(b.u)}${hasFolder(b.u) ? '/' + b.name : ''}</span><span>${b.why}</span></div>`).join('')}</div>`
         : `<div class="t-row" data-k="${t.id}"><span class="mono sk-value">${t.id}</span><span class="t-st">${TS[t.st]}</span>${bar(t, t.total)}<span class="mono sk-value">${fmtN(t.ok + t.failed + t.unc)}/${fmtN(t.total)}</span></div>`).join('')}
       ${wait.length ? `<div class="t-clean" data-k="wait">${icon('clock')}<span>차례를 기다림 ${wait.length}대</span>${few(wait.map(t => t.id), 14)}</div>` : ''}
       ${stopped.length ? `<div class="t-clean" data-k="stop">${icon('x')}<span>취소되어 보내지 않음 ${stopped.length}대</span>${few(stopped.map(t => t.id), 14)}</div>` : ''}
