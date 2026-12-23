@@ -196,7 +196,8 @@ Codex 지적에 따라 연결 장애를 "쓰기 전"과 "쓰기 뒤"로 나눴�
 | 원본이 수집 중 바뀜 | 한 번 재수집, 또 바뀌면 job **차단** | file 행이 없는 채로 종료 |
 | 수집 중 취소 | job 차단("취소") | |
 | 스냅샷 손상·유실 | 원본 재수집 | manifest 해시가 같을 때만 이어 감. 다르면 "전송 불가", 남은 `pending`은 `failed` |
-| 프로세스 재기동 | `in_progress` → 대조 | 대상 해시 일치 `verified`, 다르거나 없음 `pending`, 읽지 못함 `uncertain` |
+| 프로세스 재기동, 끊긴 `in_progress` | 대조 | 대상 해시 일치 `verified`, 다르거나 없음 `pending`, 읽지 못함 `uncertain` |
+| 프로세스 재기동, 전부터 `uncertain` | 대조 | 대상 해시 일치 `verified`, 다르거나 없음 `failed`, 읽지 못함 `uncertain`(03의 D4) |
 | 전송 중 취소 | 진행 중 파일은 put·검증까지 | 남은 `pending`은 `failed`("취소") |
 
 재기동 대조는 방금 끊긴 `in_progress`뿐 아니라 닫히지 않은 job의 **기존 `uncertain`도 다시

@@ -3,7 +3,7 @@
   "diagram_type": "lifecycle",
   "meta": {
     "title": "파일 한 개의 상태와 장애 복구",
-    "output": "file_manager_ftp_servers/diagrams/file-recovery.html",
+    "output": "docs/architecture/diagrams/file-recovery.html",
     "quality_profile": "showcase",
     "locale": "ko"
   },
@@ -122,7 +122,14 @@
       "id": "redo",
       "from": "reconcile",
       "to": "pending",
-      "label": "다르거나 없음"
+      "label": "끊긴 것: 다르거나 없음"
+    },
+    {
+      "id": "stale",
+      "from": "reconcile",
+      "to": "failed",
+      "label": "전부터 uncertain: 다르거나 없음",
+      "variant": "security"
     },
     {
       "id": "unreadable",
@@ -173,7 +180,7 @@
       "items": [
         "uncertain은 성공도 실패도 아님",
         "출처를 모르는 임시 파일은 지우지 않음",
-        "대조가 가능해지면 다시 판정"
+        "다음 부팅에 대상을 읽어 다시 판정하되, 다시 쓰지는 않음"
       ]
     },
     {
@@ -182,6 +189,7 @@
       "items": [
         "연결이 끊기면 재연결해 같은 파일부터. 한도를 넘으면 쓰기 전은 failed, 쓰기 뒤는 uncertain",
         "같은 job 안에서 자동 재전송하지 않음",
+        "재기동 뒤 pending으로 돌아가는 것은 그때 끊긴 in_progress뿐",
         "실패·불명확 장비만 골라 새 job",
         "새 job은 원본을 다시 수집"
       ]

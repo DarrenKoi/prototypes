@@ -276,6 +276,8 @@ MI 엔지니어는 매일 20~30개의 Hitachi CD-SEM 레시피를 새로 만들�
 ### 재기동 대조 복구 (확정)
 
 - 기동 시 `in_progress`를 전부 `uncertain`으로 봅니다.
+> 2026-12-24: 전부터 `uncertain`이던 file이 대상과 다르거나 대상에 없으면 `pending`이 아니라 `failed`입니다(user-confirmed, 03의 D4).
+
 - 그 file과 기존 `uncertain` file마다 대상을 읽어 manifest의 해시와 같으면 `verified`,
   다르거나 없으면 `pending`으로 되돌립니다. 대상을 읽지 못하면 `uncertain` 그대로입니다.
 - 출처를 모르는 임시 파일을 일괄 삭제하지 않습니다.
