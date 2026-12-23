@@ -138,10 +138,11 @@ job의 결과와 버전 확인이 둘 다 있으면 **나중 것**을 보여 줍
 | idp | 고른 idw의 `idp` |
 | recipe | `name`. 같은 이름이 둘 이상이면 그 줄에만 idw를 작게 적음 |
 
-- **버전, 크기, 수정 시각, 다른 장비의 수를 넣지 않습니다**(user-confirmed 2026-12-23). 이 목록을 만들면서 파일을 열지 않습니다.
+- **버전, 크기, 수정 시각, 다른 장비의 수를 넣지 않습니다**(user-confirmed 2026-12-23). recipe마다 파일을 열지 않습니다. class의 색인인
+  `data.rec`은 class마다 한 번 읽습니다(아래).
 - **`name`은 엔지니어가 아는 recipe 이름입니다.** recipe 이름과 idp 이름은 같은 것이 아닙니다
-  ([구조 기록](../datatables/hitachi/recipe-structure.md) 2절). class의 색인을 한 번 읽어 이름을 다 얻을 수 있으면 그 이름을,
-  아니면 idp 이름을 넣습니다. recipe마다 `locate_recipe`를 부르지 않습니다.
+  ([구조 기록](../datatables/hitachi/recipe-structure.md) 2절). class의 색인 `data.rec`(`data2.rec`, `data3.rec` 포함)을 class마다
+  한 번 받아 recipe 이름과 idw·idp를 얻습니다(사용자, 2026-12-24). 색인을 읽지 못하면 idp 이름을 넣습니다. recipe마다 `locate_recipe`를 부르지 않습니다.
 - 장비에 닿지 않으면 502와 사유입니다. 빈 목록으로 돌려주지 않습니다.
 
 ### 3.3 이름 붙여 넣기

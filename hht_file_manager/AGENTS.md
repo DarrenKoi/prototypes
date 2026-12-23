@@ -32,6 +32,7 @@ office agent는 이 파일을 읽지 않습니다. office agent의 입구는
 | `docs/architecture/` | 구조와 기술 설계, `diagrams/`, 옛 repo에서 가져온 것 |
 | `docs/spec/` | 행동 규칙(spec), 그 출처인 handoff, 티켓 |
 | `docs/modern-ui/` | 앱 화면 시안, modern 모드와 레시피 색인 |
+| `docs/param-cleanup/` | 삭제 명단을 앱이 처리하는 기능의 지도(`map.md`)와 결정 티켓(`tickets/`). wayfinder의 트래커이고, 이슈 대신 이 파일들을 씀 |
 | `docs/deployment/` | 운영 메모, `wsgi.ini`, `env.example` |
 | `docs/datatables/` | 사무실 DB·장비에 대해 확인한 사실 |
 | `docs/letters/` | office agent의 입구(`office-start-here.md`), office agent에게 보내는 질문지(`to-office-<YYMMDD>-<주제>.md`), office의 요청 기록(`from-office-<YYMMDD>-<n>.md`) |

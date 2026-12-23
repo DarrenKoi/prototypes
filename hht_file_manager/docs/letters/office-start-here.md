@@ -30,7 +30,7 @@
 | [`docs/architecture/diagrams/`](../architecture/diagrams/) | 데이터 파이프라인과 흐름을 그림으로 볼 때. `data-pipeline.svg`(바이트와 상태가 가는 길), `data-flow.svg`(단계별 흐름), `file-recovery.svg`(파일 상태와 복구), `system-architecture.svg`(전체). 같은 이름의 `.html`은 브라우저로 엽니다 |
 | [`docs/architecture/06-external-copy-checklist.md`](../architecture/06-external-copy-checklist.md) | 장비에 쓰는 기능을 열기 전에. 닫혀야 할 관문(1절)과 위험마다 무엇이 막는지의 표입니다 |
 | [`docs/modern-ui/05-modern-ui.md`](../modern-ui/05-modern-ui.md) | 레시피 색인(어느 장비에 어느 version이 있는지)을 다룰 때. 이 문서의 화면 시안은 보관한 것이라 구현하지 않습니다 |
-| [`docs/modern-ui/07-file-manager-ui.md`](../modern-ui/07-file-manager-ui.md)와 [`prototypes/file-manager-ui/1-two-pane.html`](../../prototypes/file-manager-ui/1-two-pane.html) | 앱 전체의 화면을 만들 때. 사용자가 정한 화면입니다. 브라우저로 엽니다. `prototypes/archive/`는 고르지 않은 시안이라 읽지 않아도 됩니다 |
+| [`docs/modern-ui/07-file-manager-ui.md`](../modern-ui/07-file-manager-ui.md)와 [`prototypes/file-manager-ui/1-two-pane.html`](../../prototypes/file-manager-ui/1-two-pane.html) | 앱 전체의 화면을 만들 때. 사용자가 정한 화면입니다. 브라우저로 엽니다. 단, 수정 탭의 "명단 붙여 넣기"(`param-list.js`)는 아직 설계하는 중이라 구현하지 않습니다. `prototypes/archive/`는 고르지 않은 시안이라 읽지 않아도 됩니다 |
 | [`docs/modern-ui/09-screen-data.md`](../modern-ui/09-screen-data.md) | **화면에 줄 데이터를 준비할 때.** 화면마다 무엇을 언제 어디서 읽고 어떤 모양으로 돌려주는지, 저장할 곳, 준비하는 순서가 있습니다. 필드 이름은 바꿔도 되고 담는 정보가 약속입니다. 채팅에 이미지를 붙여 넣는 기능의 요청은 9.2절입니다 |
 | [`docs/spec/spec.md`](../spec/spec.md) | 기능 하나를 구현할 때 그 절. 행동 규칙의 원본입니다 |
 | [`docs/spec/tickets/`](../spec/tickets/00-index.md) | **작업 순서를 잡을 때.** 2026-12-24에 지금 설계에 맞춰 다시 썼고 15~20이 늘었습니다. 체크는 모두 비웠으니 이미 만든 것은 목록과 견줘 보고, 진행 표시는 `hitachi_cdsem_terminal`에 둡니다 |
