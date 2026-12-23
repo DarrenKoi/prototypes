@@ -223,15 +223,12 @@ input[type=checkbox], input[type=radio] { accent-color: var(--sk-ink); width: 15
 .proto { display: flex; gap: 12px; align-items: center; justify-content: center; padding: 5px 16px; background: var(--sk-field); color: var(--sk-field-ink); font-size: 12px; }
 .proto nav { display: flex; gap: 2px; } .proto a { padding: 2px 10px; border-radius: var(--sk-r-sidebar); text-decoration: none; }
 .proto a[aria-current] { background: var(--sk-field-ink); color: var(--sk-field); font-weight: 600; } .proto > span { opacity: .75; }
-.top { position: sticky; top: 0; z-index: 5; height: 56px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; background: var(--sk-nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--sk-nav-border); }
+.top { position: sticky; top: 0; z-index: 5; height: 56px; padding: 0 32px; display: flex; align-items: center; gap: 20px; background: var(--sk-nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--sk-nav-border); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; text-decoration: none; }
 .brand svg { width: 30px; height: 30px; } .l0 { fill: none; stroke: var(--sk-ink); stroke-width: 1.6; } .l1 { stroke: var(--sk-ink); stroke-width: 3.2; } .l2 { stroke: var(--sk-accent); stroke-width: 3.2; }
-.top-r { display: flex; gap: 4px; } .avatar { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--sk-r-sidebar); background: var(--sk-ink); color: var(--sk-ink-fg); font-size: 11px; font-weight: 600; }
+.top h1 { white-space: nowrap; } .top nav { display: flex; gap: 4px; overflow-x: auto; } .top nav .sk-nav-pill { padding: 6px 14px; flex: none; }
+.top-r { display: flex; gap: 4px; margin-left: auto; flex: none; } .avatar { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--sk-r-sidebar); background: var(--sk-ink); color: var(--sk-ink-fg); font-size: 11px; font-weight: 600; }
 .only-dark, .dark .only-light { display: none; } .dark .only-dark { display: block; }
-.meta-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 16px; }
-.meta-bar .sk-page-title { font-size: 24px; } .meta-bar nav { display: flex; gap: 4px; } .vr { width: 1px; height: 24px; background: var(--sk-border); }
-.meta-bar .sk-nav-pill { padding: 7px 14px; }
-.meta-r { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--sk-ink-muted); }
 
 /* 상태. 글자는 잉크색으로 두고 바탕과 테두리로 구분합니다 */
 .sk-status { color: var(--sk-ink); white-space: nowrap; }
@@ -271,4 +268,4 @@ label { cursor: pointer; } .q-row label, .q-tools label, .opt { display: inline-
 .t-bad .t-row { grid-template-columns: 60px auto 1fr; } .t-file { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: space-between; font-size: 12px; padding: 5px 0 5px 72px; border-top: 1px dashed var(--sk-border); } .t-file .mono { overflow-wrap: anywhere; }
 .t-clean { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 8px 0; font-size: 12px; } .t-clean .ic { color: var(--sk-ink-muted); } .t-clean.good .ic { color: var(--sk-ok); }
 .card-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; } .card-h .sk-heading { font-size: 16px; } .card-h > .end { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-@media (max-width: 1023px) { .sk-page { padding: 16px; } .picker { grid-template-columns: 1fr; } .top { padding: 0 16px; } .tally { grid-template-columns: 1fr 1fr; } .meta-r { margin-left: 0; } }
+@media (max-width: 1023px) { .sk-page { padding: 16px; } .picker { grid-template-columns: 1fr; } .top { padding: 0 16px; } .tally { grid-template-columns: 1fr 1fr; } .top h1 { display: none; } }

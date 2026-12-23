@@ -32,6 +32,7 @@ const ICONS = {
   "bookmark": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z'/>",
   "bookmark-plus": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M12 7v6m3-3H9m8-7a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z'/>",
   "trash-2": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/>",
+  "download": "<g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'><path d='M12 15V3m9 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><path d='m7 10l5 5l5-5'/></g>",
   "unplug": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m19 5l3-3M2 22l3-3m1.3 1.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6l-2.3 2.3a2.4 2.4 0 0 0 0 3.4Zm1.2-6.8L10 11m.5 5.5L13 14m-1-8l6 6l2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z'/>",
   "message-square": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z'/>",
   "pin": "<path fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4a1 1 0 0 1 1 1z'/>",
@@ -41,17 +42,17 @@ const ICONS = {
 const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 // ---------- 지어낸 데이터 ----------
-const YMD = '261222', TODAY = '12-22', INDEX_AT = '15:00';          // 대상의 버전은 1시간마다 도는 색인에서 온다
+const YMD = '261222', TODAY = '12-22';
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; };
 const TOOLS = [['FAB-A', 'ACD', 42], ['FAB-B', 'BCD', 28], ['FAB-C', 'CCD', 16]].flatMap(([fab, pre, n]) =>
   Array.from({ length: n }, (_, i) => ({ id: pre + String(i + 1).padStart(2, '0'), fab, model: (i + 1) % 4 ? 'CG6300' : 'CG7300' })));
 const FABS = [...new Set(TOOLS.map(t => t.fab))], MODELS = ['CG6300', 'CG7300'];
 const tool = id => TOOLS.find(t => t.id === id);
-const DOWN = new Set(['ACD27', 'BCD07']);                          // 색인도 버전을 읽지 못했고, 확인할 때도 연결되지 않는 장비
+const DOWN = new Set(['ACD27', 'BCD07']);                          // 연결되지 않는 장비
 const NO_CLASS = { ACD11: ['DRAM_1A', 'NAND_V8'], BCD05: ['DRAM_1A', 'DRAM_1B'] };
 const NO_IDW = new Set(['ACD05|DRAM_1A/M1_SET', 'BCD06|DRAM_1A/GATE_SET', 'BCD06|DRAM_1A/M1_SET', 'CCD02|DRAM_1A/GATE_SET']);   // 대상에 .idw가 없는 경우
 const LAYERS = { DRAM_1A: ['GATE', 'ACT', 'BLC', 'M1'], DRAM_1B: ['GATE', 'SNC', 'M1'], NAND_V8: ['CHN', 'SLT', 'M1'], DRAM_1C: ['GATE', 'ACT', 'SNC', 'M1', 'M2'], NAND_V9: ['CHN', 'SLT', 'STC'], LOGIC_A: ['FIN', 'GATE', 'M0', 'M1'], MONITOR: ['REF', 'PITCH'],
-  DRAM_1Z: ['GATE', 'M1'], DRAM_1Y: ['GATE', 'M1'], NAND_V7: ['CHN', 'M1'], NAND_V6: ['CHN', 'M1'], LOGIC_B: ['FIN', 'M0'], LOGIC_C: ['FIN', 'M0'], QUAL: ['REF', 'GATE'] };
+  DRAM_1Z: ['GATE', 'M1'], DRAM_1Y: ['GATE', 'M1'], NAND_V7: ['CHN', 'M1'], NAND_V6: ['CHN', 'M1'], LOGIC_B: ['FIN', 'M0'], LOGIC_C_EUV_DEV: ['FIN', 'M0'], QA: ['REF', 'GATE'] };
 const CLASSES = Object.keys(LAYERS);
 const WHEN = ['12-22 07:52', '12-22 07:31', '12-22 07:05', '12-22 06:48', '12-22 06:20', '12-21 17:40', '12-04 15:12', '12-03 13:55', '12-02 10:08',
   '12-01 16:30', '11-30 14:21', '11-28 11:02', '11-27 09:45', '11-25 15:33', '11-22 10:10', '11-19 13:27', '11-14 16:48', '11-08 09:12'];
@@ -75,6 +76,8 @@ const fileName = u => u.kind === 'idp' ? u.name + '.idp' : u.name;
 // ---------- 버전 ----------
 // 버전 하나 = (번호 v, 만든 시각 at). 장비 두 대가 따로 튜닝하면 번호는 같고 at이 다를 수 있다.
 // 튜닝은 원본 장비에서 하므로 그 장비만 버전이 다른 것이 정상이다.
+const SEEN = new Map();                                            // 단추를 눌러 장비에서 읽은 것. '원본|장비|경로' → 읽은 시각. 읽지 않은 버전은 화면에 내지 않는다
+const seen = (t, u) => SEEN.get(`${S.src}|${t}|${u.p}`);
 const LIVE = new Map();                                            // 이 앱이 보낸 결과. '장비|경로' → { st: ok | bad | unc, ver }
 const TUNED_ON = 'ACD03';
 const noClass = (t, cls) => (NO_CLASS[t] || []).includes(cls) && !LIVE.has(`${t}|${cls}`);
@@ -95,6 +98,7 @@ const hasIdw = (t, w) => LIVE.has(`${t}|${w.p}`) || !((NO_CLASS[t] || []).includ
 function statusOf(t, u) {
   const live = LIVE.get(`${t}|${u.p}`), src = u.kind !== 'idw' && verOf(S.src, u.r), v = u.kind !== 'idw' && verOf(t, u.r);
   if (live && (!['ok', 'part'].includes(live.st) || u.kind === 'idw' || sameVer(src, v))) return { k: live.st, v: v?.v };
+  if (!seen(t, u)) return { k: 'ask' };
   if (DOWN.has(t)) return { k: 'unknown' };
   if (u.kind === 'idw') return { k: hasIdw(t, u) ? 'has' : 'none' };
   return !v ? { k: 'none' } : sameVer(src, v) ? { k: 'same', v: v.v } : { k: v.v >= src.v ? 'own' : 'diff', v: v.v };
@@ -111,7 +115,8 @@ const ST = {
   none: ['없음', 'none', '새로 만듭니다', '없는 것이 있음'],
   own: ['따로 튜닝됨', 'warn', '덮으면 그 장비의 튜닝이 사라집니다', '따로 튜닝된 것이 있음'],
   same: ['버전 같음', 'idle', '이미 원본과 같은 버전입니다', '모두 버전 같음'],
-  unknown: ['확인 불가', 'none', '색인이 버전을 읽지 못한 장비입니다', '확인 불가']
+  ask: ['확인 전', 'none', '', '확인 전'],
+  unknown: ['확인 불가', 'none', '장비에 연결하지 못했습니다', '확인 불가']
 };
 
 // ---------- 화면 상태 ----------
@@ -264,7 +269,7 @@ function jobCard(j) {                                              // 대상이 
     <header><button type="button" class="link job-t" aria-expanded="${open}" data-do="openJob|${j.id}">${icon(open ? 'chevron-down' : 'chevron-right')}<span class="mono">#${j.id}</span></button>
       ${tag(k, label)}<span class="sk-value"><span class="mono">${j.src}</span> ${icon('arrow-right')} ${j.targets.length}대</span><span class="sk-value mono">${j.cls}</span><span class="sk-value">${unitText(j.units)}</span>
       <span class="sk-meta">${j.at} · ${j.by}${j.retry ? ` · #${j.retry}에서 다시 보냄` : ''}</span>
-      <span class="job-a">${needsMe(j) ? btn('실패한 대상만 다시', `retry|${j.id}`, { ic: 'rotate-ccw' }) : ''}${mine && unfinished(j) ? btn('취소', `cancel|${j.id}`, { dis: j.cancel, title: '지금 올리는 파일까지만 끝내고 멈춥니다' }) : ''}${mine && !unfinished(j) ? btn('인폼 남기기', `note|${j.id}`, { ic: 'message-square' }) : ''}${mine && !unfinished(j) ? btn('닫기', `close|${j.id}`) : ''}</span></header>
+      <span class="job-a">${needsMe(j) ? btn('실패한 대상만 다시', `retry|${j.id}`, { ic: 'rotate-ccw' }) : ''}${mine && unfinished(j) ? btn('취소', `cancel|${j.id}`, { dis: j.cancel, title: '지금 올리는 파일까지만 끝내고 멈춥니다' }) : ''}${mine && !unfinished(j) ? btn('인폼 남기기', `note|${j.id}`, { ic: 'message-square' }) : ''}${mine && !unfinished(j) && !j.closed ? btn('닫기', `close|${j.id}`) : ''}</span></header>
     ${j.phase === 'collect' ? `<p class="sk-meta">원본에서 ${fmtN(j.got)}/${fmtN(j.unique)}개를 받았습니다. 다 받은 뒤 대상에 쓰기 시작합니다.</p>` : j.phase === 'queued' ? `<p class="sk-meta">${bl.length ? `앞선 작업(${bl.map(b => `#${b.id}`).join(', ')})이 같은 장비를 쓰고 있어 기다립니다.` : '곧 시작합니다.'}</p>`
       : `${bar(T, total)}<p class="job-n"><span>처리 <b class="mono">${Math.floor(handled / total * 100)}%</b></span><span>끝난 장비 <b class="mono">${done.length}</b>대</span><span>검증 <b class="mono">${fmtN(T.ok)}</b></span>${T.failed ? `<span>실패 <b class="mono">${fmtN(T.failed)}</b></span>` : ''}${T.unc ? `<span>불명확 <b class="mono">${T.unc}</b></span>` : ''}<span class="sk-meta">전체 <span class="mono">${fmtN(total)}</span>개${backups ? ` · 백업 ${backups}건` : ''}</span></p>`}
     ${open && ['send', 'done'].includes(j.phase) ? `<div class="job-b">
@@ -278,11 +283,10 @@ function jobCard(j) {                                              // 대상이 
 }
 const jobList = l => l.length ? l.map(j => jobCard(j)).join('') : empty('작업이 없습니다.');
 const visibleJobs = () => jobs.filter(j => !j.closed);
-const shell = body => `<div class="proto">시안 <span>지어낸 데이터이며 장비에 닿지 않습니다</span></div>
-  <header class="top"><a class="brand" href="#" title="SKEWNONO로 돌아가기"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".8" y=".8" width="30.4" height="30.4" rx="4.5" class="l0"/><line x1="9" y1="24" x2="18" y2="8" class="l1"/><line x1="16" y1="24" x2="25" y2="8" class="l2"/></svg>SKEWNONO</a>
+const shell = (nav, body) => `<div class="proto">시안 <span>지어낸 데이터이며 장비에 닿지 않습니다</span></div>
+  <header class="top"><a class="brand" href="#" title="SKEWNONO로 돌아가기"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".8" y=".8" width="30.4" height="30.4" rx="4.5" class="l0"/><line x1="9" y1="24" x2="18" y2="8" class="l1"/><line x1="16" y1="24" x2="25" y2="8" class="l2"/></svg>SKEWNONO</a><h1 class="sk-title">HITACHI CD-SEM FILE MANAGER</h1><nav aria-label="기능">${nav}</nav>
     <span class="top-r"><button type="button" class="sk-btn ghost" data-do="theme" aria-label="밝은 화면과 어두운 화면 바꾸기">${icon('moon', 'only-light')}${icon('sun', 'only-dark')}</button><span class="sk-btn ghost"><span class="avatar">MI</span>계정</span></span></header>
   <main class="sk-page">${body}</main>`;
-const metaBar = (pills, right) => `<section class="dashboard-surface meta-bar"><span class="sk-eyebrow">Hitachi CD-SEM · FTP</span><h1 class="sk-page-title">레시피 파일 관리</h1><i class="vr"></i><nav>${pills}</nav><span class="meta-r">${right}</span></section>`;
 const viewPill = (v, label) => `<button type="button" class="sk-nav-pill" aria-pressed="${S.view === v}" data-do="view|${v}">${label}</button>`;
 
 // ---------- 그리기: 바뀐 곳만 고쳐 초점, 스크롤, 누르던 단추를 지킨다 ----------
