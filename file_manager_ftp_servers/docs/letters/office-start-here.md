@@ -37,7 +37,8 @@
 | [`docs/architecture/old-repo-carryover.md`](../architecture/old-repo-carryover.md) | SKEWNONO에서 복사해 올 것, `ftp_handler`의 `put`·`mkdir` 동작이 필요할 때 |
 | [`docs/deployment/ops-261027.md`](../deployment/ops-261027.md) | `wsgi.ini`나 메모리 상한을 건드릴 때 |
 | [`docs/letters/`](./)의 `to-office-*.md` | home이 보낸 질문지에 답할 때, 장비 FTP를 실측할 때(스크립트는 [`to-office-261018-recipe-copy.md`](to-office-261018-recipe-copy.md)) |
-| [`docs/datatables/hitachi/`](../datatables/hitachi/) | `sem_list` 컬럼, FTP root, IDP 파서 출력이 필요할 때 |
+| [`docs/datatables/hitachi/recipe-structure.md`](../datatables/hitachi/recipe-structure.md) | 버전 읽기, 파라미터 삭제, AMP 수정을 만들기 전에. idp·idw·recipe·raw 폴더의 구조와 함정을 모은 기록입니다. 실제 파일과 다르면 파일이 맞고, `REQ`로 알려 줍니다 |
+| [`docs/datatables/hitachi/`](../datatables/hitachi/)의 나머지 | `sem_list` 컬럼, FTP root가 필요할 때. `recipe_idp.txt`는 옛 사본입니다 |
 
 문서끼리 어긋나면 03 → spec → 나머지 순으로 따릅니다. 사무실에서 실측한 사실은 어느 문서의
 가정보다 앞섭니다.

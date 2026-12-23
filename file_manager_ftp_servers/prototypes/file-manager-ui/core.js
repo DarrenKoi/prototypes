@@ -131,6 +131,7 @@ let seq = 11, minute = 12;
 const clock = () => `08:${String(minute++).padStart(2, '0')}`;
 const PARALLEL = 4;                                                // D7
 function addJob(src, cls, pairs, o = {}) {
+  pairs.forEach(x => { if (x.u.kind !== 'idw') x.was = verOf(x.t, x.u.r); });   // 덮기 전 버전. 히스토리가 쓴다
   const j = { id: seq++, by: '나', at: clock(), src, cls, phase: 'queued', got: 0, cancel: false, ...o };
   j.units = [...new Map(pairs.map(x => [x.u.p, x.u])).values()]; j.unique = sum(j.units, u => u.files);
   j.targets = [...Map.groupBy(pairs, x => x.t)].map(([id, xs]) => ({ id, xs, total: sum(xs, x => x.u.files), ok: 0, failed: 0, unc: 0, st: 'wait', tick: 0, bad: [] }));
@@ -233,9 +234,9 @@ function askPanel(P) {
   const fresh = P.pairs.filter(x => !x.over).length;
   return `<div class="ask">
     <div class="tally"><div><b>${P.tools}</b><span>대상 장비</span></div><div><b>${P.units.length}</b><span>고른 것</span></div><div><b>${fmtN(P.files)}</b><span>보낼 파일</span></div><div><b>${fmtB(P.bytes)}</b><span>총 크기</span></div></div>
-    ${P.own.length ? `<section class="q"><header>${icon('circle-help')}<h3 class="sk-title">따로 튜닝된 장비 ${P.own.length}대. 덮어쓸까요?</h3>${P.own.length > 1 ? `<button type="button" class="link" data-do="ownNone|${P.own.map(o => o.t).join(',')}">모두 빼기</button>` : ''}</header>
+    ${P.own.length ? `<section class="q"><header>${icon('circle-help')}<h3 class="sk-title">따로 튜닝된 recipe가 있는 장비 ${P.own.length}대. 덮어쓸까요?</h3>${P.own.length > 1 ? `<button type="button" class="link" data-do="ownNone|${P.own.map(o => o.t).join(',')}">모두 덮지 않기</button>` : ''}</header>
       <p class="sk-meta">원본에 없는 튜닝이 들어 있습니다. 덮으면 그 장비에는 백업으로만 남습니다.</p>
-      ${P.own.map(({ t, us }) => `<div class="q-row"><span class="mono sk-value">${t}</span><label><input type="radio" name="own-${t}" data-do="own|${t}|1" ${S.own[t] === true ? 'checked' : ''}> 덮어쓰기</label><label><input type="radio" name="own-${t}" data-do="own|${t}|0" ${S.own[t] === false ? 'checked' : ''}> 이번에는 빼기</label><span class="q-why">${us.slice(0, 2).map(u => { const a = verOf(t, u.r), b = verOf(S.src, u.r); return `<span class="mono">${u.name}</span> v${a.v}, ${a.at.slice(0, 5)}에 만듦${a.v === b.v ? ' (번호만 같음)' : ''}`; }).join('<br>')}${us.length > 2 ? `<br>외 ${us.length - 2}개` : ''}</span></div>`).join('')}</section>` : ''}
+      ${P.own.map(({ t, us }) => `<div class="q-row"><span class="mono sk-value">${t}</span><label><input type="radio" name="own-${t}" data-do="own|${t}|1" ${S.own[t] === true ? 'checked' : ''}> 덮어쓰기</label><label><input type="radio" name="own-${t}" data-do="own|${t}|0" ${S.own[t] === false ? 'checked' : ''}> 덮지 않기</label>${S.own[t] === false && P.pairs.some(x => x.t === t) ? '<span class="sk-meta">나머지는 보냄</span>' : ''}<span class="q-why">${us.slice(0, 2).map(u => { const a = verOf(t, u.r), b = verOf(S.src, u.r); return `<span class="mono">${u.name}</span> v${a.v}, ${a.at.slice(0, 5)}에 만듦${a.v === b.v ? ' (번호만 같음)' : ''}`; }).join('<br>')}${us.length > 2 ? `<br>외 ${us.length - 2}개` : ''}</span></div>`).join('')}</section>` : ''}
     ${P.raw.length ? `<section class="q"><header>${icon('circle-help')}<h3 class="sk-title">raw 폴더도 다른 idp ${P.raw.length}개. 함께 보낼까요?</h3></header>
       <p class="sk-meta">이미지나 condition 파일이 원본과 다릅니다. .idp만 보내면 새 파라미터가 쓰는 파일이 대상에 없을 수 있습니다.</p>
       ${P.raw.map(({ u, l }) => { const n = l.map(x => x.n), lo = Math.min(...n), hi = Math.max(...n); return `<div class="q-row"><span class="mono sk-value">${u.name}</span><label><input type="radio" name="raw-${u.p}" data-do="raw|${u.p}|1" ${S.raw[u.p] === true ? 'checked' : ''}> 다른 파일도 함께</label><label><input type="radio" name="raw-${u.p}" data-do="raw|${u.p}|0" ${S.raw[u.p] === false ? 'checked' : ''}> .idp만</label><span class="q-why">${l.length}대에서 ${lo === hi ? lo : `${lo}~${hi}`}개 다름</span></div>`; }).join('')}</section>` : ''}
@@ -267,9 +268,9 @@ function jobCard(j) {                                              // 대상이 
   const backups = sum(j.targets, t => ['send', 'done'].includes(t.st) && t.why !== '취소' ? t.xs.filter(x => x.over).length : 0);
   return `<article class="job" data-k="job${j.id}">
     <header><button type="button" class="link job-t" aria-expanded="${open}" data-do="openJob|${j.id}">${icon(open ? 'chevron-down' : 'chevron-right')}<span class="mono">#${j.id}</span></button>
-      ${tag(k, label)}<span class="sk-value"><span class="mono">${j.src}</span> ${icon('arrow-right')} ${j.targets.length}대</span><span class="sk-value mono">${j.cls}</span><span class="sk-value">${unitText(j.units)}</span>
+      ${tag(k, label)}<span class="sk-value"><span class="mono">${j.src}</span> ${j.edit ? '' : `${icon('arrow-right')} ${j.targets.length}대`}</span><span class="sk-value mono">${j.edit ? j.edit.name : j.cls}</span><span class="sk-value">${j.edit ? `파라미터 ${j.edit.rows.length}개 지움` : unitText(j.units)}</span>
       <span class="sk-meta">${j.at} · ${j.by}${j.retry ? ` · #${j.retry}에서 다시 보냄` : ''}</span>
-      <span class="job-a">${needsMe(j) ? btn('실패한 대상만 다시', `retry|${j.id}`, { ic: 'rotate-ccw' }) : ''}${mine && unfinished(j) ? btn('취소', `cancel|${j.id}`, { dis: j.cancel, title: '지금 올리는 파일까지만 끝내고 멈춥니다' }) : ''}${mine && !unfinished(j) ? btn('인폼 남기기', `note|${j.id}`, { ic: 'message-square' }) : ''}${mine && !unfinished(j) && !j.closed ? btn('닫기', `close|${j.id}`) : ''}</span></header>
+      <span class="job-a">${needsMe(j) ? btn('실패한 대상만 다시', `retry|${j.id}`, { ic: 'rotate-ccw' }) : ''}${mine && unfinished(j) ? btn('취소', `cancel|${j.id}`, { dis: j.cancel, title: '지금 올리는 파일까지만 끝내고 멈춥니다' }) : ''}${j.edit && j.phase === 'done' ? btn('다른 장비에 복사', `spread|${j.id}`, { ic: 'arrow-right' }) : ''}${mine && !unfinished(j) ? btn('인폼 남기기', `note|${j.id}`, { ic: 'message-square' }) : ''}${mine && !unfinished(j) && !j.closed ? btn('닫기', `close|${j.id}`) : ''}</span></header>
     ${j.phase === 'collect' ? `<p class="sk-meta">원본에서 ${fmtN(j.got)}/${fmtN(j.unique)}개를 받았습니다. 다 받은 뒤 대상에 쓰기 시작합니다.</p>` : j.phase === 'queued' ? `<p class="sk-meta">${bl.length ? `앞선 작업(${bl.map(b => `#${b.id}`).join(', ')})이 같은 장비를 쓰고 있어 기다립니다.` : '곧 시작합니다.'}</p>`
       : `${bar(T, total)}<p class="job-n"><span>처리 <b class="mono">${Math.floor(handled / total * 100)}%</b></span><span>끝난 장비 <b class="mono">${done.length}</b>대</span><span>검증 <b class="mono">${fmtN(T.ok)}</b></span>${T.failed ? `<span>실패 <b class="mono">${fmtN(T.failed)}</b></span>` : ''}${T.unc ? `<span>불명확 <b class="mono">${T.unc}</b></span>` : ''}<span class="sk-meta">전체 <span class="mono">${fmtN(total)}</span>개${backups ? ` · 백업 ${backups}건` : ''}</span></p>`}
     ${open && ['send', 'done'].includes(j.phase) ? `<div class="job-b">
@@ -283,7 +284,7 @@ function jobCard(j) {                                              // 대상이 
 }
 const jobList = l => l.length ? l.map(j => jobCard(j)).join('') : empty('작업이 없습니다.');
 const visibleJobs = () => jobs.filter(j => !j.closed);
-const shell = (nav, body) => `<div class="proto">시안 <span>지어낸 데이터이며 장비에 닿지 않습니다</span></div>
+const shell = (nav, body, alt = '') => `<div class="proto">시안 <span>지어낸 데이터이며 장비에 닿지 않습니다</span>${alt}</div>
   <header class="top"><a class="brand" href="#" title="SKEWNONO로 돌아가기"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".8" y=".8" width="30.4" height="30.4" rx="4.5" class="l0"/><line x1="9" y1="24" x2="18" y2="8" class="l1"/><line x1="16" y1="24" x2="25" y2="8" class="l2"/></svg>SKEWNONO</a><h1 class="sk-title">HITACHI CD-SEM FILE MANAGER</h1><nav aria-label="기능">${nav}</nav>
     <span class="top-r"><button type="button" class="sk-btn ghost" data-do="theme" aria-label="밝은 화면과 어두운 화면 바꾸기">${icon('moon', 'only-light')}${icon('sun', 'only-dark')}</button><span class="sk-btn ghost"><span class="avatar">MI</span>계정</span></span></header>
   <main class="sk-page">${body}</main>`;
@@ -299,7 +300,7 @@ function morph(a, b) {
   const A = [...a.childNodes], B = [...b.childNodes];
   B.forEach((n, i) => A[i] ? morph(A[i], n) : a.append(n)); A.slice(B.length).forEach(n => n.remove());
   if (a.type === 'checkbox' || a.type === 'radio') { a.checked = b.hasAttribute('checked'); a.indeterminate = b.hasAttribute('data-mixed'); }
-  else if ((a.nodeName === 'INPUT' || a.nodeName === 'TEXTAREA') && document.activeElement !== a) a.value = b.value;
+  else if ((a.nodeName === 'INPUT' || a.nodeName === 'TEXTAREA') && document.activeElement !== a) a.value = a.nodeName === 'TEXTAREA' ? a.textContent : b.value;   // textarea의 글은 위에서 a로 옮겨 왔다
   else if (a.nodeName === 'SELECT') a.value = b.value;
 }
 const paint = (el, html) => { const n = el.cloneNode(false); n.innerHTML = html; morph(el, n); };
