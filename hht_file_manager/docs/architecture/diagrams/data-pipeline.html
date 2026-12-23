@@ -6263,7 +6263,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Flow paths -->
         <path data-edge-from="idx" data-edge-to="select" data-edge-label="장비별 version" data-edge-key="0" data-edge-id="fleet-hint" data-composition-points="156,148;259,148" d="M 156 148 L 259 148" class="a-dashed" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-        <path data-edge-from="src" data-edge-to="select" data-edge-label="레시피 목록" data-edge-key="1" data-edge-id="live-list" data-composition-points="156,262;207.5,262;207.5,166;259,166" d="M 156 262 L 207.5 262 L 207.5 166 L 259 166" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="src" data-edge-to="select" data-edge-label="목록 · 버전" data-edge-key="1" data-edge-id="live-list" data-composition-points="156,262;207.5,262;207.5,166;259,166" d="M 156 262 L 207.5 262 L 207.5 166 L 259 166" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="src" data-edge-to="collect" data-edge-label="레시피 파일" data-edge-key="2" data-edge-id="recipe-files" data-composition-points="156,280;259,280" d="M 156 280 L 259 280" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="select" data-edge-to="sqlite" data-edge-label="쌍과 허락" data-edge-key="3" data-edge-id="job-request" data-composition-points="371,148;474,148" d="M 371 148 L 474 148" class="a-security" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
         <path data-edge-from="collect" data-edge-to="sqlite" data-edge-label="manifest" data-edge-key="4" data-edge-id="manifest" data-composition-points="371,262;422.5,262;422.5,166;474,166" d="M 371 262 L 422.5 262 L 422.5 166 L 474 166" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.4" marker-end="url(#arrowhead)"/>
@@ -6274,11 +6274,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <path data-edge-from="dst" data-edge-to="worker" data-edge-label="재다운로드" data-edge-key="9" data-edge-id="redownload" data-composition-points="904,262;801,262" d="M 904 262 L 801 262" class="a-security" data-animate="edge" style="--step:9" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
         <path data-edge-from="worker" data-edge-to="sqlite" data-edge-label="file 상태" data-edge-key="10" data-edge-id="file-state" data-composition-points="689,256;637.5,256;637.5,157;586,157" d="M 689 256 L 637.5 256 L 637.5 157 L 586 157" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="sqlite" data-edge-to="screen" data-edge-label="진행 집계" data-edge-key="11" data-edge-id="progress" data-composition-points="586,144;904,144" d="M 586 144 L 904 144" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="dst" data-edge-to="backup" data-edge-label="덮어쓸 파일" data-edge-key="12" data-edge-id="pre-overwrite" data-composition-points="960,300;960,356" d="M 960 300 L 960 356" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="dst" data-edge-to="backup" data-edge-label="있던 레시피" data-edge-key="12" data-edge-id="pre-overwrite" data-composition-points="960,300;960,356" d="M 960 300 L 960 356" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
 
         <!-- Nodes -->
-        <g id="node-idx" data-node-id="idx" data-node-label="레시피 색인" tabindex="0" role="button" aria-label="레시피 색인 포커스, Redis · idp_ver, 01 / 원천" aria-pressed="false" data-node-kind="database" data-node-sublabel="Redis · idp_ver" data-node-tag="힌트" data-node-context="01 / 원천">
-          <title>레시피 색인 · Redis · idp_ver · 01 / 원천 · 힌트</title>
+        <g id="node-idx" data-node-id="idx" data-node-label="레시피 색인" tabindex="0" role="button" aria-label="레시피 색인 포커스, modern 모드 전용, 01 / 원천" aria-pressed="false" data-node-kind="database" data-node-sublabel="modern 모드 전용" data-node-tag="힌트" data-node-context="01 / 원천">
+          <title>레시피 색인 · modern 모드 전용 · 01 / 원천 · 힌트</title>
           <rect x="44" y="128" width="112" height="58" rx="6" class="c-mask"/>
           <rect x="44" y="128" width="112" height="58" rx="6" class="c-database" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(50 134) scale(0.6875)">
@@ -6286,7 +6286,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="100" y="149" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">레시피 색인</text>
-          <text data-detail="context" x="100" y="165" class="t-muted" font-size="7" text-anchor="middle">Redis · idp_ver</text>
+          <text data-detail="context" x="100" y="165" class="t-muted" font-size="7" text-anchor="middle">modern 모드 전용</text>
         <text data-detail="fine" x="100" y="175" class="t-database" font-size="7" text-anchor="middle">힌트</text>
         </g>
 
@@ -6302,8 +6302,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text data-detail="context" x="100" y="279" class="t-muted" font-size="7" text-anchor="middle">.idp · raw · .idw</text>
         </g>
 
-        <g id="node-select" data-node-id="select" data-node-label="선택과 확인" tabindex="0" role="button" aria-label="선택과 확인 포커스, 레시피 × 대상, 02 / 선택 · 수집" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="레시피 × 대상" data-node-tag="사전 점검" data-node-context="02 / 선택 · 수집">
-          <title>선택과 확인 · 레시피 × 대상 · 02 / 선택 · 수집 · 사전 점검</title>
+        <g id="node-select" data-node-id="select" data-node-label="선택과 확인" tabindex="0" role="button" aria-label="선택과 확인 포커스, 고른 것 × 대상, 02 / 선택 · 수집" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="고른 것 × 대상" data-node-tag="사전 점검" data-node-context="02 / 선택 · 수집">
+          <title>선택과 확인 · 고른 것 × 대상 · 02 / 선택 · 수집 · 사전 점검</title>
           <rect x="259" y="128" width="112" height="58" rx="6" class="c-mask"/>
           <rect x="259" y="128" width="112" height="58" rx="6" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(265 134) scale(0.6875)">
@@ -6313,7 +6313,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="315" y="149" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">선택과 확인</text>
-          <text data-detail="context" x="315" y="165" class="t-muted" font-size="7" text-anchor="middle">레시피 × 대상</text>
+          <text data-detail="context" x="315" y="165" class="t-muted" font-size="7" text-anchor="middle">고른 것 × 대상</text>
         <text data-detail="fine" x="315" y="175" class="t-frontend" font-size="7" text-anchor="middle">사전 점검</text>
         </g>
 
@@ -6392,15 +6392,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text data-detail="context" x="960" y="279" class="t-muted" font-size="7" text-anchor="middle">원본과 같은 경로</text>
         </g>
 
-        <g id="node-backup" data-node-id="backup" data-node-label="MinIO 백업" tabindex="0" role="button" aria-label="MinIO 백업 포커스, Phase 3 예정, 05 / 결과" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Phase 3 예정" data-node-context="05 / 결과">
-          <title>MinIO 백업 · Phase 3 예정 · 05 / 결과</title>
+        <g id="node-backup" data-node-id="backup" data-node-label="백업 사본" tabindex="0" role="button" aria-label="백업 사본 포커스, {idp}_{날짜}, 05 / 결과" aria-pressed="false" data-node-kind="external" data-node-sublabel="{idp}_{날짜}" data-node-tag="대상 장비 안" data-node-context="05 / 결과">
+          <title>백업 사본 · {idp}_{날짜} · 05 / 결과 · 대상 장비 안</title>
           <rect x="904" y="356" width="112" height="58" rx="6" class="c-mask"/>
-          <rect x="904" y="356" width="112" height="58" rx="6" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(910 362) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          <rect x="904" y="356" width="112" height="58" rx="6" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(910 362) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="960" y="377" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">MinIO 백업</text>
-          <text data-detail="context" x="960" y="393" class="t-muted" font-size="7" text-anchor="middle">Phase 3 예정</text>
+          <text data-node-label="" data-detail-anchor="" x="960" y="377" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">백업 사본</text>
+          <text data-detail="context" x="960" y="393" class="t-muted" font-size="7" text-anchor="middle">{idp}_{날짜}</text>
+        <text data-detail="fine" x="960" y="403" class="t-external" font-size="7" text-anchor="middle">대상 장비 안</text>
         </g>
 
         <!-- Flow labels -->
@@ -6409,9 +6411,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text x="207.5" y="127" class="t-edge-dashed" font-size="8" text-anchor="middle">장비별 version</text>
         <text data-detail="fine" x="207.5" y="138" class="t-dim" font-size="7" text-anchor="middle">지연된 색인</text>
         </g>
-        <g data-detail="context" data-edge-from="src" data-edge-to="select" data-edge-label="레시피 목록" data-edge-key="1" data-edge-id="live-list">
+        <g data-detail="context" data-edge-from="src" data-edge-to="select" data-edge-label="목록 · 버전" data-edge-key="1" data-edge-id="live-list">
           <rect x="157.4" y="193" width="100.2" height="27" rx="4" class="c-mask"/>
-          <text x="207.5" y="204" class="t-edge-default" font-size="8" text-anchor="middle">레시피 목록</text>
+          <text x="207.5" y="204" class="t-edge-default" font-size="8" text-anchor="middle">목록 · 버전</text>
         <text data-detail="fine" x="207.5" y="215" class="t-dim" font-size="7" text-anchor="middle">장비에서 바로 읽음</text>
         </g>
         <g data-detail="context" data-edge-from="src" data-edge-to="collect" data-edge-label="레시피 파일" data-edge-key="2" data-edge-id="recipe-files">
@@ -6463,10 +6465,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text x="745" y="134" class="t-edge-default" font-size="8" text-anchor="middle">진행 집계</text>
         <text data-detail="fine" x="745" y="145" class="t-dim" font-size="7" text-anchor="middle">GROUP BY 하나</text>
         </g>
-        <g data-detail="context" data-edge-from="dst" data-edge-to="backup" data-edge-label="덮어쓸 파일" data-edge-key="12" data-edge-id="pre-overwrite">
-          <rect x="888.0999999999999" y="321" width="65.9" height="27" rx="4" class="c-mask"/>
-          <text x="921.05" y="332" class="t-edge-dashed" font-size="8" text-anchor="middle">덮어쓸 파일</text>
-        <text data-detail="fine" x="921.05" y="343" class="t-dim" font-size="7" text-anchor="middle">Phase 3</text>
+        <g data-detail="context" data-edge-from="dst" data-edge-to="backup" data-edge-label="있던 레시피" data-edge-key="12" data-edge-id="pre-overwrite">
+          <rect x="829.3" y="321" width="124.7" height="27" rx="4" class="c-mask"/>
+          <text x="891.65" y="332" class="t-edge-emphasis" font-size="8" text-anchor="middle">있던 레시피</text>
+        <text data-detail="fine" x="891.65" y="343" class="t-dim" font-size="7" text-anchor="middle">덮기 전 · 확인돼야 덮음</text>
         </g>
 
         <!-- Legend -->
@@ -6480,17 +6482,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path d="M 186 473 L 220 473" class="a-security" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
             <text x="229" y="476" class="t-muted" font-size="10" font-weight="500">허락 · 검증</text>
           </g>
-          <g data-legend-semantic-kind="dashed" data-legend-x="320" data-legend-baseline="476" data-legend-width="130">
+          <g data-legend-semantic-kind="dashed" data-legend-x="320" data-legend-baseline="476" data-legend-width="155">
             <path d="M 320 473 L 354 473" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-            <text x="363" y="476" class="t-muted" font-size="10" font-weight="500">힌트 또는 예정</text>
+            <text x="363" y="476" class="t-muted" font-size="10" font-weight="500">힌트 (modern 모드)</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="데이터 저장소" data-legend-x="472" data-legend-baseline="476" data-legend-width="124">
-            <rect x="472" y="468" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
-            <text x="494" y="476" class="t-muted" font-size="10" font-weight="500">데이터 저장소</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="데이터 저장소" data-legend-x="497" data-legend-baseline="476" data-legend-width="124">
+            <rect x="497" y="468" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
+            <text x="519" y="476" class="t-muted" font-size="10" font-weight="500">데이터 저장소</text>
           </g>
-          <g data-legend-semantic-kind="default" data-legend-x="618" data-legend-baseline="476" data-legend-width="112">
-            <path d="M 618 473 L 652 473" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-            <text x="661" y="476" class="t-muted" font-size="10" font-weight="500">목록 · 상태</text>
+          <g data-legend-semantic-kind="default" data-legend-x="643" data-legend-baseline="476" data-legend-width="112">
+            <path d="M 643 473 L 677 473" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+            <text x="686" y="476" class="t-muted" font-size="10" font-weight="500">목록 · 상태</text>
           </g>
         </g>
       </svg>
@@ -6701,6 +6703,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <li>원본은 job당 한 번만 읽음. 대상이 15대여도 원본 세션은 하나</li>
           <li>모든 대상이 같은 스냅샷 바이트를 받음</li>
           <li>전부 verified로 끝나면 스냅샷을 지움</li>
+          <li>대상은 동시에 네 대까지. 나머지는 차례가 올 때까지 손대지 않음</li>
         </ul>
       </div>
 
@@ -6713,29 +6716,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <li>올린 파일을 다시 내려받은 SHA-256이 manifest와 같을 때만 verified</li>
           <li>응답 코드, SIZE, 수정 시각은 근거로 쓰지 않음</li>
           <li>알 수 없으면 uncertain으로 남김</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot cyan"></div>
-          <h3>색인과 사전 점검</h3>
-        </div>
-        <ul>
-          <li>색인은 modern 화면의 미리 보기. 오늘 만든 레시피는 없을 수 있음</li>
-          <li>사전 점검은 대상 장비를 직접 읽음(그림에는 선을 그리지 않음)</li>
           <li>재기동 뒤에는 대상을 읽어 file 상태를 다시 판정</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div class="card-dot amber"></div>
-          <h3>예정</h3>
+          <div class="card-dot cyan"></div>
+          <h3>버전과 사전 점검</h3>
         </div>
         <ul>
-          <li>MinIO 백업은 Phase 3. 덮어쓰기 전에 기존 파일을 보관</li>
-          <li>장비당 다중 세션은 Phase 2</li>
+          <li>버전은 고른 것만, 단추를 누를 때 장비의 .idp에서 읽음</li>
+          <li>사전 점검은 대상 장비를 직접 읽음(그림에는 선을 그리지 않음)</li>
+          <li>확인할 때 본 대상의 버전과 다르면 첫 쓰기 전에 멈춤</li>
+          <li>색인은 modern 모드의 미리 보기. 오늘 만든 레시피는 없을 수 있음</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot amber"></div>
+          <h3>덮어쓰기 전 백업 (Phase 1)</h3>
+        </div>
+        <ul>
+          <li>덮어쓰기를 허락받은 쌍마다 첫 쓰기 전에 대상 장비 안에 날짜 이름으로 남김</li>
+          <li>백업이 확인되지 않은 쌍은 쓰지 않고 failed</li>
+          <li>대상의 것을 내려받아 다시 올리는 복사 방식으로 시작(제안). 폴더 이름 바꾸기가 되면 바꿀 수 있음(X6)</li>
+          <li>장비당 다중 세션은 Phase 2, 수정 탭은 Phase 4a</li>
         </ul>
       </div>
     </div>
@@ -6802,7 +6809,101 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </button>
       </div>
     </details>
-  </footer>
+  <!-- archify-update-notice:start --><style data-archify-update-notice-style="">.archify-update-notice{display:flex;justify-content:center;box-sizing:border-box;width:100%;margin:16px 0 20px;grid-column:1/-1;flex:1 0 100%;font:500 11px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0;text-align:center}
+.page-feedback>.archify-update-notice{margin:0}
+.archify-update-notice[data-header]{position:absolute;width:max-content;margin:0;z-index:10}
+.archify-update-notice__pill{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:8px;row-gap:2px;box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);padding:2px 2px 2px 12px;border:1px solid rgba(100,116,139,.30);border-radius:14px;background:rgba(255,255,255,.88);color:#475569}
+.archify-update-notice[data-header] .archify-update-notice__pill{flex-wrap:nowrap;max-width:none;white-space:nowrap}
+.archify-update-notice__link,.archify-update-notice__copy{color:#0f766e;text-decoration:underline;text-underline-offset:2px}
+.archify-update-notice__copy{font:inherit;background:none;border:0;padding:0;cursor:pointer}
+.archify-update-notice__close{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;color:#64748b;cursor:pointer;font-size:14px;line-height:1}
+.archify-update-notice__close:hover{background:rgba(100,116,139,.16)}
+.archify-update-notice__close:focus-within{outline:2px solid currentColor;outline-offset:1px}
+.archify-update-notice__dismiss{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.archify-update-notice:has(.archify-update-notice__dismiss:checked){display:none}
+html[data-theme="dark"] .archify-update-notice__pill{background:rgba(15,23,42,.80);color:#cbd5e1;border-color:rgba(148,163,184,.28)}
+html[data-theme="dark"] :is(.archify-update-notice__link,.archify-update-notice__copy){color:#5eead4}
+html[data-theme="dark"] .archify-update-notice__close{color:#94a3b8}
+@media (prefers-color-scheme:dark){html:not([data-theme]) .archify-update-notice__pill{background:rgba(15,23,42,.80);color:#cbd5e1;border-color:rgba(148,163,184,.28)}html:not([data-theme]) :is(.archify-update-notice__link,.archify-update-notice__copy){color:#5eead4}}
+html .archify-update-notice[data-header] .archify-update-notice__pill{border-color:color-mix(in srgb,var(--panel-border,#94a3b8) 85%,transparent);background:color-mix(in srgb,var(--panel,#fff) 78%,transparent);box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 20px -14px rgba(15,23,42,.22);backdrop-filter:blur(12px)}
+html[data-present="true"] .archify-update-notice,html[data-embed="true"] .archify-update-notice{display:none}
+@media (min-width:1080px){html:not([data-present="true"], [data-embed="true"]):has(.archify-update-notice[data-viewer]) .header-row{width:fit-content;max-width:100%}}
+@media print{.archify-update-notice{display:none!important}}</style>
+<div class="archify-update-notice no-print" data-archify-update-notice="" data-installed-version="3.3.5" data-available-version="3.4.0" role="note" aria-label="Archify 업데이트"><div class="archify-update-notice__pill"><span class="archify-update-notice__text">↑ Archify 3.4.0 사용 가능</span><button class="archify-update-notice__copy" type="button" hidden data-prompt="설치된 Archify를 3.4.0(으)로 업데이트해 주세요 (먼저 현재 설치 방식과 범위를 확인한 뒤 https://archify.si/llms.txt 안내에 따라 업데이트해 주세요)." data-copied-label="복사됨, Agent에 보내기"><span aria-live="polite">업데이트 프롬프트 복사</span></button><a class="archify-update-notice__link" href="https://github.com/tt-a1i/archify/releases/tag/v3.4.0" target="_blank" rel="noopener noreferrer">안내</a><label class="archify-update-notice__close" title="업데이트 알림 닫기"><input class="archify-update-notice__dismiss" type="checkbox" aria-label="업데이트 알림 닫기"><span aria-hidden="true">×</span></label></div><script>(() => {
+  const notice = document.currentScript.parentElement;
+  const copy = notice.querySelector('.archify-update-notice__copy');
+  const label = copy.firstElementChild;
+  const originalLabel = label.textContent;
+  let resetLabel;
+  copy.hidden = false;
+  copy.addEventListener('click', async () => {
+    const prompt = copy.dataset.prompt;
+    try {
+      await navigator.clipboard.writeText(prompt);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = prompt;
+      textarea.readOnly = true;
+      textarea.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0';
+      document.body.append(textarea);
+      textarea.focus({ preventScroll: true });
+      textarea.select();
+      try {
+        if (!document.execCommand('copy')) return;
+      } catch {
+        return;
+      } finally {
+        textarea.remove();
+        copy.focus({ preventScroll: true });
+      }
+    }
+    label.textContent = copy.dataset.copiedLabel;
+    copy.dataset.copied = 'true';
+    clearTimeout(resetLabel);
+    resetLabel = setTimeout(() => {
+      label.textContent = originalLabel;
+      delete copy.dataset.copied;
+    }, 2000);
+  });
+
+  const header = document.querySelector('.header');
+  const toolbar = document.querySelector('.toolbar');
+  const title = header?.querySelector('h1');
+  const root = document.documentElement;
+  if (!title || !toolbar || root.matches('[data-archify-artifact="explainer"], [data-hosted="explainer"]')) return;
+  const row = title.closest('.header-row') || title;
+  const footer = notice.parentElement;
+  notice.dataset.viewer = '';
+  const wide = matchMedia('(min-width: 1080px)');
+  const pill = notice.firstElementChild;
+  function dock() {
+    if (!notice.isConnected) {
+      observer.disconnect();
+      return;
+    }
+    const box = pill.getBoundingClientRect();
+    if (!box.width) return;
+    const heading = row.getBoundingClientRect();
+    const left = Math.max(heading.right, title.getBoundingClientRect().right) + 12;
+    const right = toolbar.getBoundingClientRect().left - 12;
+    if (!wide.matches || right - left < box.width) {
+      if (notice.hasAttribute('data-header')) {
+        delete notice.dataset.header;
+        footer.append(notice);
+      }
+      return;
+    }
+    notice.style.left = (left + (right - left - box.width) / 2 + scrollX) + 'px';
+    notice.style.top = (heading.top + (heading.height - box.height) / 2 + scrollY) + 'px';
+    if (!notice.hasAttribute('data-header')) {
+      notice.dataset.header = '';
+      document.body.append(notice);
+    }
+  }
+  const observer = new ResizeObserver(() => requestAnimationFrame(dock));
+  for (const element of new Set([root, header, row, title, toolbar, pill])) observer.observe(element);
+})();</script></div><!-- archify-update-notice:end -->
+</footer>
 
 
   <script>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 1235 752" role="img" lang="ko" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 6.272s; width: 1235px; height: 752px; min-width: 0px;" width="1235" height="752" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 1235 752" role="img" lang="ko" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 6.204s; width: 1235px; height: 752px; min-width: 0px;" width="1235" height="752" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -443,295 +443,306 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-ripple { 
   0% { r: 2px; opacity: var(--flow-peak, 0.6); }
-  11.958%, 100% { r: 20px; opacity: 0; }
+  12.089%, 100% { r: 20px; opacity: 0; }
 }
 @keyframes archify-relay-comet-0 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.339% { opacity: var(--flow-peak, 0.9); }
-  6.696% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.247%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.354% { opacity: var(--flow-peak, 0.9); }
+  6.77% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.349%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-0 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.696% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.046%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.77% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.276%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-1 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.339% { opacity: var(--flow-peak, 0.9); }
-  6.696% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.247%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.354% { opacity: var(--flow-peak, 0.9); }
+  6.77% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.349%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-1 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.696% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.046%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.77% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.276%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-2 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.367% { opacity: var(--flow-peak, 0.9); }
-  6.833% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.384%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.382% { opacity: var(--flow-peak, 0.9); }
+  6.908% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.487%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-2 { 
-  0%, 2.05% { opacity: 0; }
-  6.833% { opacity: var(--flow-peak, 0.3); }
-  21.182%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 2.072% { opacity: 0; }
+  6.908% { opacity: var(--flow-peak, 0.3); }
+  21.414%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-3 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.913% { opacity: var(--flow-peak, 0.9); }
-  12.811% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.362%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.934% { opacity: var(--flow-peak, 0.9); }
+  14.217% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.796%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-3 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  12.811% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  27.16%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  14.217% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  28.723%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-4 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.339% { opacity: var(--flow-peak, 0.9); }
-  6.696% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.247%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.354% { opacity: var(--flow-peak, 0.9); }
+  6.77% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.349%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-4 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.696% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.046%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.77% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.276%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-5 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.339% { opacity: var(--flow-peak, 0.9); }
-  6.696% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.247%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.354% { opacity: var(--flow-peak, 0.9); }
+  6.77% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.349%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-5 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.696% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.046%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.77% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.276%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-6 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.339% { opacity: var(--flow-peak, 0.9); }
-  6.696% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.247%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.354% { opacity: var(--flow-peak, 0.9); }
+  6.77% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.349%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-6 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.696% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.046%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.77% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.276%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-7 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.913% { opacity: var(--flow-peak, 0.9); }
-  21.581% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  24.132%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.934% { opacity: var(--flow-peak, 0.9); }
+  21.817% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.396%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-7 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  21.581% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.93%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  21.817% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.323%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-8 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.913% { opacity: var(--flow-peak, 0.9); }
-  23.915% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.466%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.382% { opacity: var(--flow-peak, 0.9); }
+  6.908% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.487%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-8 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  23.915% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.265%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.908% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.414%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-9 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.913% { opacity: var(--flow-peak, 0.9); }
-  14.462% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  17.013%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.934% { opacity: var(--flow-peak, 0.9); }
+  24.177% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  26.756%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-9 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  14.462% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  28.811%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  24.177% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  38.684%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-10 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.339% { opacity: var(--flow-peak, 0.9); }
-  6.696% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.247%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.934% { opacity: var(--flow-peak, 0.9); }
+  24.177% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  26.756%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-10 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.696% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.046%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  24.177% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  38.684%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-11 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.339% { opacity: var(--flow-peak, 0.9); }
-  6.696% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.247%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.934% { opacity: var(--flow-peak, 0.9); }
+  14.62% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  17.199%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-11 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.696% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.046%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  14.62% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  29.126%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-12 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.913% { opacity: var(--flow-peak, 0.9); }
-  23.915% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.466%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.354% { opacity: var(--flow-peak, 0.9); }
+  6.77% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.349%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-12 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  23.915% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.265%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.77% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.276%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-13 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.913% { opacity: var(--flow-peak, 0.9); }
-  23.915% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.466%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.354% { opacity: var(--flow-peak, 0.9); }
+  6.77% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.349%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-13 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  23.915% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.265%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.77% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.276%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-14 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.339% { opacity: var(--flow-peak, 0.9); }
-  6.696% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.247%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.934% { opacity: var(--flow-peak, 0.9); }
+  24.177% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  26.756%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-14 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.696% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.046%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  24.177% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  38.684%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-15 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.424% { opacity: var(--flow-peak, 0.9); }
-  7.118% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.669%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.934% { opacity: var(--flow-peak, 0.9); }
+  24.177% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  26.756%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-15 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  7.118% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.467%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  24.177% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  38.684%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-16 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.913% { opacity: var(--flow-peak, 0.9); }
-  21.296% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  23.847%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.354% { opacity: var(--flow-peak, 0.9); }
+  6.77% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.349%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-16 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  21.296% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.645%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.77% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.276%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-17 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.913% { opacity: var(--flow-peak, 0.9); }
-  16.911% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  19.462%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.439% { opacity: var(--flow-peak, 0.9); }
+  7.196% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  9.775%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-17 { 
-  0%, 5.073% { opacity: 0; }
-  16.911% { opacity: var(--flow-peak, 0.3); }
-  31.26%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.196% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  21.702%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-18 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.934% { opacity: var(--flow-peak, 0.9); }
+  21.529% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.108%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-18 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  21.529% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.036%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
-  1.913%, 6.696% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  19.132% { filter: var(--ambient-node-base-filter, none); }
+  1.934%, 6.77% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  19.342% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-1 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
-  1.913%, 6.696% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  19.132% { filter: var(--ambient-node-base-filter, none); }
+  1.934%, 6.77% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  19.342% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-2 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  6.696% { filter: var(--ambient-node-base-filter, none); }
-  8.61%, 13.393% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  25.829% { filter: var(--ambient-node-base-filter, none); }
+  6.77% { filter: var(--ambient-node-base-filter, none); }
+  8.704%, 13.539% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  26.111% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-3 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  6.696% { filter: var(--ambient-node-base-filter, none); }
-  8.61%, 13.393% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  25.829% { filter: var(--ambient-node-base-filter, none); }
+  6.77% { filter: var(--ambient-node-base-filter, none); }
+  8.704%, 13.539% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  26.111% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-4 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  23.915% { filter: var(--ambient-node-base-filter, none); }
-  25.829%, 30.612% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  43.048% { filter: var(--ambient-node-base-filter, none); }
+  24.177% { filter: var(--ambient-node-base-filter, none); }
+  26.111%, 30.947% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  43.519% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-5 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  14.987% { filter: var(--ambient-node-base-filter, none); }
-  16.9%, 21.683% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  34.119% { filter: var(--ambient-node-base-filter, none); }
+  15.151% { filter: var(--ambient-node-base-filter, none); }
+  17.085%, 21.921% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  34.493% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-6 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  23.414% { filter: var(--ambient-node-base-filter, none); }
-  25.328%, 30.111% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  42.547% { filter: var(--ambient-node-base-filter, none); }
+  23.671% { filter: var(--ambient-node-base-filter, none); }
+  25.605%, 30.44% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  43.012% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-7 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  37.82% { filter: var(--ambient-node-base-filter, none); }
-  39.733%, 44.516% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  56.952% { filter: var(--ambient-node-base-filter, none); }
+  39.499% { filter: var(--ambient-node-base-filter, none); }
+  41.434%, 46.269% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  58.841% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-8 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  31.705% { filter: var(--ambient-node-base-filter, none); }
-  33.618%, 38.401% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  50.837% { filter: var(--ambient-node-base-filter, none); }
+  32.052% { filter: var(--ambient-node-base-filter, none); }
+  33.986%, 38.822% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  51.394% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-9 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  49.425% { filter: var(--ambient-node-base-filter, none); }
-  51.339%, 56.122% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  68.558% { filter: var(--ambient-node-base-filter, none); }
+  32.19% { filter: var(--ambient-node-base-filter, none); }
+  34.124%, 38.96% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  51.532% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-10 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  32.206% { filter: var(--ambient-node-base-filter, none); }
-  34.119%, 38.902% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  51.339% { filter: var(--ambient-node-base-filter, none); }
+  49.966% { filter: var(--ambient-node-base-filter, none); }
+  51.9%, 56.736% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  69.308% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-11 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  32.628% { filter: var(--ambient-node-base-filter, none); }
-  34.541%, 39.324% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  51.76% { filter: var(--ambient-node-base-filter, none); }
+  32.559% { filter: var(--ambient-node-base-filter, none); }
+  34.493%, 39.328% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  51.9% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-12 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  42.421% { filter: var(--ambient-node-base-filter, none); }
-  44.334%, 49.117% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  61.553% { filter: var(--ambient-node-base-filter, none); }
+  32.985% { filter: var(--ambient-node-base-filter, none); }
+  34.919%, 39.754% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  52.326% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-13 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  46.11% { filter: var(--ambient-node-base-filter, none); }
-  48.024%, 52.807% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  65.243% { filter: var(--ambient-node-base-filter, none); }
+  47.881% { filter: var(--ambient-node-base-filter, none); }
+  49.815%, 54.65% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  67.223% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-14 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  39.996% { filter: var(--ambient-node-base-filter, none); }
-  41.909%, 46.692% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  59.128% { filter: var(--ambient-node-base-filter, none); }
+  40.434% { filter: var(--ambient-node-base-filter, none); }
+  42.368%, 47.203% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  59.775% { filter: var(--ambient-node-base-filter, none); }
 }
 svg[data-node-ui] [data-node-id] &gt; rect:not(.c-mask) { stroke-width: 1.25px; }
 :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] &gt; rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
@@ -752,10 +763,10 @@ svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: 0.75px
 svg[data-node-ui] g[data-edge-from] &gt; rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: 0.75px; }
 svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 2px; }
 svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 3px; }
-:root, svg { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
+:root, svg { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 @media (prefers-color-scheme: light) { :root, svg { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; } }
 svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
-svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
+svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 rect.c-bg-rect { fill: var(--bg); }
 </style><rect x="0" y="0" width="1235" height="752" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
 Archify
@@ -1185,8 +1196,8 @@ opened. The complete license is preserved in
           <path data-edge-from="gateway" data-edge-to="api" data-edge-label="신원" data-edge-key="2" data-edge-id="identity" data-composition-points="174,352;294,352" data-composition-crossover="halo" data-composition-independent="true" d="M 174 352 L 294 352" class="a-security" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 428 336 L 556 336 Q 564 336 564 328 L 564 244" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="browse" data-edge-label="목록 · 점검" data-edge-key="3" data-edge-id="api-browse" data-composition-points="428,336;564,336;564,244" data-composition-crossover="halo" data-composition-independent="true" d="M 428 336 L 556 336 Q 564 336 564 328 L 564 244" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 428 345 L 444 345 Q 452 345 452 337 L 452 220 Q 452 212 460 212 L 548 212" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="browse" data-edge-label="목록" data-edge-key="3" data-edge-id="api-browse" data-composition-points="428,345;452,345;452,212;548,212" data-composition-crossover="halo" data-composition-independent="true" d="M 428 345 L 444 345 Q 452 345 452 337 L 452 220 Q 452 212 460 212 L 548 212" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
           <path data-graph-role="automatic-crossover-underlay" d="M 361 320 L 361 244" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -1205,44 +1216,48 @@ opened. The complete license is preserved in
           <path data-edge-from="browse" data-edge-to="source" data-edge-label="LIST" data-edge-key="7" data-edge-id="browse-source" data-composition-points="682,205;1061,205" data-composition-crossover="halo" data-composition-independent="true" d="M 682 205 L 1061 205" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 615 244 L 615 540 Q 615 548 623 548 L 1120 548 Q 1128 548 1128 540 L 1128 524" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="browse" data-edge-to="targets" data-edge-label="존재 확인" data-edge-key="8" data-edge-id="browse-targets" data-composition-points="615,244;615,548;1128,548;1128,524" data-composition-crossover="halo" data-composition-independent="true" d="M 615 244 L 615 540 Q 615 548 623 548 L 1120 548 Q 1128 548 1128 540 L 1128 524" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 428 359 L 548 359" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="toolread" data-edge-label="시작 · 조회" data-edge-key="8" data-edge-id="api-toolread" data-composition-points="428,359;548,359" data-composition-crossover="halo" data-composition-independent="true" d="M 428 359 L 548 359" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 428 212 L 480 212 Q 488 212 488 204 L 488 80 Q 488 72 496 72 L 548 72" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="index" data-edge-to="redis" data-edge-label="목록 · 위치" data-edge-key="9" data-edge-id="index-redis" data-composition-points="428,212;488,212;488,72;548,72" data-composition-crossover="halo" data-composition-independent="true" d="M 428 212 L 480 212 Q 488 212 488 204 L 488 80 Q 488 72 496 72 L 548 72" class="a-default" data-animate="edge" style="--step: 9;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 682 345 L 698 345 Q 706 345 706 337 L 706 227 Q 706 219 714 219 L 1061 219" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="toolread" data-edge-to="source" data-edge-label="원본 버전" data-edge-key="9" data-edge-id="toolread-source" data-composition-points="682,345;706,345;706,219;1061,219" data-composition-crossover="halo" data-composition-independent="true" d="M 682 345 L 698 345 Q 706 345 706 337 L 706 227 Q 706 219 714 219 L 1061 219" class="a-default" data-animate="edge" style="--step: 9;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 361 180 L 361 104" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="index" data-edge-to="opensearch" data-edge-label="장비별 version" data-edge-key="10" data-edge-id="index-opensearch" data-composition-points="361,180;361,104" data-composition-crossover="halo" data-composition-independent="true" d="M 361 180 L 361 104" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 615 384 L 615 540 Q 615 548 623 548 L 1120 548 Q 1128 548 1128 540 L 1128 524" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="toolread" data-edge-to="targets" data-edge-label="대상 버전 · 존재" data-edge-key="10" data-edge-id="toolread-targets" data-composition-points="615,384;615,548;1128,548;1128,524" data-composition-crossover="halo" data-composition-independent="true" d="M 615 384 L 615 540 Q 615 548 623 548 L 1120 548 Q 1128 548 1128 540 L 1128 524" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 361 600 L 361 524" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="scheduler" data-edge-to="store" data-edge-label="대기 job" data-edge-key="11" data-edge-id="scheduler-store" data-composition-points="361,600;361,524" data-composition-crossover="halo" data-composition-independent="true" d="M 361 600 L 361 524" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 428 212 L 444 212 Q 452 212 452 204 L 452 80 Q 452 72 460 72 L 548 72" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="index" data-edge-to="redis" data-edge-label="목록 · 위치" data-edge-key="11" data-edge-id="index-redis" data-composition-points="428,212;452,212;452,72;548,72" data-composition-crossover="halo" data-composition-independent="true" d="M 428 212 L 444 212 Q 452 212 452 204 L 452 80 Q 452 72 460 72 L 548 72" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:12">
-          <path data-graph-role="automatic-crossover-underlay" d="M 428 632 L 845.95 632 Q 853.95 632 853.95 624 L 853.95 524" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="scheduler" data-edge-to="engine" data-edge-label="시작" data-edge-key="12" data-edge-id="start-job" data-composition-points="428,632;853.95,632;853.95,524" data-composition-crossover="halo" data-composition-independent="true" d="M 428 632 L 845.95 632 Q 853.95 632 853.95 624 L 853.95 524" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 361 180 L 361 104" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="index" data-edge-to="opensearch" data-edge-label="장비별 version" data-edge-key="12" data-edge-id="index-opensearch" data-composition-points="361,180;361,104" data-composition-crossover="halo" data-composition-independent="true" d="M 361 180 L 361 104" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:13">
-          <path data-graph-role="automatic-crossover-underlay" d="M 876 460 L 876 444 Q 876 436 884 436 L 1120 436 Q 1128 436 1128 428 L 1128 244" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="engine" data-edge-to="source" data-edge-label="수집 (읽기)" data-edge-key="13" data-edge-id="collect" data-composition-points="876,460;876,436;1128,436;1128,244" data-composition-crossover="halo" data-composition-independent="true" d="M 876 460 L 876 444 Q 876 436 884 436 L 1120 436 Q 1128 436 1128 428 L 1128 244" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 361 600 L 361 524" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="scheduler" data-edge-to="store" data-edge-label="대기 job" data-edge-key="13" data-edge-id="scheduler-store" data-composition-points="361,600;361,524" data-composition-crossover="halo" data-composition-independent="true" d="M 361 600 L 361 524" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:14">
-          <path data-graph-role="automatic-crossover-underlay" d="M 860.95 460 L 860.95 384" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="engine" data-edge-to="snapshot" data-edge-label="바이트" data-edge-key="14" data-edge-id="keep-snapshot" data-composition-points="860.95,460;860.95,384" data-composition-crossover="halo" data-composition-independent="true" d="M 860.95 460 L 860.95 384" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 428 632 L 861 632 Q 869 632 869 624 L 869 524" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="scheduler" data-edge-to="engine" data-edge-label="시작" data-edge-key="14" data-edge-id="start-job" data-composition-points="428,632;869,632;869,524" data-composition-crossover="halo" data-composition-independent="true" d="M 428 632 L 861 632 Q 869 632 869 624 L 869 524" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:15">
-          <path data-graph-role="automatic-crossover-underlay" d="M 936 485 L 1061 485" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="engine" data-edge-to="targets" data-edge-label="put · 재다운로드" data-edge-key="15" data-edge-id="transfer" data-composition-points="936,485;1061,485" data-composition-crossover="halo" data-composition-independent="true" d="M 936 485 L 1061 485" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 876 460 L 876 444 Q 876 436 884 436 L 1120 436 Q 1128 436 1128 428 L 1128 244" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="engine" data-edge-to="source" data-edge-label="수집 (읽기)" data-edge-key="15" data-edge-id="collect" data-composition-points="876,460;876,436;1128,436;1128,244" data-composition-crossover="halo" data-composition-independent="true" d="M 876 460 L 876 444 Q 876 436 884 436 L 1120 436 Q 1128 436 1128 428 L 1128 244" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:16">
-          <path data-graph-role="automatic-crossover-underlay" d="M 802 483.95 L 428 483.95" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="engine" data-edge-to="store" data-edge-label="file 상태" data-edge-key="16" data-edge-id="file-state" data-composition-points="802,483.95;428,483.95" data-composition-crossover="halo" data-composition-independent="true" d="M 802 483.95 L 428 483.95" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 860.95 460 L 860.95 384" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="engine" data-edge-to="snapshot" data-edge-label="바이트" data-edge-key="16" data-edge-id="keep-snapshot" data-composition-points="860.95,460;860.95,384" data-composition-crossover="halo" data-composition-independent="true" d="M 860.95 460 L 860.95 384" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:17">
-          <path data-graph-role="automatic-crossover-underlay" d="M 869 524 L 869 624 Q 869 632 877 632 L 1061 632" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="engine" data-edge-to="minio" data-edge-label="덮어쓰기 전 백업" data-edge-key="17" data-edge-id="backup" data-composition-points="869,524;869,632;1061,632" data-composition-crossover="halo" data-composition-independent="true" d="M 869 524 L 869 624 Q 869 632 877 632 L 1061 632" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 936 500.05 L 1061 500.05" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="engine" data-edge-to="targets" data-edge-label="백업 · put · 재다운로드" data-edge-key="17" data-edge-id="transfer" data-composition-points="936,500.05;1061,500.05" data-composition-crossover="halo" data-composition-independent="true" d="M 936 500.05 L 1061 500.05" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:18">
+          <path data-graph-role="automatic-crossover-underlay" d="M 802 483.95 L 428 483.95" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="engine" data-edge-to="store" data-edge-label="file 상태" data-edge-key="18" data-edge-id="file-state" data-composition-points="802,483.95;428,483.95" data-composition-crossover="halo" data-composition-independent="true" d="M 802 483.95 L 428 483.95" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
@@ -1297,16 +1312,28 @@ opened. The complete license is preserved in
         <text x="361" y="376" class="t-backend" font-size="7" text-anchor="middle">신원 · 경로 검증</text>
         </g>
 
-        <g id="node-browse" data-node-id="browse" data-node-label="탐색 · 사전 점검" tabindex="0" role="button" aria-label="탐색 · 사전 점검 포커스, 장비에서 읽기만, 사내 클라우드 · uWSGI processes=1 (Flask)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="장비에서 읽기만" data-node-tag="한도 5초" data-node-context="사내 클라우드 · uWSGI processes=1 (Flask)">
-          <title>탐색 · 사전 점검 · 장비에서 읽기만 · 사내 클라우드 · uWSGI processes=1 (Flask) · 한도 5초</title>
+        <g id="node-browse" data-node-id="browse" data-node-label="탐색" tabindex="0" role="button" aria-label="탐색 포커스, 목록 읽기만, 사내 클라우드 · uWSGI processes=1 (Flask)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="목록 읽기만" data-node-tag="한도 5초" data-node-context="사내 클라우드 · uWSGI processes=1 (Flask)">
+          <title>탐색 · 목록 읽기만 · 사내 클라우드 · uWSGI processes=1 (Flask) · 한도 5초</title>
           <rect x="548" y="180" width="134" height="64" rx="8" class="c-mask"/>
           <rect x="548" y="180" width="134" height="64" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(554 186) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="615" y="210" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">탐색 · 사전 점검</text>
-        <text x="615" y="226" class="t-muted" font-size="9" text-anchor="middle">장비에서 읽기만</text>
+          <text data-node-label="" x="615" y="210" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">탐색</text>
+        <text x="615" y="226" class="t-muted" font-size="9" text-anchor="middle">목록 읽기만</text>
         <text x="615" y="236" class="t-backend" font-size="7" text-anchor="middle">한도 5초</text>
+        </g>
+
+        <g id="node-toolread" data-node-id="toolread" data-node-label="장비 읽기" tabindex="0" role="button" aria-label="장비 읽기 포커스, 버전 · 사전 점검, 사내 클라우드 · uWSGI processes=1 (Flask)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="버전 · 사전 점검" data-node-tag="시작 뒤 조회" data-node-context="사내 클라우드 · uWSGI processes=1 (Flask)">
+          <title>장비 읽기 · 버전 · 사전 점검 · 사내 클라우드 · uWSGI processes=1 (Flask) · 시작 뒤 조회</title>
+          <rect x="548" y="320" width="134" height="64" rx="8" class="c-mask"/>
+          <rect x="548" y="320" width="134" height="64" rx="8" class="c-backend" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(554 326) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="615" y="350" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">장비 읽기</text>
+        <text x="615" y="366" class="t-muted" font-size="9" text-anchor="middle">버전 · 사전 점검</text>
+        <text x="615" y="376" class="t-backend" font-size="7" text-anchor="middle">시작 뒤 조회</text>
         </g>
 
         <g id="node-index" data-node-id="index" data-node-label="레시피 색인" tabindex="0" role="button" aria-label="레시피 색인 포커스, modern 전용 · 읽기 전용, 사내 클라우드 · uWSGI processes=1 (Flask)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="modern 전용 · 읽기 전용" data-node-tag="힌트" data-node-context="사내 클라우드 · uWSGI processes=1 (Flask)">
@@ -1321,8 +1348,8 @@ opened. The complete license is preserved in
         <text x="361" y="236" class="t-backend" font-size="7" text-anchor="middle">힌트</text>
         </g>
 
-        <g id="node-store" data-node-id="store" data-node-label="job 저장소" tabindex="0" role="button" aria-label="job 저장소 포커스, SQLite WAL, 사내 클라우드 · uWSGI processes=1 (Flask)" aria-pressed="false" data-node-kind="database" data-node-sublabel="SQLite WAL" data-node-tag="상태의 원본" data-node-context="사내 클라우드 · uWSGI processes=1 (Flask)">
-          <title>job 저장소 · SQLite WAL · 사내 클라우드 · uWSGI processes=1 (Flask) · 상태의 원본</title>
+        <g id="node-store" data-node-id="store" data-node-label="job 저장소" tabindex="0" role="button" aria-label="job 저장소 포커스, job · 프리셋 · 채팅, 사내 클라우드 · uWSGI processes=1 (Flask)" aria-pressed="false" data-node-kind="database" data-node-sublabel="job · 프리셋 · 채팅" data-node-tag="상태의 원본" data-node-context="사내 클라우드 · uWSGI processes=1 (Flask)">
+          <title>job 저장소 · job · 프리셋 · 채팅 · 사내 클라우드 · uWSGI processes=1 (Flask) · 상태의 원본</title>
           <rect x="294" y="460" width="134" height="64" rx="8" class="c-mask"/>
           <rect x="294" y="460" width="134" height="64" rx="8" class="c-database" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(300 466) scale(0.6875)">
@@ -1330,14 +1357,14 @@ opened. The complete license is preserved in
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
           <text data-node-label="" x="361" y="490" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">job 저장소</text>
-        <text x="361" y="506" class="t-muted" font-size="9" text-anchor="middle">SQLite WAL</text>
+        <text x="361" y="506" class="t-muted" font-size="9" text-anchor="middle">job · 프리셋 · 채팅</text>
         <text x="361" y="516" class="t-database" font-size="7" text-anchor="middle">상태의 원본</text>
         </g>
 
         <g id="node-scheduler" data-node-id="scheduler" data-node-label="스케줄러" tabindex="0" role="button" aria-label="스케줄러 포커스, 스레드 1 · FIFO, 사내 클라우드 · uWSGI processes=1 (Flask)" aria-pressed="false" data-node-kind="backend" data-node-sublabel="스레드 1 · FIFO" data-node-tag="예산 32" data-node-context="사내 클라우드 · uWSGI processes=1 (Flask)">
           <title>스케줄러 · 스레드 1 · FIFO · 사내 클라우드 · uWSGI processes=1 (Flask) · 예산 32</title>
           <rect x="294" y="600" width="134" height="64" rx="8" class="c-mask"/>
-          <rect x="294" y="600" width="134" height="64" rx="8" class="c-backend" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <rect x="294" y="600" width="134" height="64" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(300 606) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1361,7 +1388,7 @@ opened. The complete license is preserved in
         <g id="node-snapshot" data-node-id="snapshot" data-node-label="스냅샷 폴더" tabindex="0" role="button" aria-label="스냅샷 폴더 포커스, 로컬 디스크 · 임시, 사내 클라우드 · uWSGI processes=1 (Flask)" aria-pressed="false" data-node-kind="database" data-node-sublabel="로컬 디스크 · 임시" data-node-context="사내 클라우드 · uWSGI processes=1 (Flask)">
           <title>스냅샷 폴더 · 로컬 디스크 · 임시 · 사내 클라우드 · uWSGI processes=1 (Flask)</title>
           <rect x="802" y="320" width="134" height="64" rx="8" class="c-mask"/>
-          <rect x="802" y="320" width="134" height="64" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
+          <rect x="802" y="320" width="134" height="64" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(808 326) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -1385,7 +1412,7 @@ opened. The complete license is preserved in
         <g id="node-opensearch" data-node-id="opensearch" data-node-label="OpenSearch" tabindex="0" role="button" aria-label="OpenSearch 포커스, idp_ver · meas_hist, 아키텍처 구성요소" aria-pressed="false" data-node-kind="database" data-node-sublabel="idp_ver · meas_hist" data-node-context="아키텍처 구성요소">
           <title>OpenSearch · idp_ver · meas_hist · 아키텍처 구성요소</title>
           <rect x="294" y="40" width="134" height="64" rx="8" class="c-mask"/>
-          <rect x="294" y="40" width="134" height="64" rx="8" class="c-database" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
+          <rect x="294" y="40" width="134" height="64" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(300 46) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -1397,7 +1424,7 @@ opened. The complete license is preserved in
         <g id="node-source" data-node-id="source" data-node-label="원본 장비 FTP" tabindex="0" role="button" aria-label="원본 장비 FTP 포커스, Hitachi CD-SEM, 아키텍처 구성요소" aria-pressed="false" data-node-kind="external" data-node-sublabel="Hitachi CD-SEM" data-node-context="아키텍처 구성요소">
           <title>원본 장비 FTP · Hitachi CD-SEM · 아키텍처 구성요소</title>
           <rect x="1061" y="180" width="134" height="64" rx="8" class="c-mask"/>
-          <rect x="1061" y="180" width="134" height="64" rx="8" class="c-external" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
+          <rect x="1061" y="180" width="134" height="64" rx="8" class="c-external" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1067 186) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
@@ -1406,28 +1433,16 @@ opened. The complete license is preserved in
         <text x="1128" y="226" class="t-muted" font-size="10.5" text-anchor="middle">Hitachi CD-SEM</text>
         </g>
 
-        <g id="node-targets" data-node-id="targets" data-node-label="대상 장비 FTP" tabindex="0" role="button" aria-label="대상 장비 FTP 포커스, 여러 대 · 같은 경로, 아키텍처 구성요소" aria-pressed="false" data-node-kind="external" data-node-sublabel="여러 대 · 같은 경로" data-node-context="아키텍처 구성요소">
-          <title>대상 장비 FTP · 여러 대 · 같은 경로 · 아키텍처 구성요소</title>
+        <g id="node-targets" data-node-id="targets" data-node-label="대상 장비 FTP" tabindex="0" role="button" aria-label="대상 장비 FTP 포커스, 같은 경로 · 날짜 백업, 아키텍처 구성요소" aria-pressed="false" data-node-kind="external" data-node-sublabel="같은 경로 · 날짜 백업" data-node-context="아키텍처 구성요소">
+          <title>대상 장비 FTP · 같은 경로 · 날짜 백업 · 아키텍처 구성요소</title>
           <rect x="1061" y="460" width="134" height="64" rx="8" class="c-mask"/>
-          <rect x="1061" y="460" width="134" height="64" rx="8" class="c-external" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
+          <rect x="1061" y="460" width="134" height="64" rx="8" class="c-external" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1067 466) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
           <text data-node-label="" x="1128" y="490" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">대상 장비 FTP</text>
-        <text x="1128" y="506" class="t-muted" font-size="10.5" text-anchor="middle">여러 대 · 같은 경로</text>
-        </g>
-
-        <g id="node-minio" data-node-id="minio" data-node-label="MinIO" tabindex="0" role="button" aria-label="MinIO 포커스, 백업 보관, 아키텍처 구성요소" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="백업 보관" data-node-tag="Phase 3" data-node-context="아키텍처 구성요소">
-          <title>MinIO · 백업 보관 · 아키텍처 구성요소 · Phase 3</title>
-          <rect x="1061" y="600" width="134" height="64" rx="8" class="c-mask"/>
-          <rect x="1061" y="600" width="134" height="64" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(1067 606) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
-          </g>
-          <text data-node-label="" x="1128" y="630" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">MinIO</text>
-        <text x="1128" y="646" class="t-muted" font-size="9" text-anchor="middle">백업 보관</text>
-        <text x="1128" y="656" class="t-cloud" font-size="7" text-anchor="middle">Phase 3</text>
+        <text x="1128" y="506" class="t-muted" font-size="10" text-anchor="middle">같은 경로 · 날짜 백업</text>
         </g>
 
         <!-- Connection labels -->
@@ -1443,9 +1458,9 @@ opened. The complete license is preserved in
           <rect x="219" y="332" width="30" height="14" rx="3" class="c-mask"/>
           <text x="234" y="342" class="t-edge-security" font-size="10" font-weight="500" text-anchor="middle">신원</text>
         </g>
-        <g data-edge-from="api" data-edge-to="browse" data-edge-label="목록 · 점검" data-edge-key="3" data-edge-id="api-browse">
-          <rect x="532.6" y="270" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="564" y="280" class="t-edge-default" font-size="9.4" font-weight="500" text-anchor="middle">목록 · 점검</text>
+        <g data-edge-from="api" data-edge-to="browse" data-edge-label="목록" data-edge-key="3" data-edge-id="api-browse">
+          <rect x="437" y="258.5" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="452" y="268.5" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">목록</text>
         </g>
         <g data-edge-from="api" data-edge-to="index" data-edge-label="version 조회" data-edge-key="4" data-edge-id="api-index">
           <rect x="327.2" y="300" width="67.6" height="14" rx="3" class="c-mask"/>
@@ -1463,45 +1478,49 @@ opened. The complete license is preserved in
           <rect x="856.5" y="185" width="30" height="14" rx="3" class="c-mask"/>
           <text x="871.5" y="195" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">LIST</text>
         </g>
-        <g data-edge-from="browse" data-edge-to="targets" data-edge-label="존재 확인" data-edge-key="8" data-edge-id="browse-targets">
-          <rect x="555.8" y="389" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="582.4" y="399" class="t-edge-default" font-size="9.8" font-weight="500" text-anchor="middle">존재 확인</text>
+        <g data-edge-from="api" data-edge-to="toolread" data-edge-label="시작 · 조회" data-edge-key="8" data-edge-id="api-toolread">
+          <rect x="456.6" y="369" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="488" y="379" class="t-edge-default" font-size="9.4" font-weight="500" text-anchor="middle">시작 · 조회</text>
         </g>
-        <g data-edge-from="index" data-edge-to="redis" data-edge-label="목록 · 위치" data-edge-key="9" data-edge-id="index-redis">
-          <rect x="456.6" y="122" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="488" y="132" class="t-edge-default" font-size="9.4" font-weight="500" text-anchor="middle">목록 · 위치</text>
+        <g data-edge-from="toolread" data-edge-to="source" data-edge-label="원본 버전" data-edge-key="9" data-edge-id="toolread-source">
+          <rect x="679.4" y="262" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="706" y="272" class="t-edge-default" font-size="9.8" font-weight="500" text-anchor="middle">원본 버전</text>
         </g>
-        <g data-edge-from="index" data-edge-to="opensearch" data-edge-label="장비별 version" data-edge-key="10" data-edge-id="index-opensearch">
+        <g data-edge-from="toolread" data-edge-to="targets" data-edge-label="대상 버전 · 존재" data-edge-key="10" data-edge-id="toolread-targets">
+          <rect x="522.2" y="418" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="565.6" y="428" class="t-edge-default" font-size="9.2" font-weight="500" text-anchor="middle">대상 버전 · 존재</text>
+        </g>
+        <g data-edge-from="index" data-edge-to="redis" data-edge-label="목록 · 위치" data-edge-key="11" data-edge-id="index-redis">
+          <rect x="420.6" y="122" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="452" y="132" class="t-edge-default" font-size="9.4" font-weight="500" text-anchor="middle">목록 · 위치</text>
+        </g>
+        <g data-edge-from="index" data-edge-to="opensearch" data-edge-label="장비별 version" data-edge-key="12" data-edge-id="index-opensearch">
           <rect x="322.4" y="160" width="77.2" height="14" rx="3" class="c-mask"/>
           <text x="361" y="170" class="t-edge-default" font-size="9" font-weight="500" text-anchor="middle">장비별 version</text>
         </g>
-        <g data-edge-from="scheduler" data-edge-to="store" data-edge-label="대기 job" data-edge-key="11" data-edge-id="scheduler-store">
+        <g data-edge-from="scheduler" data-edge-to="store" data-edge-label="대기 job" data-edge-key="13" data-edge-id="scheduler-store">
           <rect x="336.8" y="580" width="48.4" height="14" rx="3" class="c-mask"/>
           <text x="361" y="590" class="t-edge-default" font-size="9.6" font-weight="500" text-anchor="middle">대기 job</text>
         </g>
-        <g data-edge-from="scheduler" data-edge-to="engine" data-edge-label="시작" data-edge-key="12" data-edge-id="start-job">
-          <rect x="625.975" y="612" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="640.975" y="622" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">시작</text>
+        <g data-edge-from="scheduler" data-edge-to="engine" data-edge-label="시작" data-edge-key="14" data-edge-id="start-job">
+          <rect x="854" y="558" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="869" y="568" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">시작</text>
         </g>
-        <g data-edge-from="engine" data-edge-to="source" data-edge-label="수집 (읽기)" data-edge-key="13" data-edge-id="collect">
+        <g data-edge-from="engine" data-edge-to="source" data-edge-label="수집 (읽기)" data-edge-key="15" data-edge-id="collect">
           <rect x="970.6" y="416" width="62.8" height="14" rx="3" class="c-mask"/>
           <text x="1002" y="426" class="t-edge-emphasis" font-size="9.4" font-weight="500" text-anchor="middle">수집 (읽기)</text>
         </g>
-        <g data-edge-from="engine" data-edge-to="snapshot" data-edge-label="바이트" data-edge-key="14" data-edge-id="keep-snapshot">
+        <g data-edge-from="engine" data-edge-to="snapshot" data-edge-label="바이트" data-edge-key="16" data-edge-id="keep-snapshot">
           <rect x="816.1500000000001" y="415" width="38.8" height="14" rx="3" class="c-mask"/>
           <text x="835.5500000000001" y="425" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">바이트</text>
         </g>
-        <g data-edge-from="engine" data-edge-to="targets" data-edge-label="put · 재다운로드" data-edge-key="15" data-edge-id="transfer">
-          <rect x="955.1" y="465" width="86.8" height="14" rx="3" class="c-mask"/>
-          <text x="998.5" y="475" class="t-edge-emphasis" font-size="9" font-weight="500" text-anchor="middle">put · 재다운로드</text>
+        <g data-edge-from="engine" data-edge-to="targets" data-edge-label="백업 · put · 재다운로드" data-edge-key="17" data-edge-id="transfer">
+          <rect x="938.3" y="510.04999999999995" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="998.5" y="520.05" class="t-edge-emphasis" font-size="8.8" font-weight="500" text-anchor="middle">백업 · put · 재다운로드</text>
         </g>
-        <g data-edge-from="engine" data-edge-to="store" data-edge-label="file 상태" data-edge-key="16" data-edge-id="file-state">
+        <g data-edge-from="engine" data-edge-to="store" data-edge-label="file 상태" data-edge-key="18" data-edge-id="file-state">
           <rect x="681.9" y="463.95" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
           <text x="708.5" y="473.95" class="t-edge-default" font-size="9.4" font-weight="500" text-anchor="middle">file 상태</text>
-        </g>
-        <g data-edge-from="engine" data-edge-to="minio" data-edge-label="덮어쓰기 전 백업" data-edge-key="17" data-edge-id="backup">
-          <rect x="921.6" y="612" width="86.8" height="14" rx="3" class="c-mask"/>
-          <text x="965" y="622" class="t-edge-dashed" font-size="9.3" font-weight="500" text-anchor="middle">덮어쓰기 전 백업</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
@@ -1525,17 +1544,13 @@ opened. The complete license is preserved in
             <rect x="270" y="727" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
             <text x="292" y="736" class="t-muted" font-size="10" font-weight="500">데이터베이스</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-x="410" data-legend-baseline="736" data-legend-width="93">
-            <rect x="410" y="727" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="432" y="736" class="t-muted" font-size="10" font-weight="500">클라우드</text>
+          <g data-legend-semantic-kind="security" data-legend-x="410" data-legend-baseline="736" data-legend-width="68">
+            <rect x="410" y="727" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="432" y="736" class="t-muted" font-size="10" font-weight="500">보안</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-x="525" data-legend-baseline="736" data-legend-width="68">
-            <rect x="525" y="727" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="547" y="736" class="t-muted" font-size="10" font-weight="500">보안</text>
-          </g>
-          <g data-legend-semantic-kind="external" data-legend-x="615" data-legend-baseline="736" data-legend-width="68">
-            <rect x="615" y="727" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="637" y="736" class="t-muted" font-size="10" font-weight="500">외부</text>
+          <g data-legend-semantic-kind="external" data-legend-x="500" data-legend-baseline="736" data-legend-width="68">
+            <rect x="500" y="727" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="522" y="736" class="t-muted" font-size="10" font-weight="500">외부</text>
           </g>
         </g>
       </svg>

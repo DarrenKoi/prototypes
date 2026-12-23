@@ -1,6 +1,9 @@
 # Spec: 레시피 횡전개 앱 `bulk_recipe_copy` v1
 
-Status: ready-for-agent
+> **2026-10-18 기준입니다.** 그 뒤에 바뀐 것은 [`03`](../architecture/03-system-architecture.md)의 6절에 있고, 어긋나면 03을 따릅니다.
+> 바뀐 곳: 레시피의 정의(D5), 사전 점검과 확인(D5, D9), 쓰기 규칙(D3, D6), 장비 작업자(D2, D7), 스케줄러의 예약(D7), 재기동 대조의
+> `uncertain`(D4), HTTP API(03의 7절), 화면([`07`](../modern-ui/07-file-manager-ui.md)). 만드는 순서는
+> [`tickets/00-index.md`](tickets/00-index.md)입니다.
 
 출처는 `handoff.md` r3(2026-10-18 grilling 확정)입니다. 거기 "확정한 결정"을 그대로
 옮겼고, 이 문서에서 새로 정한 것은 **(스펙 결정)**으로 표시했습니다. OFFICE-VERIFY
