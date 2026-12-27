@@ -41,6 +41,15 @@ const WAFERS = FOUPS.flatMap(f => {
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
 [['COM10234', 6, '이도윤', 351], ['COM10234', 7, '이도윤', 351], ['ENG31556', 2, '박서준', 203], ['COM20871', 12, '최지우', 48], ['COM20871', 13, '김하늘', 48], ['ENG52390', 21, '정민재', 9]].forEach(([foup, slot, by, ago], i) =>
   WAFERS.push({ id: nextId++, foup, slot, lot: 'LOT-' + 'GDAEEB'[i] + (2107 + i * 731), owner: by, status: 'scrap', gone: { on: daysAgo(ago).toISOString(), by }, f: { step: STEPS[i % 5], purpose: PURPOSE[i % 5], recipe: 'RCP_CD_01', note: '', eval: EVAL[i % 5] } }));
+// 사진. 원본은 여기 하나이고 WAFER에는 번호만 있습니다. 아래 그림은 지어낸 것입니다
+const PICS = new Map();
+const svg = s => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><rect width="480" height="360" fill="#fff"/>${s}</svg>`);
+const waferMap = k => svg('<circle cx="240" cy="180" r="166" fill="#eee" stroke="#999"/>' + Array.from({ length: 169 }, (_, i) => [i % 13 - 6, (i / 13 | 0) - 6]).filter(([x, y]) => x * x + y * y < 42).map(([x, y]) => `<rect x="${229 + x * 24}" y="${169 + y * 24}" width="22" height="22" fill="hsl(${Math.round(210 - Math.hypot(x - k % 3, y + k % 4) * 26)} 62% 58%)"/>`).join(''));
+const lines = k => svg('<rect width="480" height="360" fill="#3a3a3a"/>' + Array.from({ length: 9 }, (_, i) => `<path d="M${20 + i * 54} 0q${k % 2 ? 7 : -5} 90 0 180t0 180h26q${k % 2 ? -4 : 6} -90 0 -180t0 -180z" fill="#b9b9b9"/>`).join(''));
+[['COM10234', 9, 1], ['COM10234', 12, 2], ['COM10234', 7, 1], ['COM20871', 4, 1], ['ENG20871', 8, 1], ['COM40127', 7, 1], ['COM60418', 13, 1], ['COM60418', 7, 2]].forEach(([c, s, n], i) => {
+  const w = WAFERS.find(w => w.status === 'in' && w.foup === c && w.slot === s); if (!w) return;
+  w.img = Array.from({ length: n }, (_, j) => { const id = 'p' + (PICS.size + 1); PICS.set(id, { url: (i + j) % 2 ? lines(i) : waferMap(i), by: w.owner, on: daysAgo(1 + i).toISOString() }); return id; });
+});
 // 붙여 넣기를 해 볼 표. Excel이 클립보드에 넣는 HTML처럼 병합, 처음 보는 열, 틀린 SLOT, 이미 있는 자리가 섞여 있습니다
 const SAMPLE = (() => {
   const at = (c, s) => WAFERS.find(w => w.foup === c && w.slot === s), td = (v, a = '') => `<td${a}>${v}</td>`;
@@ -62,7 +71,7 @@ const SAMPLE = (() => {
 // 머문 기록: WAFER 한 장이 한 FOUP에 있던 동안이 한 줄. out이 없으면 지금 있음, vals는 나갈 때의 값, past는 있는 동안 지나간 값.
 // slots는 그 FOUP 안에서 차례로 있던 자리, hops[i]는 slots[i]에서 slots[i+1]로 바꾼 때와 그때의 값. SLOT별 이력은 여기서 나옵니다
 const STAYS = (() => {
-  const out = [], iso = n => daysAgo(n).toISOString(), copy = w => ({ lot: w.lot, owner: w.owner, f: { ...w.f } }), book = c => FOUPS.find(f => f.code === c).ledger, moved = [];
+  const out = [], iso = n => daysAgo(n).toISOString(), copy = w => ({ lot: w.lot, owner: w.owner, f: { ...w.f }, img: w.img }), book = c => FOUPS.find(f => f.code === c).ledger, moved = [];
   const free = (code, t, from, to) => !out.some(s => s.foup === code && s.slots[0] === t && s.in.on < to && (s.out?.on ?? '9') > from);      // 한 SLOT의 기간은 겹치지 않음
   const steps = w => { const i = STEPS.indexOf(w.f.step); return STEPS.slice(Math.max(0, i - 1 - rnd(2)), Math.max(0, i)).map(v => ['step', v]); };
   const scrapped = WAFERS.filter(w => w.status === 'scrap'), ago = d => Math.round((Date.now() - new Date(d)) / 864e5), began = {};

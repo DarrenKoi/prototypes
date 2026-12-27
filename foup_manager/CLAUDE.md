@@ -19,7 +19,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 쿠키로 충분, FOUP별 사용 SLOT 수까지만 알 수 있음(측정 이력에서 간접으로), 장부는 누구나 만들기, 같은 팀이면 누구나 서로 초대하고 다른
 팀은 못 보는 것이 기본, MinIO 주기 백업, 폐기한 WAFER의 기록은 1년 보관(나간 WAFER는 지우지 않음), 팀이 바뀐 멤버는 빼지 않고 관리자에게
 알림, 엔지니어 FOUP(`ENG`, `COM`)만 다루고 공정 FOUP은 대상이 아님, 백업은 암호화하지 않음, 이력에서 FOUP별·SLOT별로 들어오고 나간 WAFER를
-보고 Recipe·공정 스텝·담당자 등으로 찾기.
+보고 Recipe·공정 스텝·담당자 등으로 찾기, 모든 화면에서 남의 WAFER도 같은 정보, 내 WAFER와 장부의 수정 모드, 사진 붙여 넣기와 끌어다 놓기,
+한 칸이라도 적힌 열은 삭제 안 됨.
 
 ## 역할 (user-confirmed 2026-12-24, `hht_file_manager`와 같은 방식)
 
@@ -39,7 +40,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 파일 | 담는 것 |
 | --- | --- |
 | `docs/architecture/01-system-architecture.md` | 구조, 결정과 이유, 데이터, **불변식(5절)**, 권한, 단계, 확인할 것(V), 정할 것(U) |
-| `docs/architecture/02-data-pipeline.md` | 붙여 넣기, 저장, 동기화, 측정 이력 읽기, 이력과 찾기, 팀 명단, 백업 설정, 폐기 기록 지우기 |
+| `docs/architecture/02-data-pipeline.md` | 붙여 넣기, 저장, 동기화, 측정 이력 읽기, 이력과 찾기, 팀 명단, 백업 설정, 폐기 기록 지우기, 사진 |
 | `docs/ui/03-screens.md` | 화면과 놓치면 안 되는 것 |
 | `docs/letters/` | office agent의 입구와 주고받은 기록 |
 | `docs/codex-review/` | Codex에 보낸 설계 검토 요청과 결과 |
@@ -54,12 +55,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 5절의 불변식은 화면이나 기능을 바꿔도 지킨다. 새 기능이 아래에 걸리면 01에 이유를 적고 사용자에게 묻는다.
 
+- 어느 화면이든 장부의 모든 열을 보인다. 화면마다 열을 따로 고르지 않는다. 다른 사람의 WAFER도 내 것과 같은 만큼 보인다.
+- 한 칸이라도 적힌 열은 지우지 않는다. 지난 WAFER의 기록에만 있어도 같다.
 - WAFER 한 줄은 평생 한 장부에 속한다. 장부를 넘는 기능은 "이쪽은 나감, 저쪽은 새 줄"로 만든다.
 - 쓰는 길은 하나다. 값과 변경 기록이 한 트랜잭션이고, 실시간 동기화·이력·되돌리기가 모두 그 기록에서 나온다. 기록을 거치지 않는
   쓰기를 만들지 않는다.
 - 새 서버(작업 큐, WebSocket 서버, 별도 DB)를 들이지 않는다.
 - 측정 이력의 값으로 장부를 고치지 않는다. 그 값은 읽은 시각이 아니라 측정한 시각의 것이다. 전산에 쓰지 않는다.
-- 장부의 원본은 SQLite 한 곳이다. OpenSearch와 Redis는 읽기만 하고, MinIO에는 백업만 둔다(암호화하지 않음). MinIO는 여러 앱이 함께 쓰므로 경로 없이
+- 장부의 원본은 SQLite 한 곳이다. OpenSearch와 Redis는 읽기만 하고, MinIO에는 백업(암호화하지 않음)과 사진의 원본을 둔다. MinIO는 여러 앱이 함께 쓰므로 경로 없이
   지우는 호출을 만들지 않는다.
 
 ## 이 repo에 올리지 않는 것
