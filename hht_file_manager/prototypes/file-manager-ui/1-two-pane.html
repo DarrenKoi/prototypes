@@ -71,7 +71,7 @@
   /* 수정: 명단 붙여 넣기 (제안, param-list.js) */
   .lsmode, .lsopts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .lspaste { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; } .lspaste > textarea { height: 400px; resize: none; font-size: 12px; line-height: 1.7; white-space: pre; tab-size: 22; } .lspaste > div { display: grid; gap: 10px; align-content: start; } .lsprev td { max-width: 420px; }
   .ls3 { display: grid; grid-template-columns: 220px 210px minmax(0, 1fr); gap: 16px; align-items: start; } .ls3 .glist h3 { padding: 6px 10px 2px; } .ls3 .gbtn { justify-content: space-between; flex-wrap: nowrap; } .ls3 .gbtn > .mono { overflow: hidden; text-overflow: ellipsis; } .lsl { display: grid; gap: 6px; } .lsl .sk-input { width: 100%; padding: 6px 10px; font-size: 12px; } .lsl .glist { max-height: 520px; } .lsr { display: grid; gap: 10px; min-width: 0; } .lsr > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 30px; }
-  .lssafe { border-color: var(--sk-ink); } .lso { color: var(--sk-bad); } .lsprm tr.near td { box-shadow: inset 0 1px 0 var(--sk-warn-border), inset 0 -1px 0 var(--sk-warn-border); } .hint .end .link { white-space: nowrap; }
+  .lssafe { border-color: var(--sk-ink); } .lsown { max-height: 230px; overflow: auto; } .lsown .q-row { cursor: pointer; } .lso { color: var(--sk-bad); } .lsprm tr.near td { box-shadow: inset 0 1px 0 var(--sk-warn-border), inset 0 -1px 0 var(--sk-warn-border); } .hint .end .link { white-space: nowrap; }
   @media (max-width: 1100px) { .lspaste, .ls3 { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 1100px) { .cols { grid-template-columns: 1fr 1fr; } .talk { grid-template-columns: minmax(0, 1fr); } }
 </style>
@@ -91,7 +91,7 @@ Object.assign(S, { edit: null, saved: null, from: null, how: 'list', paste: { te
     { id: 'p3', name: '세 팹 대표', by: '엔지니어 C', at: '11-27', tools: ['ACD01', 'ACD04', 'BCD01', 'BCD04', 'CCD01', 'CCD02'] }] });
 
 // ---------- 원본에서 읽은 것 ----------
-const T = () => TOOLS.filter(t => S.targets.has(t.id) && t.id !== S.src).map(t => t.id);          // 원본은 대상에서 저절로 빠진다
+const T = () => TOOLS.filter(t => S.targets.has(t.id) && t.id !== srcId()).map(t => t.id);          // 원본은 대상에서 저절로 빠진다
 const classes = () => S.src ? CLASSES.filter(c => !(NO_CLASS[S.src] || []).includes(c)) : [];
 const recipes = () => S.src && S.cls ? RECIPES.filter(r => r.cls === S.cls).map(r => ({ r, ver: verOf(S.src, r) })).filter(x => x.ver).sort((a, b) => a.r.idp.localeCompare(b.r.idp)) : [];
 const WAFERS = new Map([...Map.groupBy(RECIPES, r => `${r.cls}/${r.idw}`)].map(([key, rs]) => { const w = { key, p: key + '.idw', cls: rs[0].cls, idw: rs[0].idw, name: rs[0].idw + '.idw', kind: 'idw', files: 1, bytes: 90000 + hash(key) % 80000, mtime: rs.map(r => r.mtime).sort()[0], n: rs.length }; w.r = w; return [key, w]; }));
@@ -173,7 +173,7 @@ const at = (t, u) => busy.has(`${t}|${u.p}`) ? { k: 'busy' } : statusOf(t, u);
 
 
 // ---------- 프리셋: 팀이 함께 쓴다. 누구나 고칠 수 있으므로 마지막으로 고친 사람과 날을 늘 보여 준다 ----------
-const less = l => l.filter(t => t !== S.src);
+const less = l => l.filter(t => t !== srcId());
 const isNow = p => { const l = less(p.tools); return l.length > 0 && l.length === T().length && l.every(t => S.targets.has(t)); };
 const lastJob = () => { const j = jobs.find(j => j.by === '나' && !j.edit); return j && { id: 'last', name: `지난 작업 #${j.id}`, tools: j.targets.map(t => t.id) }; };
 const byFab = l => FABS.map(f => [f, l.filter(t => tool(t).fab === f).length]).filter(x => x[1]).map(([f, n]) => `${f} ${n}대`).join(' · ');
@@ -183,8 +183,10 @@ const nameOk = () => S.naming?.trim() && !S.presets.some(p => p.name === S.namin
 // 행 번호(row)가 키다. 이름은 비거나 겹칠 수 있다. 같은 region은 이미지 한 장을 함께 쓰고 그 주인이 mother, 수식은 다른 행의 값으로 계산한다
 function paramsOf(src, r) {
   const l = [], add = (name, region, o) => l.push({ row: l.length + 1, name, region, pts: 4 + hash(r.p + region) % 10, send: hash(name + r.p) % 4 > 0, ...o });
+  if (hash('a' + r.p) % 5 === 0) add(hash(r.p) % 2 ? 'Dummy' : 'Align', 9, { mother: true, pts: 1 });
   ['TOP', 'MID', 'BOT', 'HOLE', 'EDGE'].slice(0, 3 + hash(r.p) % 3).forEach((a, i) => { add(a + '_CD', i + 1, { mother: true }); ['SP', 'LWR', 'L', 'R'].slice(0, i ? hash(r.p + a) % 4 : 3).forEach(b => add(`${a}_${b}`, i + 1)); });
-  const m = l.filter(p => p.mother).map(p => p.row);
+  const m = l.filter(p => p.mother && p.region !== 9).map(p => p.row);
+  if (m.length > 4 && hash('r' + r.p) % 2) l.find(p => p.row === m[4]).rel = m[3];              // EDGE_CD는 HOLE_CD에서 상대 이동해 잰다
   add('CD_MAX', 0, { refs: [m[0], m[1], m[2]], f: x => `max(${x.join(', ')})` }); add('', 0, { refs: [m[0], m[0] + 1], f: x => `abs(${x.join(' - ')})` });
   const cut = new Set(jobs.filter(j => j.edit && j.phase === 'done' && j.src === src && j.edit.p === r.p).flatMap(j => j.edit.rows));
   return l.filter(p => !cut.has(p.row));
@@ -194,6 +196,11 @@ const calc = (p, ps) => p.f ? p.f(p.refs.map(n => { const x = ps.find(x => x.row
 const opened = () => S.edit?.src === S.src ? S.edit : null;
 // 수식이 쓰는 파라미터는 지울 수 없다(사용자). 명단 붙여 넣기도 같은 규칙을 쓴다
 const usedBy = (ps, p) => ps.filter(x => x.refs?.includes(p.row));
+const KEEP = ['dummy', 'align'];                                   // 목적이 있어 설계한 파라미터. 늘 유지한다(사용자). 이름이 늘면 여기에만 더한다. 대소문자는 가리지 않는다
+const fixed = p => KEEP.some(k => p.name.toLowerCase().startsWith(k));
+const relTo = (ps, p) => ps.filter(x => x.rel === p.row || x.row === p.rel);   // 상대 이동으로 이어진 상대: 기준이 되는 것과 거기서 이동해 재는 것 둘 다(사용자)
+const lockKey = (ps, p) => fixed(p) ? 'keep' : relTo(ps, p).length ? 'rel' : usedBy(ps, p).length ? 'calc' : '';
+const lockWhy = (ps, p) => ({ keep: '목적이 있는 파라미터라 유지합니다', rel: '상대 이동으로 이어진 파라미터가 있어 지울 수 없습니다', calc: '수식이 이 값을 써서 지울 수 없습니다' })[lockKey(ps, p)] || '';
 // 풀기 전에는 저장할 수 없는 것: mother를 지우는데 이미지를 같이 쓰는 son이 남을 때
 const snags = ({ ps, del }) => ps.filter(p => p.mother && del.has(p.row)).map(p => ({ p, l: ps.filter(x => x.region === p.region && !del.has(x.row)) })).filter(s => s.l.length);
 
@@ -261,7 +268,7 @@ Object.assign(ACT, {
   check(f) { (f ? [f] : FABS).forEach(f => CHECK.set(f, { us: [...S.sel.values()], n: 0, ids: fabIds(f) })); },
   here() {},
   open(p) { const r = byPath(p); delete S.find.prm; S.reg = null; S.edit = { src: S.src, r: r.r, ver: r.ver, ps: [], del: new Set(), reading: true }; const e = S.edit; setTimeout(() => { e.ps = paramsOf(e.src, e.r); e.reading = false; render(); if (e === S.edit) document.querySelector('[aria-label="파라미터"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); },
-  cut(row) { ACT.cuts(row, S.edit.del.has(+row) ? '0' : '1'); }, cuts(rows, on) { const { ps, del } = S.edit; rows.split(',').map(n => ps.find(p => p.row === +n)).forEach(p => on !== '1' ? del.delete(p.row) : usedBy(ps, p).length || del.add(p.row)); }, uncut() { S.edit.del.clear(); },
+  cut(row) { ACT.cuts(row, S.edit.del.has(+row) ? '0' : '1'); }, cuts(rows, on) { const { ps, del } = S.edit; rows.split(',').map(n => ps.find(p => p.row === +n)).forEach(p => on !== '1' ? del.delete(p.row) : lockWhy(ps, p) || del.add(p.row)); }, uncut() { S.edit.del.clear(); },
   askEdit() { if (S.edit.del.size && !snags(S.edit).length) dlg.showModal(); },
   saveEdit() {
     const e = S.edit, ver = { v: e.ver.v + 1, at: now() }, u = unit('idp', { r: e.r, ver });
@@ -375,7 +382,7 @@ function targetTable(us) {
 // 프리셋: 누르면 대상이 바뀌고, 고른 장비를 새로 저장하거나 고쳐 저장한다. 이름 바꾸기와 지우기는 관리에서
 function presetBar() {
   const n = T().length, base = S.presets.find(p => p.id === S.base), known = S.presets.find(isNow);
-  return `<div class="line"><span class="sk-label">프리셋</span><div class="presets"><div class="chips">${[...S.presets, lastJob()].filter(Boolean).map(p => chip(`preset|${p.id}`, isNow(p), `${icon(p.id === 'last' ? 'clock' : 'bookmark')}${esc(p.name)} <small>${less(p.tools).length}대${p.tools.includes(S.src) ? ', 원본 빼고' : ''}</small>`)).join('')}${known ? `<span class="sk-meta">${esc(known.name)}: ${known.by === '나' ? '내가' : known.by + '가'} ${known.at}에 고침</span>` : ''}</div>
+  return `<div class="line"><span class="sk-label">프리셋</span><div class="presets"><div class="chips">${[...S.presets, lastJob()].filter(Boolean).map(p => chip(`preset|${p.id}`, isNow(p), `${icon(p.id === 'last' ? 'clock' : 'bookmark')}${esc(p.name)} <small>${less(p.tools).length}대${p.tools.includes(srcId()) ? ', 원본 빼고' : ''}</small>`)).join('')}${known ? `<span class="sk-meta">${esc(known.name)}: ${known.by === '나' ? '내가' : known.by + '가'} ${known.at}에 고침</span>` : ''}</div>
     <div class="chips">${S.naming !== null ? `<input id="pname" class="sk-input sm" data-in="pname" placeholder="프리셋 이름" aria-label="프리셋 이름" maxlength="50" value="${esc(S.naming)}">${btn(`${n}대 저장`, 'save', { cls: 'sm', dis: !n || !nameOk() })}${btn('취소', 'unname', { cls: 'ghost sm' })}<span class="sk-meta">${S.naming.trim() && !nameOk() ? '이미 있는 이름입니다' : '팀 모두에게 보입니다'}</span>`
       : `${btn('새 프리셋으로 저장', 'name', { ic: 'bookmark-plus', cls: 'sm', dis: !n || !!known, title: !n ? '장비를 먼저 고르십시오' : known ? '이미 있는 프리셋과 같습니다' : '' })}${base && n && !known ? `<button type="button" class="sk-btn sm" data-do="update"><span class="cutoff">${esc(base.name)}</span> 고쳐 저장</button>` : ''}<button type="button" class="link" style="margin:0" aria-expanded="${S.manage}" data-do="manage">${S.manage ? '관리 닫기' : '관리'}</button>${n ? '<button type="button" class="link" style="margin:0" data-do="none">대상 모두 빼기</button>' : ''}`}</div></div></div>
     ${S.manage ? `<div class="mng">${S.presets.map(p => `<div data-k="${p.id}"><input class="sk-input sm" data-in="rename" data-id="${p.id}" value="${esc(p.name)}" aria-label="프리셋 이름" maxlength="50"><span>${byFab(p.tools)}</span><span class="sk-meta">${p.by === '나' ? '내가' : p.by + '가'} ${p.at}에 고침</span><button type="button" class="link" data-do="del|${p.id}">${icon('trash-2')}지우기</button></div>`).join('')}${S.undo ? `<div><span>지운 프리셋: ${esc(S.undo.p.name)}</span><button type="button" class="link" data-do="undel">되돌리기</button></div>` : ''}${S.presets.length || S.undo ? '' : '<div>저장한 프리셋이 없습니다.</div>'}</div>` : ''}`;
@@ -408,17 +415,17 @@ const hit = p => pname(p).toLowerCase().includes((S.find.prm || '').trim().toLow
 const editHead = e => `<header><h2 class="sk-heading">파라미터</h2>${e ? `<b class="mono">${e.r.idp}</b><span class="sk-meta"><span class="mono">${e.src}</span>${e.reading ? '' : ` · v${e.ver.v} · ${e.ps.length}개`}</span>` : ''}<span class="end">${e && !e.reading ? find('prm', '파라미터 찾기', 'sm') : ''}<span class="sk-label">보기</span>${[['table', '표'], ['group', '묶음']].map(([k, t]) => chip(`evw|${k}`, S.editView === k, t, 'ink')).join('')}</span></header>`;
 const names = l => l.map(p => `<b class="mono">${pname(p)}</b>`).join(', ');
 const snagBox = e => snags(e).slice(0, 1).map(({ p, l }) =>   // 하나씩 푼다. 표를 밀지 않도록 아래에 붙은 줄에 둔다
-  `<div class="hint snag">${icon('triangle-alert')}<span>${names([p])} 이미지를 함께 쓰는 파라미터: ${names(l)}${l.some(x => usedBy(e.ps, x).length) ? '. 수식에 쓰이는 것이 있어 함께 지울 수 없습니다' : ''}</span><span class="end">${l.some(x => usedBy(e.ps, x).length) ? '' : btn(`${l.length}개도 함께 지우기`, `cuts|${l.map(x => x.row)}|1`, { cls: 'sm' })}${btn(`${pname(p)} 남기기`, `cuts|${p.row}|0`, { cls: 'sm' })}</span></div>`).join('');
+  `<div class="hint snag">${icon('triangle-alert')}<span>${names([p])} 이미지를 함께 쓰는 파라미터: ${names(l)}${l.some(x => lockWhy(e.ps, x)) ? '. 지울 수 없는 것이 있어 함께 지울 수 없습니다' : ''}</span><span class="end">${l.some(x => lockWhy(e.ps, x)) ? '' : btn(`${l.length}개도 함께 지우기`, `cuts|${l.map(x => x.row)}|1`, { cls: 'sm' })}${btn(`${pname(p)} 남기기`, `cuts|${p.row}|0`, { cls: 'sm' })}</span></div>`).join('');
 const editState = e => { const n = e.del.size, s = snags(e).length; return [!n ? '지울 파라미터를 고르십시오' : s ? `정할 것 ${s}개가 남았습니다` : n === e.ps.length ? '모두 지울 수는 없습니다' : `파라미터 ${n}개 지우기`, n > 0 && !s && n < e.ps.length]; };
 const editBar = e => { const [label, ok] = editState(e), l = e.ps.filter(p => e.del.has(p.row)); return `<div class="dashboard-surface act">${snagBox(e)}<div class="picked">${l.length ? `<b class="sk-body">지울 것 ${l.length}개</b>${l.slice(0, 6).map(p => `<span class="pill"><span class="mono">${pname(p)}</span><button type="button" data-do="cut|${p.row}" aria-label="${pname(p)} 남기기">${icon('x')}</button></span>`).join('')}${l.length > 6 ? `<span class="sk-meta">외 ${l.length - 6}개</span>` : ''}<button type="button" class="link" style="margin:0" data-do="uncut">비우기</button>` : ''}</div><span class="end">${btn(label, 'askEdit', { cls: 'sk-btn--primary', dis: !ok })}</span></div>`; };
-const usedNote = (e, p) => { const l = usedBy(e.ps, p); return l.length ? `<span class="sk-meta"> · 수식에 쓰임: <span class="mono">${l.map(pname).join(', ')}</span></span>` : ''; };
-const editRow = (e, p) => { const m = e.ps.find(x => x.mother && x.region === p.region), cut = e.del.has(p.row); return `<tr class="${cut ? 'cut' : ''} ${p.mother || !p.region ? 'first' : ''}" data-k="${p.row}"><td><input type="checkbox" data-do="cut|${p.row}" ${cut ? 'checked' : ''} ${usedBy(e.ps, p).length ? 'disabled title="수식이 이 값을 써서 지울 수 없습니다"' : ''} aria-label="${pname(p)} 지우기"></td><td class="num">${p.row}</td><td class="mono ${p.region && !p.mother ? 'son' : ''}">${pname(p)}</td><td>${p.f ? `<span class="mono">${calc(p, e.ps)}</span>` : p.mother ? 'mother' : m ? `<span class="mono">${pname(m)}</span> 이미지` : ''}${usedNote(e, p)}</td><td class="num">${p.pts}</td></tr>`; };
+const usedNote = (e, p) => { const to = (t, l) => l.length ? `${t}: <span class="mono">${l.map(pname).join(', ')}</span>` : '', l = [fixed(p) ? '목적이 있어 유지함' : '', to('상대 이동', relTo(e.ps, p)), to('수식에 쓰임', usedBy(e.ps, p))].filter(Boolean); return l.length ? `<span class="sk-meta"> · ${l.join(' · ')}</span>` : ''; };
+const editRow = (e, p) => { const m = e.ps.find(x => x.mother && x.region === p.region), cut = e.del.has(p.row); return `<tr class="${cut ? 'cut' : ''} ${p.mother || !p.region ? 'first' : ''}" data-k="${p.row}"><td><input type="checkbox" data-do="cut|${p.row}" ${cut ? 'checked' : ''} ${lockWhy(e.ps, p) ? `disabled title="${lockWhy(e.ps, p)}"` : ''} aria-label="${pname(p)} 지우기"></td><td class="num">${p.row}</td><td class="mono ${p.region && !p.mother ? 'son' : ''}">${pname(p)}</td><td>${p.f ? `<span class="mono">${calc(p, e.ps)}</span>` : p.mother ? 'mother' : m ? `<span class="mono">${pname(m)}</span> 이미지` : ''}${usedNote(e, p)}</td><td class="num">${p.pts}</td></tr>`; };
 // 묶음으로 보기: 같은 이미지를 쓰는 묶음을 하나씩. 지금과 저장한 뒤를 나란히
 function editGroups(e) {
   const groups = [...Map.groupBy(e.ps, p => p.region)].map(([r, l]) => ({ r, l, name: r ? pname(l.find(p => p.mother) || l[0]) : '수식', cut: l.filter(p => e.del.has(p.row)).length, snag: snags(e).filter(s => s.p.region === r).length }));
   const shown = groups.filter(g => g.l.some(hit)), g = shown.find(g => g.r === S.reg) || shown[0];
   const left = g ? g.l.filter(p => !e.del.has(p.row)) : [], uses = g?.r ? e.ps.filter(p => p.refs?.some(n => g.l.some(x => x.row === n)) && !e.del.has(p.row)) : [];
-  const row = (p, box) => `<div class="pr ${p.mother ? '' : 'son'} ${box && e.del.has(p.row) ? 'cut' : ''}">${box ? `<label><input type="checkbox" data-do="cut|${p.row}" ${e.del.has(p.row) ? 'checked' : ''} ${usedBy(e.ps, p).length ? 'disabled title="수식이 이 값을 써서 지울 수 없습니다"' : ''}> ` : '<span>'}<span class="mono">${pname(p)}</span>${box ? '</label>' : '</span>'}<span class="sk-meta">${p.f ? calc(p, e.ps) : `${p.mother ? 'mother · ' : ''}측정점 ${p.pts}개`}${box ? usedNote(e, p) : ''}</span></div>`;
+  const row = (p, box) => `<div class="pr ${p.mother ? '' : 'son'} ${box && e.del.has(p.row) ? 'cut' : ''}">${box ? `<label><input type="checkbox" data-do="cut|${p.row}" ${e.del.has(p.row) ? 'checked' : ''} ${lockWhy(e.ps, p) ? `disabled title="${lockWhy(e.ps, p)}"` : ''}> ` : '<span>'}<span class="mono">${pname(p)}</span>${box ? '</label>' : '</span>'}<span class="sk-meta">${p.f ? calc(p, e.ps) : `${p.mother ? 'mother · ' : ''}측정점 ${p.pts}개`}${box ? usedNote(e, p) : ''}</span></div>`;
   return `<div class="grp"><div class="glist">${shown.map(g2 => `<button type="button" class="gbtn" aria-pressed="${g2 === g}" data-do="reg|${g2.r}"><b class="mono">${g2.name}</b><span class="sk-meta">${g2.l.length}개${g2.cut ? ` · ${g2.cut}개 지움` : ''}</span>${g2.snag ? icon('triangle-alert') : ''}</button>`).join('') || empty('맞는 파라미터가 없습니다.')}</div>
     ${g ? `<div class="two"><div><h3 class="sk-title">지금 ${g.l.length}개</h3>${g.l.map(p => row(p, true)).join('')}</div><div><h3 class="sk-title">저장한 뒤 ${left.length}개</h3>${left.map(p => row(p, false)).join('') || '<p class="sk-meta">이 묶음은 남지 않습니다.</p>'}</div>${uses.length ? `<p class="wide">이 묶음의 값을 쓰는 수식: ${uses.map(p => `<b class="mono">${pname(p)}</b> <span class="mono">${calc(p, e.ps)}</span>`).join(', ')}</p>` : ''}</div>` : ''}</div>`;
 }
@@ -445,7 +452,7 @@ draw = () => {
     (S.view === 'jobs' ? historyPane() : S.view === 'chat' ? chatPane() : S.view === 'edit' ? `${lsMode()}${L.on ? listPane() : editPane()}` : S.view === 'download' ? `${srcPane()}${recipePane()}${actBar()}${downs.length ? `<section class="dashboard-surface" data-k="downs">${downs.map(downCard).join('')}</section>` : ''}`
       : `${copyPane()}${live.length ? `<section class="dashboard-surface pane" aria-label="진행 중인 작업"><header><h2 class="sk-heading">진행 중이거나 확인할 작업</h2><span class="sk-meta">끝나거나 닫은 작업은 히스토리에 남습니다</span><span class="end"><button type="button" class="link" style="margin:0" data-do="view|jobs">히스토리에서 모두 보기${icon('chevron-right')}</button></span></header><div>${jobList(live)}</div></section>` : ''}`), lsSample() || sampleBtn()));
   if (!dlg.open) return;
-  if (opened()) paint(document.getElementById('dlg-in'), editDialog(opened()));   // 대화상자는 수정에만 있다
+  if (L.on) paint(document.getElementById('dlg-in'), lsDialog()); else if (opened()) paint(document.getElementById('dlg-in'), editDialog(opened()));   // 대화상자는 수정에만 있다
 };
 // 채팅에 이미지: 붙여 넣기와 끌어다 놓기. paste 이벤트는 HTTPS가 아니어도 온다(navigator.clipboard.read는 HTTPS에서만)
 const IMG = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
