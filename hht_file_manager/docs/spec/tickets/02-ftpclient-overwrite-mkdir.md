@@ -10,6 +10,12 @@
 - [ ] `mkdir`: 한 단계씩 만들고, 이미 있으면 성공으로 봄
 - [ ] 로컬 FTP 서버를 상대로 위의 동작과 `TargetExists`, 중첩 폴더를 확인함
 - [ ] 복사해 온 사실과 원본의 버전을 vendored 폴더에 짧게 적음
+- [ ] **복사해 온 `replace()`가 지금 판인지 확인함.** 아래가 `False`여야 함. `True`이거나 `replace`가 없으면 기존 파일을 먼저 지우는
+  옛 판이거나 그 전의 사본이므로 `flask_modules`의 최신본으로 바꿈
+
+```bash
+python -c "import inspect; from ftp_handler.core.client import FtpClient as C; print('self.put(' in inspect.getsource(C.replace))"
+```
 
 **놓치면 안 되는 것**
 
