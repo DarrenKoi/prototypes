@@ -446,8 +446,8 @@ job의 결과와 버전 확인이 둘 다 있으면 **나중 것**을 보여 줍
 | --- | --- | --- | --- |
 | 1 | `tools`, `classes`, `recipes` | 복사 1단계, 다운로드와 수정의 고르기 | V2c |
 | 2 | `target-presets`, `chat` | 프리셋, 채팅. SQLite만 있으면 됨. 이미지(9.2절)는 글이 된 다음 | V10, V14 |
-| 3 | `version-checks` | 복사 2단계의 표 | V8 |
-| 4 | `preflight` | 복사 3단계. 3의 읽기에 class 폴더, raw 폴더 비교를 더한 것 | V8 |
+| 3 | `version-checks` | 복사 2단계의 표 | |
+| 4 | `preflight` | 복사 3단계. 3의 읽기에 class 폴더, raw 폴더 비교를 더한 것 | |
 | 5 | `POST jobs`, `jobs`, `progress` | 복사 시작, 진행, 히스토리 | 06의 관문 |
 | 6 | `downloads` | 다운로드 | |
 | 7 | `recipe-opens`, 그다음 `edits` | 수정. 여는 것까지는 읽기만이라 먼저 열 수 있음 | V12(저장만) |

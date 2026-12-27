@@ -19,23 +19,23 @@
 | 순서 | 티켓 | 막는 것 | 설계 |
 | --- | --- | --- | --- |
 | 1 | [01 앱 골격과 장비 목록](01-app-skeleton.md) | 없음 | V6 |
-| 2 | [02 `FtpClient` 쓰기](02-ftpclient-overwrite-mkdir.md) | 없음 | D2, D3 |
+| 2 | [02 `FtpClient` 쓰기](02-ftpclient-overwrite-mkdir.md) | 없음 | D3 |
 | 3 | [03 원본 탐색과 Recipe Finder](03-source-browse.md) | 01 | D5, D9 |
 | 4 | [13 실제 레시피 목록 명령](13-recipe-list-command.md) | 03, V2c | |
-| 5 | [16 장비 읽기와 버전 확인](16-version-check.md) | 03, V8 | D9 |
+| 5 | [16 장비 읽기와 버전 확인](16-version-check.md) | 03 | D9 |
 | 6 | [17 대상 단계와 프리셋](17-targets-presets.md) | 01(프리셋), 16(버전 표) | D8 |
 | 7 | [04 job 생성과 스냅샷 수집](04-job-snapshot.md) | 01, 03 | D5, D9 |
 | 8 | [11 원본 변경 탐지](11-source-change-detect.md) | 04 | |
 | 9 | [05 전송과 검증](05-transfer-verify.md) | 02, 04 | D7 |
 | 10 | [10 스케줄러](10-scheduler.md) | 05 | D7 |
-| 11 | **[15 덮어쓰기와 그 전의 백업](15-overwrite-backup.md)** | 02, 05 | D2, D3, D6 |
+| 11 | **[15 덮어쓰기와 그 전의 백업](15-overwrite-backup.md)** | 02, 05 | D3, D6 |
 | 12 | [06 사전 점검과 확인 단계](06-preflight-confirm.md) | 15, 16, 17 | D5, D9 |
 | 13 | [07 공유 `.idw`](07-idw-option.md) | 06 | D5, D6 |
 | 14 | [08 진행, 결과, 히스토리](08-results-view.md) | 05 | D1 |
 | 15 | [09 취소·닫기·재시도](09-cancel-close-retry.md) | 06, 08 | D7 |
 | 16 | [12 재기동 대조 복구](12-restart-recovery.md) | 07, 09, 10, 11, 15 | D4, D6 |
 | 17 | [14 사무실 첫 실측](14-office-first-run.md) | 위의 전부, 점검표의 관문 | |
-| 18 | [20 수정: 파라미터 삭제](20-edit-delete-params.md) | 14, V8, V12 | D12 |
+| 18 | [20 수정: 파라미터 삭제](20-edit-delete-params.md) | 14, V12 | D12 |
 | 아무 때나 | [18 다운로드](18-downloads.md) | 03 | D11 |
 | 아무 때나 | [19 채팅](19-chat.md) | 01 | D10 |
 
@@ -50,5 +50,4 @@
 
 - ~~`put` 덮어쓰기 모드와 `mkdir`을 upstream `flask_modules`와 SKEWNONO의 vendored 사본에도 넣고 검증합니다.~~ 2026-10-29
   완료(`flask_modules` `1ea1b6f`, `docs/architecture/old-repo-carryover.md` 3절).
-- "`DELE` 성공 뒤 `RNTO` 거부"를 예외에 따로 표시하는 upstream 변경(D2). 사용자가 정할 것입니다(03의 12절 6번).
 - SKEWNONO 상단 메뉴에 "레시피 복사" 외부 링크를 넣습니다.

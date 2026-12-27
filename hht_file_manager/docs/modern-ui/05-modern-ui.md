@@ -11,7 +11,7 @@ classic은 **장비 먼저**(장비 → class, idw, idp, recipe 네 칸 → 대�
 
 > 2026-12-23: 앱 화면은 [`07-file-manager-ui.md`](07-file-manager-ui.md)로 정했고, **그 화면은 이 문서의 version 색인을
 > 쓰지 않습니다.** 버전은 고른 것만 단추를 누를 때 장비에서 읽습니다(03의 D9. 2026-12-22에는 색인을 쓰기로 했다가
-> 바뀜). 이 문서는 modern 모드를 만들 때, 또는 장비의 `.idp`에서 버전을 읽을 수 없을 때(03의 V8) 씁니다. 4절의 시안
+> 바뀜). 이 문서는 modern 모드를 만들 때 씁니다. 4절의 시안
 > 셋은 고르지 않아 보관 폴더로 옮겼습니다.
 
 프로토타입: [`prototypes/archive/modern-ui/index.html`](../../prototypes/archive/modern-ui/index.html)을 브라우저로 엽니다.
