@@ -10,13 +10,13 @@ const LEDGERS = [
   { id: 'b', name: '박막 공동 평가', team: '박막팀', members: ['오세훈', '윤가람', '김하늘'], cols: [...COLS, ['thk', '목표 두께']], saved: {} },
   { id: 'c', name: '내 장부', team: '계측팀', members: ['김하늘'], cols: [...COLS], saved: {} },
 ];
-// sys: 사내 전산이 말하는 사용 SLOT 수. null이면 아직 읽지 못함
+// sys: 마지막으로 측정했을 때 채워져 있던 SLOT 수, on: 그 측정이 며칠 전인지. null이면 측정한 적이 없음.
 const FOUPS = [
-  { code: 'COM10234', owner: '김하늘', ledger: 'a', sys: 22 }, { code: 'ENG20871', owner: '이도윤', ledger: 'a', sys: 25 },
-  { code: 'COM20871', owner: '이도윤', ledger: 'a', sys: 13 }, { code: 'ENG31556', owner: '박서준', ledger: 'a', sys: 18 },
-  { code: 'COM40127', owner: '최지우', ledger: 'a', sys: 9 }, { code: 'ENG52390', owner: '정민재', ledger: 'a', sys: null },
-  { code: 'COM60418', owner: '오세훈', ledger: 'b', sys: 16 }, { code: 'ENG71102', owner: '윤가람', ledger: 'b', sys: 11 },
-  { code: 'ENG10234', owner: '김하늘', ledger: 'c', sys: 7 },
+  { code: 'COM10234', owner: '김하늘', ledger: 'a', sys: 22, on: 1 }, { code: 'ENG20871', owner: '이도윤', ledger: 'a', sys: 25, on: 2 },
+  { code: 'COM20871', owner: '이도윤', ledger: 'a', sys: 13, on: 2 }, { code: 'ENG31556', owner: '박서준', ledger: 'a', sys: 18, on: 4 },
+  { code: 'COM40127', owner: '최지우', ledger: 'a', sys: 9, on: 1 }, { code: 'ENG52390', owner: '정민재', ledger: 'a', sys: null },
+  { code: 'COM60418', owner: '오세훈', ledger: 'b', sys: 16, on: 3 }, { code: 'ENG71102', owner: '윤가람', ledger: 'b', sys: 11, on: 6 },
+  { code: 'ENG10234', owner: '김하늘', ledger: 'c', sys: 7, on: 2 },
 ];
 const FILL = { COM10234: 22, ENG20871: 25, COM20871: 14, ENG31556: 18, COM40127: 9, ENG52390: 20, COM60418: 16, ENG71102: 11, ENG10234: 7 };
 const STEPS = ['S110 DEPO', 'S120 ETCH', 'S130 CLEAN', 'S140 CMP', 'S150 PHOTO'];
@@ -50,8 +50,42 @@ const SAMPLE = (() => {
     ...[1, 2, 3, 4, 5, 6].map(s => ['ENG63005', '#' + s, 'LOT-K5521', s < 4 ? '한소율' : '강다인', 'S120 ETCH', '두께 편차 분석', 'RCP_THK_04', s === 2 ? '가장자리<br>결함 있음' : '', '4' + s]),
     ['ENG63005', '6~8', 'LOT-K5522', '한소율', 'S120 ETCH', '두께 편차 분석', 'RCP_THK_04', '', '47'], ['ENG63005', '9', '', '', '', '', '', '', ''],
     ['COM40127', '1', 'LOT-Z9001', '최지우', 'S150 PHOTO', '기준 시료', 'RCP_CD_05', '', '44'],
+    ...[3, 4].map(s => ['DEV-A017', s, 'LOT-Q7710', '박서준', 'S140 CMP', '기준 시료', 'RCP_CD_05', '', '43']),       // 공정 FOUP. 넣지 않습니다
   ];
-  let html = `<table><tr>${td('계측 1파트 WAFER 현황 ', ' colspan=9')}</tr><tr>${['Foup ID', 'Slot', 'Lot ID', '담당자', '공정 STEP', '목적', 'Recipe', '특이사항', 'CD 값(nm)'].map(h => td(h)).join('')}</tr>`;
+  const title = '계측 1파트 WAFER 현황', head = ['Foup ID', 'Slot', 'Lot ID', '담당자', '공정 STEP', '목적', 'Recipe', '특이사항', 'CD 값(nm)'];
+  let html = `<table><tr>${td(title, ' colspan=9')}</tr><tr>${head.map(h => td(h)).join('')}</tr>`;
   rows.forEach((r, i) => { const first = !i || rows[i - 1][0] !== r[0], span = rows.filter(x => x[0] === r[0]).length; html += `<tr>${first ? td(r[0], ` rowspan=${span}`) : ''}${r.slice(1).map(v => td(v)).join('')}</tr>`; });
-  return html + '</table>';
+  // 같은 표가 글자만 들어온 모습. FOUP, Lot, 담당자, 목적, Recipe를 병합해 쓰던 표라면 첫 줄에만 값이 남습니다
+  const text = [[title, ...Array(8).fill('')], head, ...rows.map((r, i) => r.map((v, c) => [0, 2, 3, 5, 6].includes(c) && rows[i - 1]?.[0] === r[0] && rows[i - 1][c] === v ? '' : v.includes?.('<br>') ? `"${v.replace('<br>', '\n')}"` : v))].map(r => r.join('\t')).join('\n');
+  return { html: html + '</table>', text };
+})();
+// 머문 기록: WAFER 한 장이 한 FOUP에 있던 동안이 한 줄. out이 없으면 지금 있음, vals는 나갈 때의 값, past는 있는 동안 지나간 값.
+// slots는 그 FOUP 안에서 차례로 있던 자리, hops[i]는 slots[i]에서 slots[i+1]로 바꾼 때와 그때의 값. SLOT별 이력은 여기서 나옵니다
+const STAYS = (() => {
+  const out = [], iso = n => daysAgo(n).toISOString(), copy = w => ({ lot: w.lot, owner: w.owner, f: { ...w.f } }), book = c => FOUPS.find(f => f.code === c).ledger, moved = [];
+  const free = (code, t, from, to) => !out.some(s => s.foup === code && s.slots[0] === t && s.in.on < to && (s.out?.on ?? '9') > from);      // 한 SLOT의 기간은 겹치지 않음
+  const steps = w => { const i = STEPS.indexOf(w.f.step); return STEPS.slice(Math.max(0, i - 1 - rnd(2)), Math.max(0, i)).map(v => ['step', v]); };
+  const scrapped = WAFERS.filter(w => w.status === 'scrap'), ago = d => Math.round((Date.now() - new Date(d)) / 864e5), began = {};
+  scrapped.forEach(w => { const a = ago(w.gone.on); out.push({ w: w.id, lid: book(w.foup), foup: w.foup, slots: [w.slot], in: { on: iso(a + 20 + rnd(60)), by: w.owner, how: '새로 넣음' }, out: { on: w.gone.on, by: w.gone.by, how: '폐기' }, kind: 'scrap', vals: copy(w), past: steps(w) }); });
+  WAFERS.filter(w => w.status === 'in').forEach(w => {      // 같은 Lot은 같은 날 함께 들어옴
+    const top = Math.min(...scrapped.filter(x => x.foup === w.foup && x.slot === w.slot).map(x => ago(x.gone.on)), 200);
+    const b = began[w.foup + w.lot] ??= { d: 3 + rnd(150), stay: 15 + rnd(80), from: rnd(3) ? null : FOUPS.filter(f => f.ledger === book(w.foup) && f.code !== w.foup)[rnd(3)]?.code }, d = Math.min(b.d, top - 1), past = steps(w);
+    out.push({ w: w.id, lid: book(w.foup), foup: w.foup, slots: [w.slot], in: { on: iso(d), by: w.owner, how: b.from ? `${b.from}에서` : d > 90 ? '붙여 넣기' : '새로 넣음' }, past: b.from ? past.slice(1) : past });
+    if (b.from) moved.push({ w, b, d, step: past[0]?.[1] ?? w.f.step, now: out.at(-1) });
+  });
+  moved.forEach(({ w, b, d, step, now }) => {
+    const from = iso(d + b.stay), to = now.in.on, t = Array.from({ length: 25 }, (_, i) => (w.slot - 1 + i) % 25 + 1).find(t => free(b.from, t, from, to));
+    if (!t) { now.in.how = '새로 넣음'; return; }
+    out.push({ w: w.id, lid: book(w.foup), foup: b.from, slots: [t], in: { on: from, by: w.owner, how: '붙여 넣기' }, out: { on: to, by: w.owner, how: `${w.foup}(으)로` }, kind: 'move', vals: { ...copy(w), f: { ...w.f, step, eval: '' } }, past: [] });
+  });
+  // 그전에 다녀간 Lot. 기록만 남고 지금은 장부에 없음
+  let gone = 0;
+  FOUPS.forEach(f => [0, 1, 2].forEach(k => {
+    const team = LEDGERS.find(l => l.id === f.ledger).members, by = team[rnd(team.length)], a = 1 + rnd(10), n = 5 + rnd(10), left = 110 + k * 80 + rnd(30), from = iso(left + 20 + rnd(35)), to = iso(left), p = rnd(5), lot = 'LOT-' + 'HJMN'[rnd(4)] + (1000 + rnd(9000));
+    for (let t = a; t < a + n; t++) if (free(f.code, t, from, to)) out.push({ w: --gone, lid: f.ledger, foup: f.code, slots: [t], in: { on: from, by, how: '새로 넣음' }, out: { on: to, by, how: '장부 밖으로' }, kind: 'out', vals: { lot, owner: by, f: { step: STEPS[p], purpose: PURPOSE[p], recipe: `RCP_${['CD', 'OVL', 'THK'][p % 3]}_0${1 + p}`, note: '', eval: '' } }, past: [] });
+  }));
+  // 같은 FOUP 안에서 자리만 바꾼 WAFER 하나
+  const h = out.find(s => s.foup === 'COM10234' && s.slots[0] === 8 && !s.out), days = ago(h.in.on), hop = iso(Math.floor(days / 2));
+  if (free('COM10234', 2, h.in.on, hop)) { h.slots = [2, 8]; h.hops = [{ on: hop, by: h.in.by, vals: copy(WAFERS.find(w => w.id === h.w)) }]; }
+  return out;
 })();

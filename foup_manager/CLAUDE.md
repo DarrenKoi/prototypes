@@ -15,9 +15,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 기존 Excel은 DRM으로 잠겨 있어 파일을 읽을 수 없다. 복사해서 붙여 넣는 것이 유일한 길이고, 이것이 편해야 사람들이 넘어온다.
 - 잠재 사용자는 1000~2000명이다.
 
-사용자가 정한 것은 `docs/architecture/01-system-architecture.md` 2절에 있고 다시 열지 않는다: 장부 단위 공유, 멤버 누구나 고침,
-`LASTUSER` 쿠키로 충분, 전산은 FOUP별 사용 SLOT 수까지, 장부는 누구나 만들기, 같은 팀이면 누구나 서로 초대하고 다른 팀은 못 보는 것이
-기본, MinIO 주기 백업, 폐기한 WAFER의 기록은 1년 보관(나간 WAFER는 지우지 않음), 팀이 바뀐 멤버는 빼지 않고 관리자에게 알림.
+사용자가 정한 것은 `docs/architecture/01-system-architecture.md` 2절에 있고 다시 열지 않는다: 장부 단위 공유, 멤버 누구나 고침, `LASTUSER`
+쿠키로 충분, FOUP별 사용 SLOT 수까지만 알 수 있음(측정 이력에서 간접으로), 장부는 누구나 만들기, 같은 팀이면 누구나 서로 초대하고 다른
+팀은 못 보는 것이 기본, MinIO 주기 백업, 폐기한 WAFER의 기록은 1년 보관(나간 WAFER는 지우지 않음), 팀이 바뀐 멤버는 빼지 않고 관리자에게
+알림, 엔지니어 FOUP(`ENG`, `COM`)만 다루고 공정 FOUP은 대상이 아님, 백업은 암호화하지 않음, 이력에서 FOUP별·SLOT별로 들어오고 나간 WAFER를
+보고 Recipe·공정 스텝·담당자 등으로 찾기.
 
 ## 역할 (user-confirmed 2026-12-24, `hht_file_manager`와 같은 방식)
 
@@ -37,7 +39,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 파일 | 담는 것 |
 | --- | --- |
 | `docs/architecture/01-system-architecture.md` | 구조, 결정과 이유, 데이터, **불변식(5절)**, 권한, 단계, 확인할 것(V), 정할 것(U) |
-| `docs/architecture/02-data-pipeline.md` | 붙여 넣기, 저장, 동기화, 전산 읽기, 팀 명단, 백업 설정, 폐기 기록 지우기 |
+| `docs/architecture/02-data-pipeline.md` | 붙여 넣기, 저장, 동기화, 측정 이력 읽기, 이력과 찾기, 팀 명단, 백업 설정, 폐기 기록 지우기 |
 | `docs/ui/03-screens.md` | 화면과 놓치면 안 되는 것 |
 | `docs/letters/` | office agent의 입구와 주고받은 기록 |
 | `docs/codex-review/` | Codex에 보낸 설계 검토 요청과 결과 |
@@ -56,7 +58,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 쓰는 길은 하나다. 값과 변경 기록이 한 트랜잭션이고, 실시간 동기화·이력·되돌리기가 모두 그 기록에서 나온다. 기록을 거치지 않는
   쓰기를 만들지 않는다.
 - 새 서버(작업 큐, WebSocket 서버, 별도 DB)를 들이지 않는다.
-- 전산 값으로 장부를 고치지 않는다. 전산에 쓰지 않는다.
+- 측정 이력의 값으로 장부를 고치지 않는다. 그 값은 읽은 시각이 아니라 측정한 시각의 것이다. 전산에 쓰지 않는다.
+- 장부의 원본은 SQLite 한 곳이다. OpenSearch와 Redis는 읽기만 하고, MinIO에는 백업만 둔다(암호화하지 않음). MinIO는 여러 앱이 함께 쓰므로 경로 없이
+  지우는 호출을 만들지 않는다.
 
 ## 이 repo에 올리지 않는 것
 
@@ -70,5 +74,5 @@ ID, Recipe 이름, 팀 명단과 실제 팀 이름을 문서와 시안에 쓰지
 ```bash
 open prototypes/foup-ui/index.html          # 화면 시안
 node prototypes/foup-ui/paste.test.js       # 붙여 넣기 규칙 확인
-python3 prototypes/sync_bench.py            # 불변식 2~5, 15와 장부 경계 확인, SQLite 지연 측정. 표준 라이브러리만, 약 2초
+python3 prototypes/sync_bench.py            # 불변식 2~5, 15, 16과 장부 경계 확인, SQLite 지연 측정. 표준 라이브러리만, 약 3초
 ```

@@ -2,9 +2,11 @@
   Excel에서 복사한 표를 장부의 행으로 바꾸는 순수 함수들. 서버와 화면을 모릅니다.
   규칙의 원본은 docs/architecture/02-data-pipeline.md 2절입니다. 확인: node paste.test.js
 */
-const FOUP_CODE = /^(ENG|COM)[A-Z0-9]{3,}$/;
+const FOUP_CODE = /^(ENG|COM)[A-Z0-9]{3,}$/;                       // 엔지니어 FOUP. 늘 이 모양입니다
+const LINE_FOUP = /^(?=.*\d)[A-Z][A-Z0-9_-]{3,19}$/;                 // 공정 FOUP. 이 앱의 대상이 아니지만, 알아보아야 그 아래 줄을 윗쪽 엔지니어 FOUP에 넣지 않습니다
+const isFoup = v => FOUP_CODE.test(v) || LINE_FOUP.test(v);
 /** "COM12345 (홍길동)", " com12345 " → COM12345. 코드가 아니면 적힌 그대로 돌려주어 판정에서 걸리게 합니다 */
-const readFoup = v => { const t = String(v).trim().toUpperCase(), code = t.replace(/\s*\([^()]*\)$/, ''); return FOUP_CODE.test(code) ? code : t; };
+const readFoup = v => { const t = String(v).trim().toUpperCase(), code = t.replace(/\s*\([^()]*\)$/, ''); return isFoup(code) ? code : t; };
 const norm = s => String(s).toLowerCase().replace(/[\s_\-./()#:]/g, '');
 
 // 열 이름의 다른 이름들. 장부마다 한 번 맞춘 짝은 여기에 앞섭니다(saved)
@@ -96,31 +98,37 @@ function mapColumns(rows, header, saved = {}) {
 function readSlot(v) { const n = /^(?:#|S|SLOT)?\s*0*(\d{1,2})번?$/i.exec(String(v).trim())?.[1]; return n >= 1 && n <= 25 ? +n : null; }
 
 /** 표의 줄 → 행. FOUP이 빈 줄은 바로 위의 것을 잇고, FOUP 이름만 있는 줄은 그 아래 줄들의 제목으로 봅니다.
-    제목으로 보는 것은 그 값이 FOUP 열에 있거나, FOUP 열이 없는 표의 첫 칸에 있을 때뿐입니다 */
-function readRows(rows, header, map) {
+    제목으로 보는 것은 그 값이 FOUP 열에 있거나, FOUP 열이 없는 표의 첫 칸에 있을 때뿐입니다.
+    글자만 들어온 표에서는 병합된 칸과 정말 빈 칸이 똑같이 비어 있습니다. 사람이 켠 때만 채웁니다.
+      m.fill  그 열의 빈 칸을 같은 FOUP 안에서 윗줄 값으로    bare  SLOT 번호만 있는 줄을 윗줄과 같은 WAFER로 */
+function readRows(rows, header, map, bare = false) {
   const at = k => map.findIndex(m => m.to === k), F = at('foup'), S = at('slot'), out = [];
-  let foup = '', empty = 0, carried = 0, above = 0, other = false;
+  let foup = '', empty = 0, carried = 0, above = 0, other = false, poured = 0, last = {};
   rows.forEach((r, i) => {
     if (i === header || !r.some(Boolean)) return;
     if (header >= 0 && r.every((v, c) => v === rows[header][c])) return;         // 쪽마다 되풀이된 제목 줄
     if (header >= 0 && i > header && known(r) >= 3) { other = true; foup = ''; }     // 열이 다른 둘째 표
     const code = readFoup(r[Math.max(F, 0)]);
-    if (r.filter(Boolean).length === 1 && FOUP_CODE.test(code)) { foup = code; return; }   // "COM10234 (홍길동)" 같은 블록 제목
+    if (r.filter(Boolean).length === 1 && (FOUP_CODE.test(code) || isFoup(code) && (F >= 0 || i > header && !readSlot(code)))) { foup = code; last = {}; return; }   // "COM10234 (홍길동)" 같은 블록 제목
     if (i < header) { above++; return; }
     const own = F >= 0 && r[F] ? readFoup(r[F]) : '';
-    const row = { line: i + 1, foup: own || foup, slotText: S >= 0 ? r[S] : '', slot: S >= 0 ? readSlot(r[S]) : null, lot: '', owner: '', f: {}, extra: {}, carried: !own && !!foup, other };
-    let any = false;
-    map.forEach((m, c) => {
-      if (!r[c] || m.to === 'skip' || m.to === 'foup' || m.to === 'slot') return;
-      any = true;
-      if (m.to === 'lot' || m.to === 'owner') row[m.to] = r[c]; else if (m.to === 'new') row.extra[m.name] = r[c]; else row.f[m.to] = r[c];
+    const row = { line: i + 1, foup: own || foup, slotText: S >= 0 ? r[S] : '', slot: S >= 0 ? readSlot(r[S]) : null, lot: '', owner: '', f: {}, extra: {}, carried: !own && !!foup, other, pour: [] };
+    if (own && own !== foup) last = {};                                              // 다른 FOUP의 값을 끌어오지 않음
+    const body = map.map((m, c) => ({ m, c })).filter(({ m }) => !['skip', 'foup', 'slot'].includes(m.to)), full = body.some(({ c }) => r[c]);
+    const any = full || bare && row.slot && Object.keys(last).length > 0;
+    if (any) body.forEach(({ m, c }) => {
+      const v = r[c] || ((m.fill || !full) && last[c]) || '';
+      if (!v) return;
+      if (!r[c]) { row.pour.push(m.to === 'new' ? m.name : m.to); poured++; }
+      if (m.to === 'lot' || m.to === 'owner') row[m.to] = v; else if (m.to === 'new') row.extra[m.name] = v; else row.f[m.to] = v;
+      last[c] = v;
     });
-    if (own && (any || FOUP_CODE.test(own))) foup = own;                             // "* 폐기 예정" 같은 메모 줄은 아래로 잇지 않음
+    if (own && (any || isFoup(own))) foup = own;                             // "* 폐기 예정" 같은 메모 줄은 아래로 잇지 않음
     if (!any) { empty++; return; }                                                 // SLOT 번호만 있는 빈 자리
     if (row.carried) carried++;
     out.push(row);
   });
-  return { rows: out, empty, carried, above };
+  return { rows: out, empty, carried, above, poured };
 }
 
 /** 행마다 판정. now(foup, slot)는 지금 그 자리에 있는 WAFER(없으면 undefined) */
@@ -128,6 +136,7 @@ function judge(rows, now) {
   const key = r => r.foup + '/' + r.slot, twice = new Map();
   rows.forEach(r => r.slot && twice.set(key(r), [...(twice.get(key(r)) ?? []), r.line]));
   for (const r of rows) {
+    if (!r.other && isFoup(r.foup) && !FOUP_CODE.test(r.foup)) { r.state = 'skip'; r.why = '엔지니어 FOUP이 아닙니다'; continue; }
     r.why = r.other ? '열이 다른 둘째 표입니다. 따로 붙여 넣어 주십시오' : !r.foup ? 'FOUP이 없습니다' : !FOUP_CODE.test(r.foup) ? 'FOUP ID가 아닙니다' : !r.slot ? (r.slotText ? 'SLOT은 1~25 가운데 하나입니다' : 'SLOT이 없습니다') : '';
     const same = twice.get(key(r))?.filter(l => l !== r.line);                       // 어느 쪽이 맞는지 모르므로 둘 다 고칠 것
     if (!r.why && same.length) r.why = `${same.join(', ')}번째 줄과 자리가 같습니다`;
@@ -143,4 +152,7 @@ function judge(rows, now) {
   return rows;
 }
 
-if (typeof module !== 'undefined') module.exports = { parseTSV, expand, findHeader, mapColumns, readSlot, readRows, judge, guess };
+/** 글자만 들어온 표에서, 윗줄에 값이 있는데 비어 있는 칸의 수. 병합이었을 수 있는 열을 사람에게 알려 줍니다 */
+const gaps = (rows, header, c) => { let seen = false, n = 0; rows.slice(header + 1).forEach(r => { if (!r.some(Boolean)) return; if (r[c]) seen = true; else if (seen) n++; }); return n; };
+
+if (typeof module !== 'undefined') module.exports = { parseTSV, expand, findHeader, mapColumns, readSlot, readRows, judge, guess, gaps };

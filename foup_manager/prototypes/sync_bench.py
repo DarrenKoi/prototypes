@@ -7,7 +7,9 @@
   4. 쓰는 도중에 장부를 연 사람도 그 뒤의 변경만 받아 마지막 상태와 같아진다.
   5. 다른 장부의 WAFER는 값이 맞아도 고쳐지지 않고 변경도 남지 않는다.
   6. 폐기한 지 1년이 지난 WAFER와 그 기록만 지워지고, 지운 번호는 다시 쓰이지 않는다.
-재는 것: 새 변경이 없는 조회, 장부 열기, 칸 하나 저장, 5,000행 붙여 넣기, DB 사본 만들기.
+  7. FOUP마다 들어오고 나간 WAFER가 남고, 거기 있는 동안 가졌던 값으로만 찾아진다.
+  8. SLOT마다 드나든 WAFER가 차례대로 남고, 같은 FOUP 안에서 자리만 바꾼 것도 두 SLOT에 남으며, 한 SLOT의 기간은 겹치지 않는다.
+재는 것: 새 변경이 없는 조회, 장부 열기, 칸 하나 저장, 5,000행 붙여 넣기, 이력 찾기, DB 사본 만들기.
 재지 않는 것: Flask와 JSON, 네트워크, 게이트웨이. 클라우드 디스크의 fsync는 집과 다릅니다.
 실행: python3 sync_bench.py (표준 라이브러리만, 임시 폴더에 DB를 만들고 지움)
 """
@@ -37,7 +39,11 @@ def build(path):
     CREATE TABLE change(seq INTEGER PRIMARY KEY AUTOINCREMENT, ledger_id INT NOT NULL, wafer_id INT,
       batch_id TEXT, actor TEXT, at REAL, diff TEXT);
     CREATE INDEX change_feed ON change(ledger_id, seq);
-    CREATE INDEX change_wafer ON change(wafer_id);
+    CREATE INDEX change_wafer ON change(wafer_id, seq);
+    CREATE TABLE stay(ledger_id INT NOT NULL, wafer_id INT NOT NULL, foup_id INT NOT NULL, slot INT, in_seq INT NOT NULL,
+      out_seq INT, last TEXT);             -- WAFER가 한 자리에 머문 기록. last는 나갈 때의 값, 아직 있으면 NULL
+    CREATE INDEX stay_foup ON stay(ledger_id, foup_id);
+    CREATE UNIQUE INDEX one_open_stay ON stay(wafer_id) WHERE out_seq IS NULL;
     """)
     body = json.dumps({"step": "S120 ETCH", "purpose": "선폭 산포 확인", "recipe": "RCP_DEMO_01",
                        "note": "중앙부 두께 편차", "eval": "기준 안"}, ensure_ascii=False)
@@ -95,11 +101,39 @@ def import_rows(c, ledger, n):
     return (time.perf_counter() - t) * 1000
 
 
+def place(c, ledger, wafer, foup, slot):
+    """WAFER를 자리에 넣거나(처음), 옮기거나, 내보냅니다(foup=None). 지금 자리와 머문 기록이 한 트랜잭션에서 함께 바뀝니다."""
+    c.execute("BEGIN IMMEDIATE")
+    seq = c.execute("INSERT INTO change(ledger_id,wafer_id,actor,at,diff) VALUES(?,?,'00001',0,?)", (ledger, wafer, json.dumps({"place": [foup, slot]}))).lastrowid
+    c.execute("UPDATE stay SET out_seq=?1, last=(SELECT fields FROM wafer WHERE id=?2) WHERE wafer_id=?2 AND out_seq IS NULL", (seq, wafer))
+    c.execute("UPDATE wafer SET foup_id=?, slot=?, status=? WHERE id=?", (foup, slot, "in" if foup else "out", wafer))
+    if foup:
+        c.execute("INSERT INTO stay(ledger_id,wafer_id,foup_id,slot,in_seq) VALUES(?,?,?,?,?)", (ledger, wafer, foup, slot, seq))
+    c.execute("COMMIT")
+
+
+def history(c, ledger, col, text, foup=None):
+    """머문 기록 가운데, 거기 있는 동안 col이 한 번이라도 text를 담았던 것. LIKE는 Recipe 이름의 '_'를 아무 글자로 읽으므로 instr로 찾습니다."""
+    return c.execute("""
+      SELECT s.wafer_id, s.foup_id, s.slot, s.out_seq FROM stay s JOIN wafer w ON w.id=s.wafer_id
+      WHERE s.ledger_id=?1 AND (?4 IS NULL OR s.foup_id=?4) AND (
+        instr(lower(json_extract(COALESCE(s.last, w.fields), '$.'||?2)), lower(?3)) OR EXISTS(
+          SELECT 1 FROM change h WHERE h.wafer_id=s.wafer_id AND h.seq>s.in_seq AND (s.out_seq IS NULL OR h.seq<s.out_seq)
+            AND instr(lower(json_extract(h.diff, '$.'||?2||'[0]')), lower(?3))))
+      ORDER BY s.in_seq""", (ledger, col, text, foup)).fetchall()
+
+
+def slot_history(c, ledger, foup, slot):
+    """SLOT 하나를 드나든 WAFER. 최근 것부터."""
+    return c.execute("SELECT wafer_id, in_seq, out_seq FROM stay WHERE ledger_id=? AND foup_id=? AND slot=? ORDER BY in_seq DESC", (ledger, foup, slot)).fetchall()
+
+
 def purge(c, today):
     """폐기한 지 1년이 지난 WAFER와 그 변경 기록을 지웁니다. 나간 WAFER와 안에 있는 WAFER는 건드리지 않습니다."""
     c.execute("BEGIN IMMEDIATE")
     old = c.execute("SELECT id, ledger_id FROM wafer WHERE status='scrap' AND date(scrapped_on,'+1 year') <= ?", (today,)).fetchall()
     c.executemany("DELETE FROM change WHERE wafer_id=?", [(w,) for w, _ in old])
+    c.executemany("DELETE FROM stay WHERE wafer_id=?", [(w,) for w, _ in old])
     c.executemany("DELETE FROM wafer WHERE id=?", [(w,) for w, _ in old])
     for ledger in {l for _, l in old}:         # 지웠다는 사실은 장부에 한 줄 남깁니다. 무엇이었는지는 남기지 않습니다
         c.execute("INSERT INTO change(ledger_id,actor,at,diff) VALUES(?,'purge',?,?)", (ledger, time.time(), json.dumps({"purged": sum(l == ledger for _, l in old)})))
@@ -191,6 +225,40 @@ def main():
         assert count("wafer") == wafers - 2 and count("change") == changes      # 기록 하나가 가고 "지웠음" 한 줄이 옴
         assert c.execute("INSERT INTO wafer(ledger_id) VALUES(11)").lastrowid > last and purge(c, "2026-12-26") == []
         print("6. 1년 지난 폐기 기록 지우기: 그 2장만 지워지고, 지운 번호는 다시 쓰이지 않음")
+
+        A, B, L = 900001, 900002, 13         # FOUP 둘을 새로 두고 WAFER 하나를 A → B → 밖으로
+        c.executemany("INSERT INTO foup VALUES(?,?,?)", [(A, L, "ENG90001"), (B, L, "COM90002")])
+        w = c.execute("INSERT INTO wafer(ledger_id,status,fields) VALUES(?,'out',?)", (L, json.dumps({"step": "S110 DEPO", "recipe": "RCP_CD_01"}))).lastrowid
+        place(c, L, w, A, 3); assert set_cell(c, L, w, "step", "S110 DEPO", "S120 ETCH")
+        place(c, L, w, B, 7); assert set_cell(c, L, w, "step", "S120 ETCH", "S130 CLEAN")
+        where = lambda text, foup=None, col="step": [x[1] for x in history(c, L, col, text, foup)]
+        assert where("s110") == [A] and where("S120") == [A, B] and where("S130") == [B] and where("S130", A) == []
+        assert where("RCP_CD", col="recipe") == [A, B] and where("RCP.CD", col="recipe") == [] and where("RC_CD", col="recipe") == []
+        assert c.execute("SELECT wafer_id, foup_id, slot FROM stay WHERE ledger_id=? AND out_seq IS NULL", (L,)).fetchall() == c.execute("SELECT id, foup_id, slot FROM wafer WHERE id=?", (w,)).fetchall()
+        place(c, L, w, None, None); assert [x[3] is None for x in history(c, L, "step", "S1")] == [False, False]
+        c.execute("UPDATE wafer SET status='scrap', scrapped_on='2025-01-01' WHERE id=?", (w,)); purge(c, "2026-12-26"); assert where("S1") == []
+        print("7. 들어오고 나간 이력: 지나간 값으로 찾히고, 나간 뒤에 생긴 값으로는 찾히지 않음. 기한이 지나면 함께 지워짐")
+
+        w1, w2, w3 = [c.execute("INSERT INTO wafer(ledger_id,status) VALUES(?,'out')", (L,)).lastrowid for _ in range(3)]
+        place(c, L, w1, A, 3); place(c, L, w1, A, 7); place(c, L, w2, A, 3)      # w1이 3 → 7로 비켜 주고 w2가 3에 들어옴
+        place(c, L, w1, B, 1); place(c, L, w3, A, 7)                              # w1이 다른 FOUP으로 나가고 w3이 7에 들어옴
+        s3, s7 = slot_history(c, L, A, 3), slot_history(c, L, A, 7)
+        assert [x[0] for x in s3] == [w2, w1] and [x[0] for x in s7] == [w3, w1] and [x[2] is None for x in s3 + s7] == [True, False] * 2
+        assert all(old[2] <= new[1] for h in (s3, s7) for new, old in zip(h, h[1:]))
+        assert slot_history(c, 17, A, 3) == []                                    # 다른 장부에서는 보이지 않음
+        print("8. SLOT별 출납: 자리만 바꾼 것까지 두 SLOT에 차례대로 남고 기간이 겹치지 않음")
+
+        n = 20_000                           # 오래 쓴 큰 장부 하나: 머문 기록 2만, 변경 10만
+        c.execute("BEGIN"); base = c.execute("SELECT MAX(id) FROM wafer").fetchone()[0]; seq = c.execute("SELECT MAX(seq) FROM change").fetchone()[0]
+        body = json.dumps({"step": "S150 PHOTO", "purpose": "선폭 산포 확인", "recipe": "RCP_DEMO_01", "owner": "김하늘"}, ensure_ascii=False)
+        c.executemany("INSERT INTO wafer(id,ledger_id,status,fields) VALUES(?,17,'out',?)", ((base + i, body) for i in range(1, n + 1)))
+        c.executemany("INSERT INTO change(seq,ledger_id,wafer_id,actor,at,diff) VALUES(?,17,?,'1',0,?)",
+                      ((seq + i * 6 + k, base + i, json.dumps({"step": [f"S1{k}0 STEP", f"S1{k + 1}0 STEP"]})) for i in range(1, n + 1) for k in range(1, 6)))
+        c.executemany("INSERT INTO stay VALUES(17,?,?,1,?,?,?)", ((base + i, i % 100 + 1, seq + i * 6, seq + i * 6 + 6, body) for i in range(1, n + 1)))
+        c.execute("COMMIT")
+        print("   이력 찾기(머문 기록 2만, 변경 10만인 장부 전체, 없는 이름):", timed(lambda: history(c, 17, "step", "없는 이름"), 10))
+        print("   이력 찾기(그 장부의 FOUP 하나):", timed(lambda: history(c, 17, "step", "없는 이름", 5), 50))
+        print("   SLOT 하나의 이력(그 장부에서):", timed(lambda: slot_history(c, 17, 5, 1), 50))
 
         top = c.execute("SELECT MAX(seq) FROM change").fetchone()[0]
         print("   새 변경이 없는 조회:", timed(lambda: poll(c, 7, top)))
