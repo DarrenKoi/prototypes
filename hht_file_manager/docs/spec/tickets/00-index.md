@@ -35,7 +35,7 @@
 | 15 | [09 취소·닫기·재시도](09-cancel-close-retry.md) | 06, 08 | D7 |
 | 16 | [12 재기동 대조 복구](12-restart-recovery.md) | 07, 09, 10, 11, 15 | D4, D6 |
 | 17 | [14 사무실 첫 실측](14-office-first-run.md) | 위의 전부, 점검표의 관문 | |
-| 18 | [20 수정: 파라미터 삭제](20-edit-delete-params.md) | 14, V12 | D12 |
+| 18 | [20 수정: 파라미터 삭제](20-edit-delete-params.md) | 14, V16~V18 | D12 |
 | 아무 때나 | [18 다운로드](18-downloads.md) | 03 | D11 |
 | 아무 때나 | [19 채팅](19-chat.md) | 01 | D10 |
 

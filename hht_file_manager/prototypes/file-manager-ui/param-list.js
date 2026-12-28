@@ -177,7 +177,7 @@ function lsDelPane() {
 // 삭제는 실행하기 전에 엔지니어가 승인한다(사용자)
 const lsDialog = () => { const w = lsWait(), by = countBy(w, i => i.src); return `<div class="dlg"><div><h2 class="sk-heading" id="dlg-t">삭제하기 전에 확인합니다</h2><p class="sk-body">기준 장비의 idp에서만 지웁니다. 횡전개는 다음 단계에서 따로 승인합니다.</p></div>
   ${lsTally([[w.length, 'recipe'], [lsDels(w), '지울 파라미터'], [sum(w, i => lsKept(i).length), '삭제하지 않는 파라미터'], [lsHeld().length, '답을 기다림']])}
-  <ul class="notes"><li>${icon('layers')}<span>기준 장비: ${by.map(([t, l]) => `<b class="mono">${t}</b> recipe ${fmtN(l.length)}개`).join(', ')}</span></li><li>${icon('archive')}<span>지우기 전에 같은 장비에 <span class="mono">이름_${YMD}.idp</span>로 백업합니다.</span></li><li>${icon('info')}<span>답을 기다리는 recipe와 지우지 않는 recipe는 건드리지 않습니다.</span></li></ul></div>
+  <ul class="notes"><li>${icon('layers')}<span>기준 장비: ${by.map(([t, l]) => `<b class="mono">${t}</b> recipe ${fmtN(l.length)}개`).join(', ')}</span></li><li>${icon('archive')}<span>지우기 전에 recipe(.idp와 raw 폴더)를 같은 장비에 <span class="mono">이름_${YMD}</span>로 백업합니다.</span></li><li>${icon('info')}<span>답을 기다리는 recipe와 지우지 않는 recipe는 건드리지 않습니다.</span></li></ul></div>
   <div class="dlg-f">${btn('닫기', 'no')}${btn(`승인하고 ${fmtN(w.length)}개 삭제`, 'lsgo', { cls: 'sk-btn--primary' })}</div>`; };
 // 대상: 복사 탭의 프리셋을 그대로 쓴다. 고르면 버전을 읽고, 새 버전인 곳은 경고한다
 function lsTargets(wait) {
