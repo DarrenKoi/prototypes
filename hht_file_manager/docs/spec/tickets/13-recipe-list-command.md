@@ -2,7 +2,7 @@
 
 **만들 것:** 실제 Hitachi 장비에서 class 하나의 레시피 이름을 목록 명령 한 번으로 얻습니다.
 
-**막는 것:** 03, V2c(`docs/letters/to-office-261018-recipe-copy.md` 1-1절)
+**막는 것:** 03, V2c(`docs/letters/to-office-261018-recipe-copy.md` 1-1절). class의 색인 `data.rec`만으로 recipe가 모두 나오면(V15) 이 티켓은 필요 없습니다(`제안`, 2026-12-28)
 
 - [ ] 실측으로 확인한 명령 형식 하나만 구현. `LIST -R`이면 경로 헤더를 파서가 처리
 - [ ] 하위 목록 조회 실패를 빈 결과로 삼지 않음
