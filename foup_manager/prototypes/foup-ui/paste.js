@@ -79,6 +79,61 @@ function guess(header, saved = {}) {
   return saved[h] ?? Object.keys(ALIASES).find(k => ALIASES[k].includes(h)) ?? null;
 }
 
+/** FOUP이 가로로 늘어선 표(왼쪽에 SLOT, 위에 FOUP)를 "FOUP, SLOT, 값"의 세로 표로 폅니다. 그런 표가 아니면 null.
+    SLOT 열은 하나를 함께 쓰거나 FOUP마다 있습니다. 어느 FOUP의 것인지 모르는 열은 옆 FOUP에 붙이지 않고 따로 두어 "고칠 것"이 되게 합니다 */
+const CELL = '칸에 적힌 값';                                       // 제목이 없는 값. Lot인지 앱은 모르므로 사람이 고르고 장부가 기억합니다
+function ungrid(rows, saved = {}) {
+  const codes = r => r.filter(v => isFoup(readFoup(v))), eng = r => r.some(v => FOUP_CODE.test(readFoup(v))), isSlot = v => guess(v, saved) === 'slot';
+  const top = rows.slice(0, 10).findIndex(r => eng(r) && (codes(r).length > 1 || r.some(isSlot))), h = findHeader(rows, saved);
+  if (top < 0 || h >= 0 && h < top) return null;                               // 제목 줄이 먼저 나오면 세로 표
+  const names = [], out = [], foups = new Set(), slots = [];
+  const col = n => { if (!names.includes(n)) names.push(n); return names.indexOf(n); };
+  /** FOUP이 적힌 줄 하나로 열마다의 뜻을 정합니다 */
+  const plan = at => {
+    const head = rows[at], next = rows[at + 1] ?? [], sub = next.some(v => guess(v, saved)) && !codes(next).length ? next : null;
+    const first = head.findIndex(v => isFoup(readFoup(v))), groups = [], left = [];
+    let slot = -1, g = null;
+    for (let c = first - 1; c >= 0 && slot < 0; c--) if (!readSlot(head[c]) && rows.slice(at + 1).filter(r => readSlot(r[c])).length > 1) slot = c;
+    const shared = slot;
+    head.forEach((v, c) => {
+      if (isSlot(v) || sub && isSlot(sub[c])) { slot = c; g = v && !isSlot(v) || g ? { foup: isSlot(v) ? '' : v, slot, cols: [] } : null; if (g) groups.push(g); return; }
+      if (v && c > shared && (g || c >= first)) groups.push(g = { foup: v, slot, cols: [] });
+      if (c !== shared) (g ? g.cols : left).push([c, sub?.[c] || (g ? '' : v)]);
+    });
+    return { groups: groups.filter(x => x.cols.length), left, from: at + (sub ? 2 : 1) };
+  };
+  const seen = (p, a, b) => new Set(rows.slice(a, b).flatMap(r => p.groups.map(x => readSlot(r[x.slot] ?? '')).filter(Boolean)));
+  for (let p = plan(top), end; p; p = end < rows.length ? plan(end) : null) {
+    // 다음 단: SLOT 번호가 없는 줄에 FOUP이 있고, 그 아래에서 SLOT이 되풀이될 때. 아니면 값으로 적힌 코드입니다
+    for (end = p.from; end < rows.length; end++) {
+      if (!eng(rows[end]) || p.groups.some(x => readSlot(rows[end][x.slot] ?? ''))) continue;
+      const q = plan(end), below = [...seen(q, q.from, q.from + 1)], before = seen(p, p.from, end);
+      if (below.some(n => before.has(n))) break;
+    }
+    for (const x of p.groups) {
+      foups.add(x.foup);
+      const used = new Map(), put = x.cols.map(([c, n]) => { const base = n || CELL, k = (used.get(base) ?? 0) + 1; used.set(base, k); return [c, k > 1 ? `${base} (${k})` : base]; });
+      for (const r of rows.slice(p.from, end)) {
+        const text = r[x.slot] ?? '', full = put.some(([c]) => r[c]);
+        if (!full && !readSlot(text)) continue;
+        if (readSlot(text)) slots.push(text);
+        const o = [];
+        if (full) [...p.left, ...put].forEach(([c, n]) => { if (r[c]) o[col(n || `${c + 1}번째 열`)] = r[c]; });
+        out.push([x.foup || 'FOUP 없음', text, ...o]);
+      }
+    }
+  }
+  if (new Set(slots).size < 2) return null;
+  return { rows: square([['FOUP', 'SLOT', ...names], ...out].map(r => Array.from(r, v => v ?? ''))), foups: foups.size, above: rows.slice(0, top).filter(r => r.some(Boolean)).length };
+}
+
+/** 표에 SLOT이 적힌 순서. 같은 FOUP에서 이어진 두 줄을 견주어 많은 쪽. 알 수 없으면 null */
+function slotOrder(rows) {
+  let n = 0;
+  rows.forEach((r, i) => { const b = rows[i - 1]; if (b && b.foup === r.foup && b.slot && r.slot) n += Math.sign(r.slot - b.slot); });
+  return n > 0 ? 'asc' : n < 0 ? 'desc' : null;
+}
+
 /** 열마다 넣을 곳. 모르는 이름은 새 열, 같은 곳을 둘이 가리키면 뒤엣것도 새 열, 다 빈 열은 넣지 않음.
     값이 있는 열은 버리지 않습니다. 이름이 비었으면 "5번째 열", 새 열끼리 이름이 같으면 "CD (2)" */
 function mapColumns(rows, header, saved = {}) {
@@ -155,4 +210,4 @@ function judge(rows, now) {
 /** 글자만 들어온 표에서, 윗줄에 값이 있는데 비어 있는 칸의 수. 병합이었을 수 있는 열을 사람에게 알려 줍니다 */
 const gaps = (rows, header, c) => { let seen = false, n = 0; rows.slice(header + 1).forEach(r => { if (!r.some(Boolean)) return; if (r[c]) seen = true; else if (seen) n++; }); return n; };
 
-if (typeof module !== 'undefined') module.exports = { parseTSV, expand, findHeader, mapColumns, readSlot, readRows, judge, guess, gaps };
+if (typeof module !== 'undefined') module.exports = { parseTSV, expand, findHeader, mapColumns, readSlot, readRows, judge, guess, gaps, ungrid, slotOrder, CELL };

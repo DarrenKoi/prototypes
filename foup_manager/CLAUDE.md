@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 업무를 이해하는 데 필요한 것
 
 - FOUP 하나에 WAFER 25장(SLOT 1~25)이 들어간다. 엔지니어마다 `ENG`와 `COM`을 하나씩, 최대 두 개 받고, 번호는 보통 사번의 일부다.
-- 25칸으로 모자라 팀·파트 사람들의 FOUP을 나눠 쓴다. 그래서 **FOUP의 주인과 WAFER의 담당자는 다른 사람일 수 있고**, 내 WAFER는
+- 25칸으로 모자라 팀·파트 사람들의 FOUP을 나눠 쓴다. 그래서 **FOUP 소유자와 WAFER의 담당자는 다른 사람일 수 있고**, 내 WAFER는
   여러 FOUP에 흩어진다. 그것을 적는 것이 장부(Excel)이고, 팀마다 열이 다르다.
 - 고치려는 것: 파일을 한 사람만 고칠 수 있음, 고친 파일을 다시 나눠야 함, 옮기거나 폐기한 뒤 업데이트를 잊음, 내용이 지워짐.
 - **내용이 새면 WAFER를 빼앗긴다.** 전산에서 남의 FOUP의 WAFER를 옮길 수 있기 때문이다. 장부의 멤버가 아니면 무엇이 있는지도 보이지

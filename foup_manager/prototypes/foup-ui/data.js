@@ -68,6 +68,9 @@ const SAMPLE = (() => {
   const text = [[title, ...Array(8).fill('')], head, ...rows.map((r, i) => r.map((v, c) => [0, 2, 3, 5, 6].includes(c) && rows[i - 1]?.[0] === r[0] && rows[i - 1][c] === v ? '' : v.includes?.('<br>') ? `"${v.replace('<br>', '\n')}"` : v))].map(r => r.join('\t')).join('\n');
   return { html: html + '</table>', text };
 })();
+// FOUP이 가로로 늘어서고 SLOT이 25부터 적힌 표. 칸에는 값 하나뿐이라 그것이 Lot인지는 사람이 고릅니다
+const GRID = [['계측 2파트 FOUP 현황', '', '', ''], ['SLOT', 'ENG64001', 'COM64002 (한소율)', 'DEV-A017'],
+  ...Array.from({ length: 25 }, (_, i) => { const s = 25 - i; return [s, s < 19 ? `LOT-M${3100 + Math.ceil(s / 6)}` : '', s > 4 && s < 16 ? `LOT-N${4200 + Math.ceil(s / 5)}` : '', s < 3 ? 'LOT-Q7710' : '']; })].map(r => r.join('\t')).join('\n');
 // 머문 기록: WAFER 한 장이 한 FOUP에 있던 동안이 한 줄. out이 없으면 지금 있음, vals는 나갈 때의 값, past는 있는 동안 지나간 값.
 // slots는 그 FOUP 안에서 차례로 있던 자리, hops[i]는 slots[i]에서 slots[i+1]로 바꾼 때와 그때의 값. SLOT별 이력은 여기서 나옵니다
 const STAYS = (() => {
