@@ -15,13 +15,9 @@
   --sk-nav-bg: oklch(0.97 0.01 80 / 0.82);
   --sk-nav-border: oklch(0.90 0.014 80);
   --sk-ink-muted: oklch(0.47 0.014 60);
-  --sk-ink-subtle: oklch(0.66 0.012 70);
+  --sk-ink-subtle: oklch(0.54 0.012 70);
   --sk-chip-bg: oklch(0.95 0.014 80);
   --sk-chip-text: oklch(0.45 0.014 60);
-  --sk-on-bg: #d9f5e8;
-  --sk-on-fg: #0f5132;
-  --sk-off-bg: oklch(0.95 0.014 80);
-  --sk-off-fg: oklch(0.45 0.014 60);
   --sk-field: oklch(0.21 0.008 70);
   --sk-field-ink: oklch(0.94 0.008 80);
   --sk-field-core: oklch(0.40 0.014 60);
@@ -32,17 +28,20 @@
   --sk-ok: oklch(0.62 0.13 145);
   --sk-ok-soft: oklch(0.94 0.05 145);
   --sk-ok-border: oklch(0.62 0.13 145 / 0.32);
+  --sk-ok-ink: oklch(0.48 0.11 145);
   --sk-bad: oklch(0.58 0.18 28);
   --sk-bad-soft: oklch(0.94 0.04 30);
   --sk-bad-border: oklch(0.58 0.18 28 / 0.32);
-  --sk-bad-soft-hover: oklch(0.89 0.07 30);
+  --sk-bad-ink: oklch(0.51 0.17 28);
+  --sk-bad-soft-hover: oklch(0.91 0.06 30);
   --sk-bad-tint: oklch(0.58 0.18 28 / 0.06);
   --sk-warn: oklch(0.70 0.15 75);
   --sk-warn-soft: oklch(0.94 0.06 85);
   --sk-warn-border: oklch(0.70 0.15 75 / 0.32);
+  --sk-warn-ink: oklch(0.50 0.10 70);
   --sk-ink: #15110D;
   --sk-ink-fg: #F8F4EC;
-  --sk-brand: #C75A3C;
+  --sk-brand: #B54F33;
   --sk-brand-fg: #FFF7F1;
   --sk-brand-soft: #F3DCD2;
   --sk-brand-ink: #8A3D27;
@@ -64,13 +63,9 @@
   --sk-nav-bg: oklch(0.225 0.008 70 / 0.78);
   --sk-nav-border: oklch(0.30 0.008 70);
   --sk-ink-muted: oklch(0.74 0.008 70);
-  --sk-ink-subtle: oklch(0.56 0.008 70);
+  --sk-ink-subtle: oklch(0.66 0.008 70);
   --sk-chip-bg: oklch(0.285 0.008 70);
   --sk-chip-text: oklch(0.74 0.008 70);
-  --sk-on-bg: #052e16;
-  --sk-on-fg: #bbf7d0;
-  --sk-off-bg: oklch(0.285 0.008 70);
-  --sk-off-fg: oklch(0.74 0.008 70);
   --sk-accent: oklch(0.74 0.14 38);
   --sk-accent-soft: oklch(0.34 0.05 38);
   --sk-accent-border: oklch(0.74 0.14 38 / 0.32);
@@ -78,20 +73,23 @@
   --sk-ok: oklch(0.78 0.14 150);
   --sk-ok-soft: oklch(0.32 0.06 150);
   --sk-ok-border: oklch(0.78 0.14 150 / 0.32);
+  --sk-ok-ink: oklch(0.78 0.14 150);
   --sk-bad: oklch(0.72 0.17 28);
   --sk-bad-soft: oklch(0.32 0.06 28);
   --sk-bad-border: oklch(0.72 0.17 28 / 0.32);
-  --sk-bad-soft-hover: oklch(0.38 0.08 28);
+  --sk-bad-ink: oklch(0.72 0.17 28);
+  --sk-bad-soft-hover: oklch(0.34 0.08 28);
   --sk-bad-tint: oklch(0.72 0.17 28 / 0.10);
   --sk-warn: oklch(0.80 0.15 78);
   --sk-warn-soft: oklch(0.34 0.06 78);
   --sk-warn-border: oklch(0.80 0.15 78 / 0.32);
+  --sk-warn-ink: oklch(0.80 0.15 78);
   --sk-ink: #F4EFE6;
   --sk-ink-fg: #15110D;
-  --sk-brand: #E0553F;
+  --sk-brand: #C4422D;
   --sk-brand-fg: #FFF7F1;
   --sk-brand-soft: oklch(0.30 0.05 38);
-  --sk-brand-ink: #F3DCD2;
+  --sk-brand-ink: oklch(0.74 0.13 38);
   --sk-focus-ring: oklch(0.74 0.14 38 / 0.45);
 }
 
@@ -112,7 +110,7 @@ body {
 button:not(:disabled) { cursor: pointer; }
 
 /* Page container — 1280px, centered. Do not go full-bleed. */
-.sk-page { max-width: 1280px; margin: 0 auto; padding: 32px; display: grid; gap: 24px; }
+.sk-page { box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 
 /* Card — the only elevated surface. One border, one loose shadow, 14px radius. */
 .dashboard-surface {
@@ -159,7 +157,7 @@ button:not(:disabled) { cursor: pointer; }
   border: 1px solid var(--sk-border); border-radius: var(--sk-r-nav);
   background: var(--sk-surface); color: var(--sk-ink);
 }
-.sk-btn:hover { background: var(--sk-muted-surface); }
+.sk-btn:not(.sk-btn--primary):not(:disabled):hover { background: var(--sk-muted-surface); }
 .sk-btn--primary { background: var(--sk-ink); color: var(--sk-ink-fg); border-color: var(--sk-ink); }
 .sk-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -191,9 +189,9 @@ button:not(:disabled) { cursor: pointer; }
 /* Status — always with a text label, never color alone. */
 .sk-status { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid; border-radius: var(--sk-r-sidebar);
              font-size: 12px; font-weight: 600; }
-.sk-status--ok   { background: var(--sk-ok-soft);   border-color: var(--sk-ok-border);   color: var(--sk-ok); }
-.sk-status--warn { background: var(--sk-warn-soft); border-color: var(--sk-warn-border); color: var(--sk-warn); }
-.sk-status--bad  { background: var(--sk-bad-soft);  border-color: var(--sk-bad-border);  color: var(--sk-bad); }
+.sk-status--ok   { background: var(--sk-ok-soft);   border-color: var(--sk-ok-border);   color: var(--sk-ok-ink); }
+.sk-status--warn { background: var(--sk-warn-soft); border-color: var(--sk-warn-border); color: var(--sk-warn-ink); }
+.sk-status--bad  { background: var(--sk-bad-soft);  border-color: var(--sk-bad-border);  color: var(--sk-bad-ink); }
 
 /* ===== DESIGN.md 끝 ===== */
 
@@ -208,12 +206,19 @@ a { color: inherit; }
 .ic { width: 16px; height: 16px; flex: none; }
 .spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
-.sk-page { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px 32px 48px; }
+.sk-page { gap: 16px; padding: 20px 32px 48px; }
 .link { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 4px 6px; margin: 0 -6px; background: none; border-radius: var(--sk-r-sidebar); font-size: 12px; font-weight: 500; color: var(--sk-ink); white-space: nowrap; }
 .link:hover { background: var(--sk-muted-surface); }
 .sk-btn, .sk-nav-pill { white-space: nowrap; } .sk-btn { padding: 8px 14px; }
 .sk-btn--primary:not(:disabled):hover { background: var(--sk-ink); opacity: .88; }
 .sk-btn.ghost { border-color: transparent; background: none; color: var(--sk-ink-muted); }
+/* 지우는 단추: DESIGN.md의 error soft. 누르면 반드시 확인을 거칩니다 */
+.sk-btn.danger { background: var(--sk-bad-soft); border-color: var(--sk-bad-border); color: var(--sk-bad-ink); } .sk-btn.danger:not(:disabled):hover { background: var(--sk-bad-soft-hover); } .link.danger { color: var(--sk-bad-ink); }
+/* sk-tab: 같은 자리에서 보이는 것만 바꿈. DESIGN.md의 복사용 블록에는 없어 SKEWNONO main.css에서 옮겼습니다 */
+.sk-tabs { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.sk-tab { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--sk-ink-muted); font-size: 14px; font-weight: 500; white-space: nowrap; transition: color .2s, border-color .2s; }
+.sk-tab:not(:disabled):hover { color: var(--sk-ink); } .sk-tab[aria-selected='true'] { border-color: var(--sk-ink); color: var(--sk-ink); font-weight: 700; } .sk-tab:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .sk-tab { transition: none; } }
 .sk-input { min-width: 0; }
 input[type=checkbox], input[type=radio] { accent-color: var(--sk-ink); width: 15px; height: 15px; margin: 0; flex: none; }
 .empty { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 36px 16px; }
@@ -226,14 +231,15 @@ input[type=checkbox], input[type=radio] { accent-color: var(--sk-ink); width: 15
 .top { position: sticky; top: 0; z-index: 5; height: 56px; padding: 0 32px; display: flex; align-items: center; gap: 20px; background: var(--sk-nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--sk-nav-border); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; text-decoration: none; }
 .brand svg { width: 30px; height: 30px; } .l0 { fill: none; stroke: var(--sk-ink); stroke-width: 1.6; } .l1 { stroke: var(--sk-ink); stroke-width: 3.2; } .l2 { stroke: var(--sk-accent); stroke-width: 3.2; }
-.top h1 { white-space: nowrap; } .top nav { display: flex; gap: 4px; overflow-x: auto; } .top nav .sk-nav-pill { padding: 6px 14px; flex: none; }
+.top h1 { white-space: nowrap; } .top nav { display: flex; gap: 4px; overflow-x: auto; } .top nav .sk-nav-pill { padding: 6px 14px; flex: none; } .top nav [aria-pressed='true'] { box-shadow: inset 0 -2px 0 0 var(--sk-accent); }
 .top-r { display: flex; gap: 4px; margin-left: auto; flex: none; } .avatar { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--sk-r-sidebar); background: var(--sk-ink); color: var(--sk-ink-fg); font-size: 11px; font-weight: 600; }
 .only-dark, .dark .only-light { display: none; } .dark .only-dark { display: block; }
 
-/* 상태. 글자는 잉크색으로 두고 바탕과 테두리로 구분합니다 */
-.sk-status { color: var(--sk-ink); white-space: nowrap; }
-.st-ok { background: var(--sk-ok-soft); border-color: var(--sk-ok-border); } .st-bad { background: var(--sk-bad-soft); border-color: var(--sk-bad-border); }
-.st-warn { background: var(--sk-warn-soft); border-color: var(--sk-warn-border); } .st-idle { background: var(--sk-off-bg); border-color: var(--sk-border); } .st-run { background: var(--sk-surface); border-color: var(--sk-ink); }
+/* 상태. 글자는 -ink 토큰, 점과 막대는 -ok / -warn / -bad 토큰입니다 */
+.sk-status { white-space: nowrap; }
+.st-ok { background: var(--sk-ok-soft); border-color: var(--sk-ok-border); color: var(--sk-ok-ink); } .st-bad { background: var(--sk-bad-soft); border-color: var(--sk-bad-border); color: var(--sk-bad-ink); }
+.st-warn { background: var(--sk-warn-soft); border-color: var(--sk-warn-border); color: var(--sk-warn-ink); } .st-idle { background: var(--sk-chip-bg); border-color: var(--sk-border); color: var(--sk-chip-text); } .st-run { background: var(--sk-surface); border-color: var(--sk-ink); color: var(--sk-ink); }
+.fine { display: inline-flex; align-items: center; gap: 6px; } .fine::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--sk-ok); }   /* 표 안의 정상: 점과 글자만. 배지는 문제에만 */
 .cell { display: inline-block; min-width: 72px; padding: 3px 8px; border: 1px solid transparent; border-radius: var(--sk-r-sidebar); text-align: center; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .c-none { border-color: var(--sk-border); border-style: dashed; } .c-diff, .c-unc { background: var(--sk-warn-soft); border-color: var(--sk-warn-border); } .c-same { background: var(--sk-chip-bg); }
 .c-ok { background: var(--sk-ok-soft); border-color: var(--sk-ok-border); font-weight: 600; } .c-down { background: var(--sk-bad-soft); border-color: var(--sk-bad-border); }
